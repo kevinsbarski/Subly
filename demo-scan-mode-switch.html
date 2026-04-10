@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=500, initial-scale=1, user-scalable=no">
+<title>Subly — Scan Mode Switch</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #030308; font-family: 'Exo 2', sans-serif; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 24px 16px 80px; }
+  h1 { color: #e0e0e0; font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .sub { color: #555; font-size: 12px; margin-bottom: 20px; text-align: center; max-width: 500px; line-height: 1.5; }
+  .grid { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; }
+  .cell { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .cell-label { font-size: 15px; font-weight: 700; color: #c084fc; }
+  .cell-desc { font-size: 10px; color: #555; max-width: 280px; text-align: center; line-height: 1.4; }
+
+  .phone { width: 280px; height: 520px; border-radius: 36px; overflow: hidden; position: relative; background: #08060f; box-shadow: 0 0 0 1.5px rgba(180,120,255,0.1), 0 16px 50px rgba(0,0,0,0.6); touch-action: none; user-select: none; }
+  .nebula { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+  .orb { position: absolute; border-radius: 50%; opacity: 0.3; }
+  .orb-1 { width: 140px; height: 140px; background: #6d28d9; top: 20px; left: -10px; }
+  .orb-2 { width: 110px; height: 110px; background: #ec4899; top: 180px; right: -15px; }
+  .orb-3 { width: 130px; height: 130px; background: #0ea5e9; bottom: 50px; left: 10px; }
+
+  .content { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; padding: 48px 16px 56px; justify-content: center; align-items: center; gap: 12px; }
+
+  .tab-bar { position: absolute; bottom: 0; left: 0; right: 0; height: 50px; background: rgba(8,6,15,0.95); border-top: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-around; align-items: center; z-index: 90; }
+  .tab { opacity: 0.35; font-size: 8px; text-align: center; color: rgba(255,255,255,0.3); }
+  .tab.active { opacity: 1; color: #c084fc; }
+
+  .text-primary { color: rgba(255,255,255,0.85); }
+  .text-muted { color: rgba(255,255,255,0.3); }
+  .text-accent { color: #c084fc; }
+
+  .scan-circle {
+    width: 150px; height: 150px; border-radius: 75px;
+    border: 1.5px solid rgba(192,132,252,0.12);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(8,6,15,0.9); cursor: pointer;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative; overflow: hidden;
+  }
+  .scan-circle:active { transform: scale(0.95); }
+  .scan-icon { font-size: 36px; transition: all 0.3s ease; }
+  .scan-lbl { font-size: 10px; font-weight: 600; color: #c084fc; margin-top: 3px; transition: all 0.3s ease; }
+
+  .stat-row { display: flex; gap: 12px; text-align: center; }
+  .stat-row .num { font-size: 16px; font-weight: 700; }
+  .stat-row .lbl { font-size: 8px; color: rgba(255,255,255,0.3); }
+  .stat-divider { width: 1px; background: rgba(255,255,255,0.08); }
+
+  .search-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; width: 100%; }
+  .search-ph { font-size: 12px; color: rgba(255,255,255,0.2); }
+
+  /* Mode indicator */
+  .mode-dot { position: absolute; bottom: 12px; display: flex; gap: 6px; }
+  .dot { width: 6px; height: 6px; border-radius: 3px; transition: all 0.3s; }
+  .dot.active { width: 16px; background: #c084fc; }
+  .dot.inactive { background: rgba(255,255,255,0.15); }
+
+  /* Swipe arrow indicators */
+  .swipe-arrows { position: absolute; width: 100%; display: flex; justify-content: center; font-size: 12px; color: rgba(192,132,252,0.15); transition: color 0.2s; pointer-events: none; }
+  .swipe-arrows.top { top: 8px; }
+  .swipe-arrows.bottom { bottom: 22px; }
+
+  /* Mode label outside circle */
+  .mode-label { font-size: 11px; font-weight: 600; color: rgba(192,132,252,0.4); transition: all 0.3s; min-height: 16px; }
+
+  /* Carousel inner */
+  .carousel-inner { display: flex; flex-direction: column; align-items: center; justify-content: center; transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .carousel-inner.shifting-up { transform: translateY(-15px); opacity: 0.3; }
+  .carousel-inner.shifting-down { transform: translateY(15px); opacity: 0.3; }
+</style>
+</head>
+<body>
+
+<h1>Scan Mode Switch — Swipe to Change Mode</h1>
+<p class="sub">Swipe up/down on the circle to switch between Camera and Gallery MODE. Then tap to execute. The icon and label change to show current mode.</p>
+
+<div class="grid">
+
+<!-- M1: Icon swap + dots -->
+<div class="cell">
+  <div class="cell-label">M1: Icon Swap + Dots</div>
+  <div class="cell-desc">Swipe up/down swaps the icon (📸↔🖼️) with a slide animation. Two dots at the bottom show which mode is active. Tap executes the active mode.</div>
+  <div class="phone" id="m1">
+    <div class="nebula"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+    <div class="content">
+      <div style="font-size: 18px; font-weight: 700;" class="text-primary">Subly</div>
+      <div class="scan-circle" id="m1-circle" onclick="tapM1()">
+        <div class="swipe-arrows top" id="m1-arrow-up">↑</div>
+        <div class="carousel-inner" id="m1-inner">
+          <div class="scan-icon" id="m1-icon">🖼️</div>
+          <div class="scan-lbl" id="m1-lbl">Gallery</div>
+        </div>
+        <div class="mode-dot">
+          <div class="dot" id="m1-dot-gallery"></div>
+          <div class="dot" id="m1-dot-camera"></div>
+        </div>
+        <div class="swipe-arrows bottom" id="m1-arrow-down">↓</div>
+      </div>
+      <div class="mode-label" id="m1-mode">swipe to switch mode</div>
+      <div class="stat-row">
+        <div><div class="num text-accent">47</div><div class="lbl">saved</div></div>
+        <div class="stat-divider"></div>
+        <div><div class="num" style="color:#4ade80">17</div><div class="lbl">mastered</div></div>
+      </div>
+      <div class="search-bar"><span style="opacity:0.3">🔍</span><span class="search-ph">Look up a word...</span></div>
+    </div>
+    <div class="tab-bar"><div class="tab active">🏠<br>Home</div><div class="tab">📚<br>Words</div><div class="tab">⚡<br>Quiz</div></div>
+  </div>
+</div>
+
+<!-- M2: Rotating carousel -->
+<div class="cell">
+  <div class="cell-label">M2: Vertical Carousel</div>
+  <div class="cell-desc">Swipe up/down rotates between modes with a vertical slide-through animation. The old icon slides out, new one slides in. Feels like spinning a dial.</div>
+  <div class="phone" id="m2">
+    <div class="nebula"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+    <div class="content">
+      <div style="font-size: 18px; font-weight: 700;" class="text-primary">Subly</div>
+      <div class="scan-circle" id="m2-circle" onclick="tapM2()">
+        <div class="swipe-arrows top">↑</div>
+        <div class="carousel-inner" id="m2-inner">
+          <div class="scan-icon" id="m2-icon">🖼️</div>
+          <div class="scan-lbl" id="m2-lbl">Gallery</div>
+        </div>
+        <div class="swipe-arrows bottom">↓</div>
+      </div>
+      <div class="mode-label" id="m2-mode">Gallery mode</div>
+      <div class="stat-row">
+        <div><div class="num text-accent">47</div><div class="lbl">saved</div></div>
+        <div class="stat-divider"></div>
+        <div><div class="num" style="color:#4ade80">17</div><div class="lbl">mastered</div></div>
+      </div>
+      <div class="search-bar"><span style="opacity:0.3">🔍</span><span class="search-ph">Look up a word...</span></div>
+    </div>
+    <div class="tab-bar"><div class="tab active">🏠<br>Home</div><div class="tab">📚<br>Words</div><div class="tab">⚡<br>Quiz</div></div>
+  </div>
+</div>
+
+<!-- M3: Border color change -->
+<div class="cell">
+  <div class="cell-label">M3: Color Ring</div>
+  <div class="cell-desc">Swipe switches mode AND changes the ring border color — purple for Gallery, blue for Camera. The entire circle's energy shifts. Visual feedback beyond just the icon.</div>
+  <div class="phone" id="m3">
+    <div class="nebula"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+    <div class="content">
+      <div style="font-size: 18px; font-weight: 700;" class="text-primary">Subly</div>
+      <div class="scan-circle" id="m3-circle" onclick="tapM3()" style="transition: border-color 0.4s;">
+        <div class="swipe-arrows top">↑</div>
+        <div class="carousel-inner" id="m3-inner">
+          <div class="scan-icon" id="m3-icon">🖼️</div>
+          <div class="scan-lbl" id="m3-lbl">Gallery</div>
+        </div>
+        <div class="swipe-arrows bottom">↓</div>
+      </div>
+      <div class="mode-label" id="m3-mode" style="transition: color 0.4s;">Gallery mode</div>
+      <div class="stat-row">
+        <div><div class="num text-accent">47</div><div class="lbl">saved</div></div>
+        <div class="stat-divider"></div>
+        <div><div class="num" style="color:#4ade80">17</div><div class="lbl">mastered</div></div>
+      </div>
+      <div class="search-bar"><span style="opacity:0.3">🔍</span><span class="search-ph">Look up a word...</span></div>
+    </div>
+    <div class="tab-bar"><div class="tab active">🏠<br>Home</div><div class="tab">📚<br>Words</div><div class="tab">⚡<br>Quiz</div></div>
+  </div>
+</div>
+
+<!-- M4: Minimal flip -->
+<div class="cell">
+  <div class="cell-label">M4: Minimal Flip</div>
+  <div class="cell-desc">Swipe triggers a quick 3D Y-rotation flip. The back side shows the other mode. Like flipping a coin between Camera and Gallery. Most dramatic.</div>
+  <div class="phone" id="m4">
+    <div class="nebula"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+    <div class="content">
+      <div style="font-size: 18px; font-weight: 700;" class="text-primary">Subly</div>
+      <div style="perspective: 600px;">
+        <div class="scan-circle" id="m4-circle" onclick="tapM4()" style="transition: transform 0.5s; transform-style: preserve-3d;">
+          <div class="carousel-inner" id="m4-inner">
+            <div class="scan-icon" id="m4-icon">🖼️</div>
+            <div class="scan-lbl" id="m4-lbl">Gallery</div>
+          </div>
+        </div>
+      </div>
+      <div class="mode-label" id="m4-mode">Gallery mode · swipe to flip</div>
+      <div class="stat-row">
+        <div><div class="num text-accent">47</div><div class="lbl">saved</div></div>
+        <div class="stat-divider"></div>
+        <div><div class="num" style="color:#4ade80">17</div><div class="lbl">mastered</div></div>
+      </div>
+      <div class="search-bar"><span style="opacity:0.3">🔍</span><span class="search-ph">Look up a word...</span></div>
+    </div>
+    <div class="tab-bar"><div class="tab active">🏠<br>Home</div><div class="tab">📚<br>Words</div><div class="tab">⚡<br>Quiz</div></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const modes = [
+  { icon: '🖼️', label: 'Gallery', color: 'rgba(192,132,252,0.2)', labelColor: 'rgba(192,132,252,0.4)' },
+  { icon: '📸', label: 'Camera', color: 'rgba(56,189,248,0.25)', labelColor: 'rgba(56,189,248,0.5)' },
+];
+
+// State per phone
+const state = { m1: 0, m2: 0, m3: 0, m4: 0 };
+
+function addSwipe(phoneId, callback) {
+  const el = document.getElementById(phoneId);
+  let startY = 0;
+  el.addEventListener('pointerdown', e => { startY = e.clientY; });
+  el.addEventListener('pointerup', e => {
+    const dy = e.clientY - startY;
+    if (Math.abs(dy) > 30) callback(dy < 0 ? 'up' : 'down');
+  });
+}
+
+function switchMode(key, dir) {
+  if (dir === 'up') state[key] = (state[key] + 1) % 2;
+  else state[key] = (state[key] + 1) % 2;
+  return state[key];
+}
+
+// M1: Icon swap + dots
+addSwipe('m1', (dir) => {
+  const idx = switchMode('m1', dir);
+  const m = modes[idx];
+  const inner = document.getElementById('m1-inner');
+  inner.classList.add(dir === 'up' ? 'shifting-up' : 'shifting-down');
+  setTimeout(() => {
+    document.getElementById('m1-icon').textContent = m.icon;
+    document.getElementById('m1-lbl').textContent = m.label;
+    inner.classList.remove('shifting-up', 'shifting-down');
+  }, 180);
+  document.getElementById('m1-dot-gallery').className = `dot ${idx === 0 ? 'active' : 'inactive'}`;
+  document.getElementById('m1-dot-camera').className = `dot ${idx === 1 ? 'active' : 'inactive'}`;
+  document.getElementById('m1-mode').textContent = m.label + ' mode';
+});
+document.getElementById('m1-dot-gallery').className = 'dot active';
+document.getElementById('m1-dot-camera').className = 'dot inactive';
+function tapM1() { document.getElementById('m1-circle').style.transform = 'scale(0.9)'; setTimeout(() => document.getElementById('m1-circle').style.transform = '', 200); }
+
+// M2: Vertical carousel
+addSwipe('m2', (dir) => {
+  const idx = switchMode('m2', dir);
+  const m = modes[idx];
+  const inner = document.getElementById('m2-inner');
+  inner.classList.add(dir === 'up' ? 'shifting-up' : 'shifting-down');
+  setTimeout(() => {
+    document.getElementById('m2-icon').textContent = m.icon;
+    document.getElementById('m2-lbl').textContent = m.label;
+    inner.classList.remove('shifting-up', 'shifting-down');
+  }, 200);
+  document.getElementById('m2-mode').textContent = m.label + ' mode';
+});
+function tapM2() { document.getElementById('m2-circle').style.transform = 'scale(0.9)'; setTimeout(() => document.getElementById('m2-circle').style.transform = '', 200); }
+
+// M3: Color ring
+addSwipe('m3', (dir) => {
+  const idx = switchMode('m3', dir);
+  const m = modes[idx];
+  const inner = document.getElementById('m3-inner');
+  inner.classList.add(dir === 'up' ? 'shifting-up' : 'shifting-down');
+  setTimeout(() => {
+    document.getElementById('m3-icon').textContent = m.icon;
+    document.getElementById('m3-lbl').textContent = m.label;
+    document.getElementById('m3-lbl').style.color = m.labelColor;
+    inner.classList.remove('shifting-up', 'shifting-down');
+  }, 200);
+  document.getElementById('m3-circle').style.borderColor = m.color;
+  document.getElementById('m3-mode').textContent = m.label + ' mode';
+  document.getElementById('m3-mode').style.color = m.labelColor;
+});
+function tapM3() { document.getElementById('m3-circle').style.transform = 'scale(0.9)'; setTimeout(() => document.getElementById('m3-circle').style.transform = '', 200); }
+
+// M4: 3D flip
+addSwipe('m4', (dir) => {
+  const idx = switchMode('m4', dir);
+  const m = modes[idx];
+  const circle = document.getElementById('m4-circle');
+  circle.style.transform = 'rotateX(90deg)';
+  setTimeout(() => {
+    document.getElementById('m4-icon').textContent = m.icon;
+    document.getElementById('m4-lbl').textContent = m.label;
+    circle.style.transform = 'rotateX(0deg)';
+  }, 250);
+  document.getElementById('m4-mode').textContent = m.label + ' mode · swipe to flip';
+});
+function tapM4() { document.getElementById('m4-circle').style.transform = 'scale(0.9)'; setTimeout(() => document.getElementById('m4-circle').style.transform = '', 200); }
+</script>
+</body>
+</html>

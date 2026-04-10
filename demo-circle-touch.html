@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=500, initial-scale=1">
+<title>Subly — Interactive Circle Touch Effects</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #030308; font-family: 'Exo 2', sans-serif; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 32px 16px 80px; color: #e0e0e0; }
+  h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .sub { color: #555; font-size: 12px; margin-bottom: 24px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; max-width: 900px; }
+  .cell { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .cell-label { font-size: 14px; font-weight: 700; color: #c084fc; }
+  .cell-desc { font-size: 10px; color: #555; max-width: 200px; text-align: center; line-height: 1.4; }
+
+  .circle-wrap {
+    width: 200px; height: 200px;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  /* Shared ring */
+  .ring {
+    width: 170px; height: 170px; border-radius: 50%;
+    border: 1.5px solid rgba(192,132,252,0.15);
+    position: relative; display: flex; align-items: center; justify-content: center;
+    overflow: hidden; background: rgba(8,6,15,0.9);
+    transition: transform 0.1s ease-out;
+  }
+
+  /* Mini orbs inside */
+  .mini-orb { position: absolute; border-radius: 50%; filter: blur(20px); pointer-events: none; }
+  .mo1 { width: 60px; height: 60px; background: #6d28d9; opacity: 0.45; top: 20%; left: 15%; }
+  .mo2 { width: 50px; height: 50px; background: #ec4899; opacity: 0.4; top: 55%; left: 55%; }
+  .mo3 { width: 55px; height: 55px; background: #0ea5e9; opacity: 0.35; top: 25%; left: 60%; }
+
+  .center-content { position: relative; z-index: 2; text-align: center; pointer-events: none; }
+  .camera { font-size: 36px; }
+  .scan-text { font-size: 11px; font-weight: 600; color: #c084fc; margin-top: 4px; }
+
+  /* Sparks */
+  .spark { position: absolute; width: 6px; height: 6px; border-radius: 50%; top: -3px; left: 50%; margin-left: -3px; }
+  @keyframes orbit1 { 0% { transform: rotate(0deg) translateY(-85px); } 100% { transform: rotate(360deg) translateY(-85px); } }
+  @keyframes orbit2 { 0% { transform: rotate(360deg) translateY(-85px); } 100% { transform: rotate(0deg) translateY(-85px); } }
+  @keyframes orbit3 { 0% { transform: rotate(0deg) translateY(-85px); } 100% { transform: rotate(360deg) translateY(-85px); } }
+  .spark-1 { background: #c084fc; box-shadow: 0 0 8px #c084fc; animation: orbit1 3s linear infinite; }
+  .spark-2 { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; animation: orbit2 3s linear infinite; }
+  .spark-3 { background: #f472b6; box-shadow: 0 0 8px #f472b6; animation: orbit3 5s linear infinite; }
+
+  /* ═══ EFFECT STYLES ═══ */
+
+  /* V1: Bounce scale */
+  .v1-ring.touched { animation: bounceScale 0.5s ease-out; }
+  @keyframes bounceScale {
+    0% { transform: scale(1); }
+    20% { transform: scale(0.88); }
+    50% { transform: scale(1.08); }
+    70% { transform: scale(0.97); }
+    100% { transform: scale(1); }
+  }
+
+  /* V2: Ripple from center */
+  .ripple { position: absolute; border-radius: 50%; pointer-events: none; border: 1.5px solid rgba(192,132,252,0.4); animation: rippleExpand 0.7s ease-out forwards; z-index: 5; }
+  @keyframes rippleExpand {
+    0% { width: 0; height: 0; opacity: 0.8; }
+    100% { width: 180px; height: 180px; opacity: 0; margin-top: -90px; margin-left: -90px; }
+  }
+
+  /* V3: Flash glow */
+  .v3-ring.touched { animation: flashGlow 0.6s ease-out; }
+  @keyframes flashGlow {
+    0% { box-shadow: 0 0 0 rgba(192,132,252,0); border-color: rgba(192,132,252,0.15); }
+    30% { box-shadow: 0 0 40px rgba(192,132,252,0.4), 0 0 80px rgba(192,132,252,0.15); border-color: rgba(192,132,252,0.5); }
+    100% { box-shadow: 0 0 0 rgba(192,132,252,0); border-color: rgba(192,132,252,0.15); }
+  }
+
+  /* V4: Orb scatter */
+  .v4-ring .mini-orb { transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .v4-ring.touched .mo1 { top: 5%; left: 5%; transform: scale(1.3); opacity: 0.6; }
+  .v4-ring.touched .mo2 { top: 70%; left: 70%; transform: scale(1.3); opacity: 0.55; }
+  .v4-ring.touched .mo3 { top: 10%; left: 75%; transform: scale(1.3); opacity: 0.5; }
+
+  /* V5: Shockwave + bounce */
+  .v5-ring.touched { animation: bounceScale 0.5s ease-out; }
+  .shockwave { position: absolute; border-radius: 50%; pointer-events: none; z-index: 5;
+    background: radial-gradient(circle, rgba(192,132,252,0.3) 0%, transparent 70%);
+    animation: shockExpand 0.5s ease-out forwards;
+  }
+  @keyframes shockExpand {
+    0% { width: 20px; height: 20px; opacity: 1; }
+    100% { width: 220px; height: 220px; opacity: 0; margin-top: -110px; margin-left: -110px; }
+  }
+
+  /* V6: Jelly wobble + color flash */
+  .v6-ring.touched { animation: jellyWobble 0.6s ease-out; }
+  @keyframes jellyWobble {
+    0% { transform: scale(1, 1); }
+    15% { transform: scale(0.9, 1.1); }
+    30% { transform: scale(1.1, 0.9); }
+    45% { transform: scale(0.97, 1.03); }
+    60% { transform: scale(1.02, 0.98); }
+    100% { transform: scale(1, 1); }
+  }
+  .v6-ring.touched .mini-orb { transition: filter 0.15s, opacity 0.15s; filter: blur(15px) brightness(1.8); opacity: 0.7; }
+  .v6-ring .mini-orb { transition: filter 0.4s, opacity 0.4s; }
+
+  /* V7: Magnetic pull + release */
+  .v7-ring .mini-orb { transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .v7-ring.touched .mo1 { top: 35%; left: 35%; transform: scale(0.8); }
+  .v7-ring.touched .mo2 { top: 40%; left: 40%; transform: scale(0.8); }
+  .v7-ring.touched .mo3 { top: 38%; left: 38%; transform: scale(0.8); }
+  .v7-ring.touched { animation: bounceScale 0.5s ease-out; }
+
+  /* V8: Electric discharge */
+  .v8-ring.touched { animation: bounceScale 0.4s ease-out; }
+  .electric-flash { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; z-index: 5;
+    background: radial-gradient(circle at 40% 40%, rgba(192,132,252,0.5) 0%, rgba(56,189,248,0.3) 30%, transparent 60%);
+    animation: electricPulse 0.4s ease-out forwards;
+  }
+  @keyframes electricPulse {
+    0% { opacity: 0; }
+    20% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  .v8-ring.touched .spark-1 { box-shadow: 0 0 20px #c084fc, 0 0 40px #c084fc; }
+  .v8-ring.touched .spark-2 { box-shadow: 0 0 20px #38bdf8, 0 0 40px #38bdf8; }
+  .v8-ring.touched .spark-3 { box-shadow: 0 0 20px #f472b6, 0 0 40px #f472b6; }
+</style>
+</head>
+<body>
+
+<h1>Interactive Circle — Touch Effects</h1>
+<p class="sub">Tap/click each circle to see the effect. All include the bouncing orbs inside.</p>
+
+<div class="grid">
+
+<!-- V1: Bounce -->
+<div class="cell">
+  <div class="cell-label">V1: Bounce</div>
+  <div class="cell-desc">Simple spring bounce — squishes down then overshoots up. Clean, satisfying.</div>
+  <div class="circle-wrap" onclick="triggerV1(this)">
+    <div class="ring v1-ring" id="v1">
+      <div class="mini-orb mo1"></div><div class="mini-orb mo2"></div><div class="mini-orb mo3"></div>
+      <div class="center-content"><div class="camera">📷</div><div class="scan-text">Scan</div></div>
+    </div>
+    <div class="spark spark-1"></div><div class="spark spark-2"></div><div class="spark spark-3"></div>
+  </div>
+</div>
+
+<!-- V2: Ripple -->
+<div class="cell">
+  <div class="cell-label">V2: Ripple</div>
+  <div class="cell-desc">Bounce + purple ripple ring expands outward from center. Like dropping a stone in water.</div>
+  <div class="circle-wrap" onclick="triggerV2(this)">
+    <div class="ring v1-ring" id="v2">
+      <div class="mini-orb mo1"></div><div class="mini-orb mo2"></div><div class="mini-orb mo3"></div>
+      <div class="center-content"><div class="camera">📷</div><div class="scan-text">Scan</div></div>
+    </div>
+    <div class="spark spark-1"></div><div class="spark spark-2"></div><div class="spark spark-3"></div>
+  </div>
+</div>
+
+<!-- V3: Flash Glow -->
+<div class="cell">
+  <div class="cell-label">V3: Flash Glow</div>
+  <div class="cell-desc">Border glows bright purple on touch, then fades. Ring pulses with light. Ethereal.</div>
+  <div class="circle-wrap" onclick="triggerV3(this)">
+    <div class="ring v3-ring" id="v3">
+      <div class="mini-orb mo1"></div><div class="mini-orb mo2"></div><div class="mini-orb mo3"></div>
+      <div class="center-content"><div class="camera">📷</div><div class="scan-text">Scan</div></div>
+    </div>
+    <div class="spark spark-1"></div><div class="spark spark-2"></div><div class="spark spark-3"></div>
+  </div>
+</div>
+
+<!-- V4: Orb Scatter -->
+<div class="cell">
+  <div class="cell-label">V4: Orb Scatter</div>
+  <div class="cell-desc">Bounce + inner orbs scatter to edges like an explosion, then drift back. The circle reacts from within.</div>
+  <div class="circle-wrap" onclick="triggerV4(this)">
+    <div class="ring v4-ring" id="v4">
+      <div class="mini-orb mo1"></div><div class="mini-orb mo2"></div><div class="mini-orb mo3"></div>
+      <div class="center-content"><div class="camera">📷</div><div class="scan-text">Scan</div></div>
+    </div>
+    <div class="spark spark-1"></div><div class="spark spark-2"></div><div class="spark spark-3"></div>
+  </div>
+</div>
+
+<!-- V5: Shockwave -->
+<div class="cell">
+  <div class="cell-label">V5: Shockwave</div>
+  <div class="cell-desc">Bounce + purple radial shockwave blasts outward. Impact feel. Like an energy release.</div>
+  <div class="circle-wrap" onclick="triggerV5(this)">
+    <div class="ring v1-ring" id="v5">
+      <div class="mini-orb mo1"></div><div class="mini-orb mo2"></div><div class="mini-orb mo3"></div>
+      <div class="center-content"><div class="camera">📷</div><div class="scan-text">Scan</div></div>
+    </div>
+    <div class="spark spark-1"></div><div class="spark spark-2"></div><div class="spark spark-3"></div>
+  </div>
+</div>
+
+<!-- V6: Jelly + Orb Brighten -->
+<div class="cell">
+  <div class="cell-label">V6: Jelly Wobble</div>
+  <div class="cell-desc">Squash-and-stretch jelly animation + orbs flash brighter. Playful, organic. Like poking a blob.</div>
+  <div class="circle-wrap" onclick="triggerV6(this)">
+    <div class="ring v6-ring" id="v6">
+      <div class="mini-orb mo1"></div><div class="mini-orb mo2"></div><div class="mini-orb mo3"></div>
+      <div class="center-content"><div class="camera">📷</div><div class="scan-text">Scan</div></div>
+    </div>
+    <div class="spark spark-1"></div><div class="spark spark-2"></div><div class="spark spark-3"></div>
+  </div>
+</div>
+
+<!-- V7: Magnetic Pull -->
+<div class="cell">
+  <div class="cell-label">V7: Magnetic Pull</div>
+  <div class="cell-desc">Orbs get sucked to center on touch (magnetic pull), then spring back to positions. Bounce on ring.</div>
+  <div class="circle-wrap" onclick="triggerV7(this)">
+    <div class="ring v7-ring" id="v7">
+      <div class="mini-orb mo1"></div><div class="mini-orb mo2"></div><div class="mini-orb mo3"></div>
+      <div class="center-content"><div class="camera">📷</div><div class="scan-text">Scan</div></div>
+    </div>
+    <div class="spark spark-1"></div><div class="spark spark-2"></div><div class="spark spark-3"></div>
+  </div>
+</div>
+
+<!-- V8: Electric Discharge -->
+<div class="cell">
+  <div class="cell-label">V8: Electric Discharge</div>
+  <div class="cell-desc">Bounce + purple-blue flash inside the circle + sparks flare up with extra glow. Most electric/sci-fi.</div>
+  <div class="circle-wrap" onclick="triggerV8(this)">
+    <div class="ring v8-ring" id="v8">
+      <div class="mini-orb mo1"></div><div class="mini-orb mo2"></div><div class="mini-orb mo3"></div>
+      <div class="center-content"><div class="camera">📷</div><div class="scan-text">Scan</div></div>
+    </div>
+    <div class="spark spark-1"></div><div class="spark spark-2"></div><div class="spark spark-3"></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+function resetAnim(el, cls, ms = 600) {
+  el.classList.add('touched');
+  setTimeout(() => el.classList.remove('touched'), ms);
+}
+
+function triggerV1(wrap) { resetAnim(wrap.querySelector('.ring'), 'touched', 500); }
+
+function triggerV2(wrap) {
+  resetAnim(wrap.querySelector('.ring'), 'touched', 500);
+  const r = document.createElement('div');
+  r.className = 'ripple';
+  r.style.top = '50%'; r.style.left = '50%';
+  wrap.appendChild(r);
+  setTimeout(() => r.remove(), 700);
+}
+
+function triggerV3(wrap) { resetAnim(wrap.querySelector('.ring'), 'touched', 600); }
+
+function triggerV4(wrap) { resetAnim(wrap.querySelector('.ring'), 'touched', 500); }
+
+function triggerV5(wrap) {
+  resetAnim(wrap.querySelector('.ring'), 'touched', 500);
+  const s = document.createElement('div');
+  s.className = 'shockwave';
+  s.style.top = '50%'; s.style.left = '50%';
+  wrap.appendChild(s);
+  setTimeout(() => s.remove(), 500);
+}
+
+function triggerV6(wrap) { resetAnim(wrap.querySelector('.ring'), 'touched', 700); }
+
+function triggerV7(wrap) { resetAnim(wrap.querySelector('.ring'), 'touched', 600); }
+
+function triggerV8(wrap) {
+  const ring = wrap.querySelector('.ring');
+  resetAnim(ring, 'touched', 500);
+  const f = document.createElement('div');
+  f.className = 'electric-flash';
+  ring.appendChild(f);
+  setTimeout(() => f.remove(), 400);
+}
+</script>
+</body>
+</html>

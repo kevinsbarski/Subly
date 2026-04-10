@@ -1,0 +1,141 @@
+// app/(tabs)/index.tsx — Home screen: S3 Mini Nebula centered design
+import React, { useState } from 'react';
+import { View, Text, ScrollView, Pressable, Platform, KeyboardAvoidingView, ActivityIndicator, Keyboard } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import { ScanCircle } from '@/components/ScanCircle';
+import { StatsRow } from '@/components/StatsRow';
+import { WordSearchBar } from '@/components/WordSearchBar';
+import { WordCard } from '@/components/WordCard';
+import { BottomSheet } from '@/components/BottomSheet';
+import { Toast } from '@/components/Toast';
+import { useToast } from '@/hooks/useToast';
+import { useEditMode } from '@/hooks/useEditMode';
+import { useHomeLookup } from '@/hooks/useHomeLookup';
+import { useRecentScreenshots } from '@/hooks/useRecentScreenshots';
+import { pickImage, takePhoto } from '@/services/imagePicker';
+import { extractText } from '@/services/ocrService';
+import { saveScreenshot } from '@/services/screenshotService';
+import { homeScreenStyles as styles } from '@/screens/HomeScreenStyles';
+import { colors } from '@/constants/design';
+
+export default function HomeScreen() {
+  const router = useRouter();
+  const { toast, showToast, hideToast } = useToast();
+  const { screenshots, statusCounts, error: loadError, refresh } = useRecentScreenshots();
+  const [processing, setProcessing] = useState(false);
+  const edit = useEditMode(refresh, showToast);
+  const lookup = useHomeLookup(showToast, refresh);
+
+  const processImage = async (getUri: () => Promise<string | null>) => {
+    setProcessing(true);
+    try {
+      const uri = await getUri();
+      if (!uri) { setProcessing(false); return; }
+      const ocrResult = await extractText(uri);
+      if (ocrResult.error) { showToast(ocrResult.error, 'error'); setProcessing(false); return; }
+      if (!ocrResult.text) { showToast('No subtitle text detected', 'error'); setProcessing(false); return; }
+      const shot = await saveScreenshot(ocrResult.text, uri);
+      refresh();
+      router.push({ pathname: '/ocr-result', params: { text: ocrResult.text, screenshotId: shot.id } });
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : 'Failed to process image', 'error');
+    } finally {
+      setProcessing(false);
+    }
+  };
+  const handlePick = () => processImage(pickImage);
+  const handleCamera = () => processImage(takePhoto);
+
+  return (
+    <SafeAreaView style={styles.container} edges={['top']}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        onStartShouldSetResponder={() => { Keyboard.dismiss(); return false; }}>
+        <View style={styles.contentCenter}>
+          <ScanCircle onGallery={handlePick} onCamera={handleCamera} processing={processing} />
+          <StatsRow
+            saved={statusCounts.saved}
+            mastered={statusCounts.mastered}
+            learning={statusCounts.learning}
+          />
+          <WordSearchBar
+            value={lookup.query}
+            onChangeText={lookup.setQuery}
+            onSubmit={lookup.submit}
+            loading={lookup.isLoading}
+          />
+        </View>
+      </KeyboardAvoidingView>
+
+      <View style={styles.bottomSection}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Text style={styles.sectionTitle}>Recent</Text>
+          {screenshots.length > 0 && (
+            <Pressable onPress={edit.editMode ? edit.exitEdit : edit.enterEdit}>
+              <Text style={[styles.editLink, { color: edit.editMode ? colors.primary : colors.error }]}>
+                {edit.editMode ? 'Done' : 'Edit'}
+              </Text>
+            </Pressable>
+          )}
+        </View>
+        {loadError ? (
+          <Text style={styles.emptyText}>{loadError}</Text>
+        ) : screenshots.length === 0 ? (
+          <Text style={styles.emptyText}>No screenshots yet. Scan one to get started!</Text>
+        ) : (
+          <>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              {screenshots.map((s) => {
+                const selected = edit.selectedIds.has(s.id);
+                return (
+                  <Pressable key={s.id}
+                    style={[styles.screenshotCard, edit.editMode && selected && styles.selectedCard]}
+                    onPress={edit.editMode ? () => edit.toggleSelect(s.id) : () => router.push({
+                      pathname: '/ocr-result', params: { text: s.raw_text, screenshotId: s.id },
+                    })}
+                    renderToHardwareTextureAndroid={Platform.OS === 'android'}
+                  >
+                    {edit.editMode && (
+                      <View style={[styles.selectCircle, {
+                        borderColor: selected ? colors.primary : colors.glassBorder,
+                        backgroundColor: selected ? colors.primary : 'transparent',
+                      }]}>
+                        {selected && <Text style={styles.selectCheck}>{'✓'}</Text>}
+                      </View>
+                    )}
+                    <Text style={[styles.screenshotText, edit.editMode && { paddingTop: 22 }]} numberOfLines={3}>
+                      {s.raw_text}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+            {edit.editMode && (
+              <View style={styles.editBar}>
+                <Pressable style={[styles.editBtn, { backgroundColor: colors.errorBgSubtle }]}
+                  onPress={edit.deleteSelected} disabled={edit.selectedIds.size === 0}>
+                  <Text style={[styles.editBtnLabel, { color: colors.error, opacity: edit.selectedIds.size === 0 ? 0.4 : 1 }]}>
+                    Delete ({edit.selectedIds.size})
+                  </Text>
+                </Pressable>
+                <Pressable style={[styles.editBtn, { backgroundColor: 'rgba(192,132,252,0.1)' }]}
+                  onPress={() => edit.selectAll(screenshots.map((s) => s.id))}>
+                  <Text style={[styles.editBtnLabel, { color: colors.primary }]}>Select all</Text>
+                </Pressable>
+              </View>
+            )}
+          </>
+        )}
+      </View>
+
+      <BottomSheet visible={lookup.sheetVisible} onDismiss={lookup.dismiss}>
+        {lookup.isLoading && <View style={styles.lookupLoading}><ActivityIndicator color={colors.primary} /></View>}
+        {lookup.wordResult && <WordCard word={lookup.submittedWord} wordHe={lookup.wordResult.word_he}
+          definitionEn={lookup.wordResult.definition_en} translationHe={lookup.wordResult.translation_he}
+          examples={lookup.wordResult.examples} showActions onSave={lookup.handleSave} onSkip={lookup.dismiss} />}
+      </BottomSheet>
+      <Toast message={toast.message} type={toast.type} visible={toast.visible}
+        onDismiss={hideToast} />
+    </SafeAreaView>
+  );
+}

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=500, initial-scale=1, user-scalable=no">
+<title>Subly — Physics Orbs</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #030308; font-family: 'Exo 2', sans-serif; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 24px 16px 80px; overflow-x: hidden; }
+  h1 { color: #e0e0e0; font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .sub { color: #555; font-size: 12px; margin-bottom: 20px; text-align: center; max-width: 450px; line-height: 1.5; }
+  .grid { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; }
+  .cell { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .cell-label { font-size: 14px; font-weight: 700; color: #c084fc; }
+  .cell-desc { font-size: 10px; color: #555; max-width: 240px; text-align: center; line-height: 1.4; }
+
+  .phone {
+    width: 280px; height: 500px; border-radius: 32px; overflow: hidden;
+    position: relative; background: #08060f;
+    box-shadow: 0 0 0 1px rgba(180,120,255,0.1), 0 12px 40px rgba(0,0,0,0.5);
+    touch-action: none;
+  }
+
+  .orb {
+    position: absolute; border-radius: 50%;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+    will-change: transform;
+    user-select: none; touch-action: none;
+  }
+
+  .scan-placeholder {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 100px; height: 100px; border-radius: 50%;
+    border: 1px solid rgba(192,132,252,0.12);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 5; pointer-events: none;
+  }
+  .scan-placeholder span { font-size: 24px; }
+  .hint { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center;
+    font-size: 9px; color: rgba(255,255,255,0.15); z-index: 5; pointer-events: none; }
+</style>
+</head>
+<body>
+
+<h1>Physics Orbs — Tap to Push</h1>
+<p class="sub">Tap anywhere on an orb — it gets pushed in the direction of the force. Orbs bounce off walls and keep drifting. Like a mini game. Try all 4 variations.</p>
+
+<div class="grid">
+
+<!-- P1: Simple momentum -->
+<div class="cell">
+  <div class="cell-label">P1: Momentum</div>
+  <div class="cell-desc">Tap pushes orb in the opposite direction. Orbs drift with friction, bounce off walls. Clean physics.</div>
+  <div class="phone" id="p1">
+    <div class="scan-placeholder"><span>📷</span></div>
+    <div class="hint">tap & push the orbs around</div>
+  </div>
+</div>
+
+<!-- P2: Bouncy -->
+<div class="cell">
+  <div class="cell-label">P2: Super Bouncy</div>
+  <div class="cell-desc">Same as P1 but orbs are bouncier — they ricochet off walls with more energy. Pinball feel.</div>
+  <div class="phone" id="p2">
+    <div class="scan-placeholder"><span>📷</span></div>
+    <div class="hint">tap & push the orbs around</div>
+  </div>
+</div>
+
+<!-- P3: Gravity -->
+<div class="cell">
+  <div class="cell-label">P3: Gravity</div>
+  <div class="cell-desc">Orbs have gravity — they slowly fall down. Tap to launch them upward. They bounce off the floor. Lava lamp feel.</div>
+  <div class="phone" id="p3">
+    <div class="scan-placeholder"><span>📷</span></div>
+    <div class="hint">tap to launch upward</div>
+  </div>
+</div>
+
+<!-- P4: Collisions -->
+<div class="cell">
+  <div class="cell-label">P4: Orb Collisions</div>
+  <div class="cell-desc">Orbs bounce off each other too — not just walls. Push one into another and they ricochet. Most interactive.</div>
+  <div class="phone" id="p4">
+    <div class="scan-placeholder"><span>📷</span></div>
+    <div class="hint">push orbs into each other</div>
+  </div>
+</div>
+
+</div>
+
+<script>
+class PhysicsOrb {
+  constructor(el, x, y, size, bounds, opts = {}) {
+    this.el = el;
+    this.x = x; this.y = y;
+    this.vx = 0; this.vy = 0;
+    this.size = size;
+    this.radius = size / 2;
+    this.bounds = bounds;
+    this.friction = opts.friction ?? 0.985;
+    this.bounce = opts.bounce ?? 0.7;
+    this.gravity = opts.gravity ?? 0;
+    this.pushForce = opts.pushForce ?? 12;
+    this.render();
+  }
+
+  push(tapX, tapY) {
+    const cx = this.x + this.radius;
+    const cy = this.y + this.radius;
+    const dx = cx - tapX;
+    const dy = cy - tapY;
+    const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+    this.vx += (dx / dist) * this.pushForce;
+    this.vy += (dy / dist) * this.pushForce;
+  }
+
+  update() {
+    this.vy += this.gravity;
+    this.vx *= this.friction;
+    this.vy *= this.friction;
+    this.x += this.vx;
+    this.y += this.vy;
+
+    // Wall bounces
+    if (this.x < 0) { this.x = 0; this.vx *= -this.bounce; }
+    if (this.x + this.size > this.bounds.w) { this.x = this.bounds.w - this.size; this.vx *= -this.bounce; }
+    if (this.y < 0) { this.y = 0; this.vy *= -this.bounce; }
+    if (this.y + this.size > this.bounds.h) { this.y = this.bounds.h - this.size; this.vy *= -this.bounce; }
+
+    this.render();
+  }
+
+  render() {
+    this.el.style.transform = `translate(${this.x}px, ${this.y}px)`;
+  }
+
+  hitTest(tapX, tapY) {
+    const cx = this.x + this.radius;
+    const cy = this.y + this.radius;
+    const dx = tapX - cx;
+    const dy = tapY - cy;
+    return Math.sqrt(dx * dx + dy * dy) <= this.radius;
+  }
+
+  static collide(a, b, bounce) {
+    const ax = a.x + a.radius, ay = a.y + a.radius;
+    const bx = b.x + b.radius, by = b.y + b.radius;
+    const dx = bx - ax, dy = by - ay;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    const minDist = a.radius + b.radius;
+    if (dist < minDist && dist > 0) {
+      const nx = dx / dist, ny = dy / dist;
+      const overlap = minDist - dist;
+      a.x -= nx * overlap / 2;
+      a.y -= ny * overlap / 2;
+      b.x += nx * overlap / 2;
+      b.y += ny * overlap / 2;
+      const relVx = a.vx - b.vx, relVy = a.vy - b.vy;
+      const dot = relVx * nx + relVy * ny;
+      if (dot > 0) {
+        a.vx -= dot * nx * bounce;
+        a.vy -= dot * ny * bounce;
+        b.vx += dot * nx * bounce;
+        b.vy += dot * ny * bounce;
+      }
+    }
+  }
+}
+
+function createScene(containerId, opts = {}) {
+  const container = document.getElementById(containerId);
+  const w = container.offsetWidth;
+  const h = container.offsetHeight;
+  const bounds = { w, h };
+
+  const orbConfigs = [
+    { color: '#6d28d9', size: 140, x: 10, y: 30, opacity: 0.3 },
+    { color: '#ec4899', size: 110, x: 130, y: 180, opacity: 0.3 },
+    { color: '#0ea5e9', size: 130, x: 30, y: 320, opacity: 0.3 },
+  ];
+
+  const orbs = orbConfigs.map(cfg => {
+    const el = document.createElement('div');
+    el.className = 'orb';
+    el.style.width = cfg.size + 'px';
+    el.style.height = cfg.size + 'px';
+    el.style.background = cfg.color;
+    el.style.opacity = cfg.opacity;
+    el.style.left = '0'; el.style.top = '0';
+    container.appendChild(el);
+    return new PhysicsOrb(el, cfg.x, cfg.y, cfg.size, bounds, opts);
+  });
+
+  // Handle taps
+  container.addEventListener('pointerdown', (e) => {
+    const rect = container.getBoundingClientRect();
+    const tapX = e.clientX - rect.left;
+    const tapY = e.clientY - rect.top;
+    for (const orb of orbs) {
+      if (orb.hitTest(tapX, tapY)) {
+        orb.push(tapX, tapY);
+        // Visual feedback — brief scale pulse
+        orb.el.style.transition = 'filter 0.15s';
+        orb.el.style.filter = 'brightness(1.5)';
+        setTimeout(() => { orb.el.style.filter = ''; orb.el.style.transition = ''; }, 150);
+        break;
+      }
+    }
+  });
+
+  // Physics loop
+  function loop() {
+    for (const orb of orbs) orb.update();
+    if (opts.collisions) {
+      for (let i = 0; i < orbs.length; i++)
+        for (let j = i + 1; j < orbs.length; j++)
+          PhysicsOrb.collide(orbs[i], orbs[j], opts.bounce ?? 0.7);
+    }
+    requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+// P1: Simple momentum
+createScene('p1', { friction: 0.985, bounce: 0.6, gravity: 0, pushForce: 14, collisions: false });
+
+// P2: Super bouncy
+createScene('p2', { friction: 0.992, bounce: 0.9, gravity: 0, pushForce: 18, collisions: false });
+
+// P3: Gravity
+createScene('p3', { friction: 0.99, bounce: 0.75, gravity: 0.15, pushForce: 16, collisions: false });
+
+// P4: Collisions
+createScene('p4', { friction: 0.988, bounce: 0.8, gravity: 0, pushForce: 14, collisions: true });
+</script>
+</body>
+</html>

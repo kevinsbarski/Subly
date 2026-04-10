@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=500, initial-scale=1">
+<title>Subly — Background Orb Touch (Solid, No Blur)</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #030308; font-family: 'Exo 2', sans-serif; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 24px 16px 80px; }
+  h1 { color: #e0e0e0; font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .sub { color: #555; font-size: 12px; margin-bottom: 20px; text-align: center; max-width: 420px; line-height: 1.5; }
+  .grid { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; }
+  .cell { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .cell-label { font-size: 14px; font-weight: 700; color: #c084fc; }
+  .cell-desc { font-size: 10px; color: #555; max-width: 220px; text-align: center; line-height: 1.4; }
+
+  .phone {
+    width: 240px; height: 420px; border-radius: 28px; overflow: hidden;
+    position: relative; background: #08060f;
+    box-shadow: 0 0 0 1px rgba(180,120,255,0.1), 0 12px 40px rgba(0,0,0,0.5);
+  }
+
+  /* Solid orbs — matching the actual RN app (no blur, low opacity, solid color) */
+  .bg-orb {
+    position: absolute; border-radius: 50%;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .orb-purple { width: 160px; height: 160px; background: #6d28d9; opacity: 0.3; top: 20px; left: -20px; }
+  .orb-pink { width: 130px; height: 130px; background: #ec4899; opacity: 0.3; top: 170px; right: -20px; }
+  .orb-blue { width: 150px; height: 150px; background: #0ea5e9; opacity: 0.3; bottom: 20px; left: 10px; }
+
+  .scan-placeholder {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 100px; height: 100px; border-radius: 50%;
+    border: 1px solid rgba(192,132,252,0.12);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 5; pointer-events: none;
+  }
+  .scan-placeholder span { font-size: 24px; }
+  .hint { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center;
+    font-size: 9px; color: rgba(255,255,255,0.15); z-index: 5; pointer-events: none; }
+
+  /* ═══ V1: Bounce Grow ═══ */
+  .v1 .bg-orb { transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .v1 .bg-orb.touched { transform: scale(1.3); }
+
+  /* ═══ V2: Squish Jelly ═══ */
+  .v2 .bg-orb.touched { animation: jellySquish 0.6s ease-out; }
+  @keyframes jellySquish {
+    0% { transform: scale(1, 1); }
+    15% { transform: scale(0.8, 1.2); }
+    30% { transform: scale(1.2, 0.8); }
+    45% { transform: scale(0.93, 1.07); }
+    60% { transform: scale(1.04, 0.96); }
+    100% { transform: scale(1, 1); }
+  }
+
+  /* ═══ V3: Ripple Rings ═══ */
+  .v3 .bg-orb { transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .v3 .bg-orb.touched { transform: scale(0.85); }
+  .orb-ripple {
+    position: absolute; border-radius: 50%; pointer-events: none;
+    border: 2px solid; animation: orbRipple 0.8s ease-out forwards; opacity: 0.6;
+  }
+  @keyframes orbRipple {
+    0% { width: 40px; height: 40px; opacity: 0.6; margin: -20px 0 0 -20px; }
+    100% { width: 280px; height: 280px; opacity: 0; margin: -140px 0 0 -140px; }
+  }
+
+  /* ═══ V4: Flee from Touch ═══ */
+  .v4 .bg-orb { transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+  /* ═══ V5: Color Shift + Bounce ═══ */
+  .v5 .bg-orb { transition: background 0.6s ease, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .v5 .bg-orb.touched { transform: scale(1.15); }
+  .v5 .orb-purple.touched { background: #38bdf8 !important; }
+  .v5 .orb-pink.touched { background: #6d28d9 !important; }
+  .v5 .orb-blue.touched { background: #ec4899 !important; }
+
+  /* ═══ V6: Explode + Fade ═══ */
+  .v6 .bg-orb { transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .v6 .bg-orb.touched { transform: scale(1.8) !important; opacity: 0.1 !important; }
+
+  /* ═══ V7: Magnetic All-Attract ═══ */
+  .v7 .bg-orb { transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+  /* ═══ V8: Bounce + Nova Flash ═══ */
+  .v8 .bg-orb.touched { animation: bounceOrb 0.5s ease-out; }
+  @keyframes bounceOrb {
+    0% { transform: scale(1); }
+    20% { transform: scale(0.8); }
+    45% { transform: scale(1.25); }
+    65% { transform: scale(0.95); }
+    100% { transform: scale(1); }
+  }
+  .nova {
+    position: absolute; border-radius: 50%; pointer-events: none;
+    animation: novaFlash 0.5s ease-out forwards;
+  }
+  @keyframes novaFlash {
+    0% { opacity: 0.7; transform: scale(0.3); }
+    50% { opacity: 0.4; }
+    100% { opacity: 0; transform: scale(2.5); }
+  }
+</style>
+</head>
+<body>
+
+<h1>Background Orb Touch — Solid (No Blur)</h1>
+<p class="sub">Solid colored circles matching your actual app. Tap each orb to see the effect.</p>
+
+<div class="grid">
+
+<!-- V1 -->
+<div class="cell">
+  <div class="cell-label">V1: Bounce Grow</div>
+  <div class="cell-desc">Orb springs bigger, settles back. Simple, satisfying poke.</div>
+  <div class="phone v1">
+    <div class="bg-orb orb-purple" onclick="tap(this,500)"></div>
+    <div class="bg-orb orb-pink" onclick="tap(this,500)"></div>
+    <div class="bg-orb orb-blue" onclick="tap(this,500)"></div>
+    <div class="scan-placeholder"><span>📷</span></div><div class="hint">tap the orbs</div>
+  </div>
+</div>
+
+<!-- V2 -->
+<div class="cell">
+  <div class="cell-label">V2: Jelly Squish</div>
+  <div class="cell-desc">Squash-and-stretch wobble like poking a lava lamp blob. Organic, playful.</div>
+  <div class="phone v2">
+    <div class="bg-orb orb-purple" onclick="retap(this,600)"></div>
+    <div class="bg-orb orb-pink" onclick="retap(this,600)"></div>
+    <div class="bg-orb orb-blue" onclick="retap(this,600)"></div>
+    <div class="scan-placeholder"><span>📷</span></div><div class="hint">tap the orbs</div>
+  </div>
+</div>
+
+<!-- V3 -->
+<div class="cell">
+  <div class="cell-label">V3: Ripple Rings</div>
+  <div class="cell-desc">Orb shrinks + colored rings expand outward. Drop in a cosmic pond.</div>
+  <div class="phone v3">
+    <div class="bg-orb orb-purple" onclick="tapRipple(this,'#6d28d9')"></div>
+    <div class="bg-orb orb-pink" onclick="tapRipple(this,'#ec4899')"></div>
+    <div class="bg-orb orb-blue" onclick="tapRipple(this,'#0ea5e9')"></div>
+    <div class="scan-placeholder"><span>📷</span></div><div class="hint">tap the orbs</div>
+  </div>
+</div>
+
+<!-- V4 -->
+<div class="cell">
+  <div class="cell-label">V4: Flee</div>
+  <div class="cell-desc">Orb jumps away from your finger like a shy creature, then drifts back.</div>
+  <div class="phone v4">
+    <div class="bg-orb orb-purple" onclick="tapFlee(this,event)"></div>
+    <div class="bg-orb orb-pink" onclick="tapFlee(this,event)"></div>
+    <div class="bg-orb orb-blue" onclick="tapFlee(this,event)"></div>
+    <div class="scan-placeholder"><span>📷</span></div><div class="hint">tap the orbs</div>
+  </div>
+</div>
+
+<!-- V5 -->
+<div class="cell">
+  <div class="cell-label">V5: Color Shift</div>
+  <div class="cell-desc">Bounce + orb temporarily shifts color (purple→blue, pink→purple, blue→pink). Then fades back.</div>
+  <div class="phone v5">
+    <div class="bg-orb orb-purple" onclick="tap(this,800)"></div>
+    <div class="bg-orb orb-pink" onclick="tap(this,800)"></div>
+    <div class="bg-orb orb-blue" onclick="tap(this,800)"></div>
+    <div class="scan-placeholder"><span>📷</span></div><div class="hint">tap the orbs</div>
+  </div>
+</div>
+
+<!-- V6 -->
+<div class="cell">
+  <div class="cell-label">V6: Explode</div>
+  <div class="cell-desc">Orb expands dramatically and fades away, then slowly reassembles. Most dramatic.</div>
+  <div class="phone v6">
+    <div class="bg-orb orb-purple" onclick="tap(this,800)"></div>
+    <div class="bg-orb orb-pink" onclick="tap(this,800)"></div>
+    <div class="bg-orb orb-blue" onclick="tap(this,800)"></div>
+    <div class="scan-placeholder"><span>📷</span></div><div class="hint">tap the orbs</div>
+  </div>
+</div>
+
+<!-- V7 -->
+<div class="cell">
+  <div class="cell-label">V7: Magnetic Attract</div>
+  <div class="cell-desc">All orbs rush toward the touched one, merge briefly, then spring back. Universe reacts.</div>
+  <div class="phone v7">
+    <div class="bg-orb orb-purple" onclick="tapMagnet(this)"></div>
+    <div class="bg-orb orb-pink" onclick="tapMagnet(this)"></div>
+    <div class="bg-orb orb-blue" onclick="tapMagnet(this)"></div>
+    <div class="scan-placeholder"><span>📷</span></div><div class="hint">tap the orbs</div>
+  </div>
+</div>
+
+<!-- V8 -->
+<div class="cell">
+  <div class="cell-label">V8: Bounce + Nova</div>
+  <div class="cell-desc">Orb bounces + a bright nova flash of same color expands from it. Small explosion.</div>
+  <div class="phone v8">
+    <div class="bg-orb orb-purple" onclick="tapNova(this,'#6d28d9')"></div>
+    <div class="bg-orb orb-pink" onclick="tapNova(this,'#ec4899')"></div>
+    <div class="bg-orb orb-blue" onclick="tapNova(this,'#0ea5e9')"></div>
+    <div class="scan-placeholder"><span>📷</span></div><div class="hint">tap the orbs</div>
+  </div>
+</div>
+
+</div>
+
+<script>
+function tap(el, ms) {
+  el.classList.add('touched');
+  setTimeout(() => el.classList.remove('touched'), ms);
+}
+
+function retap(el, ms) {
+  el.classList.remove('touched');
+  void el.offsetWidth;
+  el.classList.add('touched');
+  setTimeout(() => el.classList.remove('touched'), ms);
+}
+
+function tapRipple(el, color) {
+  el.classList.add('touched');
+  setTimeout(() => el.classList.remove('touched'), 400);
+  const rect = el.getBoundingClientRect();
+  const parent = el.parentElement;
+  const pRect = parent.getBoundingClientRect();
+  const cx = rect.left - pRect.left + rect.width / 2;
+  const cy = rect.top - pRect.top + rect.height / 2;
+  for (let i = 0; i < 3; i++) {
+    const r = document.createElement('div');
+    r.className = 'orb-ripple';
+    r.style.borderColor = color;
+    r.style.left = cx + 'px'; r.style.top = cy + 'px';
+    r.style.animationDelay = (i * 0.12) + 's';
+    parent.appendChild(r);
+    setTimeout(() => r.remove(), 900);
+  }
+}
+
+function tapFlee(el, e) {
+  const rect = el.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const dx = cx - e.clientX;
+  const dy = cy - e.clientY;
+  const dist = Math.sqrt(dx*dx + dy*dy) || 1;
+  const push = 70;
+  el.style.transform = `translate(${dx/dist*push}px, ${dy/dist*push}px) scale(1.1)`;
+  setTimeout(() => { el.style.transform = ''; }, 700);
+}
+
+function tapMagnet(el) {
+  const parent = el.parentElement;
+  const orbs = parent.querySelectorAll('.bg-orb');
+  const rect = el.getBoundingClientRect();
+  const pRect = parent.getBoundingClientRect();
+  const tx = rect.left - pRect.left;
+  const ty = rect.top - pRect.top;
+  orbs.forEach(o => {
+    if (o !== el) {
+      o.dataset.origLeft = o.style.left || '';
+      o.dataset.origTop = o.style.top || '';
+      o.style.left = tx + 'px'; o.style.top = ty + 'px';
+      o.style.transform = 'scale(0.6)';
+      setTimeout(() => { o.style.left = ''; o.style.top = ''; o.style.transform = ''; }, 600);
+    }
+  });
+  el.style.transform = 'scale(1.35)';
+  setTimeout(() => { el.style.transform = ''; }, 600);
+}
+
+function tapNova(el, color) {
+  retap(el, 500);
+  const rect = el.getBoundingClientRect();
+  const parent = el.parentElement;
+  const pRect = parent.getBoundingClientRect();
+  const f = document.createElement('div');
+  f.className = 'nova';
+  f.style.background = color;
+  f.style.opacity = '0.5';
+  f.style.width = rect.width + 'px'; f.style.height = rect.height + 'px';
+  f.style.left = (rect.left - pRect.left) + 'px';
+  f.style.top = (rect.top - pRect.top) + 'px';
+  parent.appendChild(f);
+  setTimeout(() => f.remove(), 500);
+}
+</script>
+</body>
+</html>

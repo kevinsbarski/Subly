@@ -1,0 +1,122 @@
+// app/(tabs)/words.tsx — My Words screen with Words/Phrases tabs
+import React, { useState, useCallback } from 'react';
+import { View, FlatList, Text } from 'react-native';
+import { ScreenContainer } from '@/components/ScreenContainer';
+import { TabSwitcher } from '@/components/TabSwitcher';
+import { WordListItem } from '@/components/WordListItem';
+import { PhraseListItem } from '@/components/PhraseListItem';
+import { WordCard } from '@/components/WordCard';
+import { PhraseCard } from '@/components/PhraseCard';
+import { BottomSheet } from '@/components/BottomSheet';
+import { ActionMenu } from '@/components/ActionMenu';
+import { Toast } from '@/components/Toast';
+import { useWords } from '@/hooks/useWords';
+import { usePhrases } from '@/hooks/usePhrases';
+import { useToast } from '@/hooks/useToast';
+import type { Word, Phrase } from '@/types/database';
+import { wordsScreenStyles as styles } from '@/screens/WordsScreenStyles';
+
+const TABS = ['Words', 'Phrases'];
+
+export default function WordsScreen() {
+  const [activeTab, setActiveTab] = useState(0);
+  const { words, isLoading: wordsLoading, error: wordsError, refresh: refreshWords, deleteWord, updateStatus } = useWords();
+  const { phrases, isLoading: phrasesLoading, error: phrasesError, refresh: refreshPhrases, deletePhrase } = usePhrases();
+  const { toast, showToast, hideToast } = useToast();
+  const [selectedWord, setSelectedWord] = useState<Word | null>(null);
+  const [selectedPhrase, setSelectedPhrase] = useState<Phrase | null>(null);
+  const [actionTarget, setActionTarget] = useState<{ type: 'word'; item: Word } | { type: 'phrase'; item: Phrase } | null>(null);
+
+  const handleWordActions = useCallback((word: Word) => {
+    return [
+      { label: 'Mark as Learning', onPress: async () => {
+        try { await updateStatus(word.id, 'learning'); showToast('Marked as learning'); }
+        catch { showToast('Failed to update status', 'error'); }
+      } },
+      { label: 'Mark as Mastered', onPress: async () => {
+        try { await updateStatus(word.id, 'mastered'); showToast('Marked as mastered'); }
+        catch { showToast('Failed to update status', 'error'); }
+      } },
+      { label: 'Delete', onPress: async () => {
+        try { await deleteWord(word.id); showToast('Word deleted'); }
+        catch { showToast('Failed to delete word', 'error'); }
+      }, destructive: true },
+    ];
+  }, [updateStatus, deleteWord, showToast]);
+
+  const handlePhraseActions = useCallback((phrase: Phrase) => {
+    return [
+      { label: 'Delete', onPress: async () => {
+        try { await deletePhrase(phrase.id); showToast('Phrase deleted'); }
+        catch { showToast('Failed to delete phrase', 'error'); }
+      }, destructive: true },
+    ];
+  }, [deletePhrase, showToast]);
+
+  const parseExamples = (json: string): string[] => {
+    try { return JSON.parse(json); } catch { return []; }
+  };
+
+  const renderSeparator = () => <View style={styles.separator} />;
+
+  const renderEmpty = (msg: string, error: string | null) => (
+    <View style={styles.emptyContainer}>
+      <Text style={styles.emptyText}>{error ? `Failed to load. ${error}` : msg}</Text>
+    </View>
+  );
+
+  const openWord = (item: Word) => { setSelectedWord(item); setSelectedPhrase(null); setActionTarget(null); };
+  const openPhrase = (item: Phrase) => { setSelectedPhrase(item); setSelectedWord(null); setActionTarget(null); };
+  const openWordAction = (item: Word) => { setActionTarget({ type: 'word', item }); setSelectedWord(null); setSelectedPhrase(null); };
+  const openPhraseAction = (item: Phrase) => { setActionTarget({ type: 'phrase', item }); setSelectedWord(null); setSelectedPhrase(null); };
+
+  return (
+    <ScreenContainer>
+      <Text style={styles.title}>My Words</Text>
+      <TabSwitcher tabs={TABS} activeIndex={activeTab} onTabChange={setActiveTab} />
+      {activeTab === 0 ? (
+        <FlatList
+          data={words}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <WordListItem word={item} onPress={() => openWord(item)} onLongPress={() => openWordAction(item)} />
+          )}
+          ItemSeparatorComponent={renderSeparator}
+          contentContainerStyle={styles.listContent}
+          ListEmptyComponent={renderEmpty('No words saved yet.\nScreenshot a subtitle to get started!', wordsError)}
+          onRefresh={refreshWords}
+          refreshing={wordsLoading}
+        />
+      ) : (
+        <FlatList
+          data={phrases}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <PhraseListItem phrase={item} onPress={() => openPhrase(item)} onLongPress={() => openPhraseAction(item)} />
+          )}
+          ItemSeparatorComponent={renderSeparator}
+          contentContainerStyle={styles.listContent}
+          ListEmptyComponent={renderEmpty('No phrases saved yet.', phrasesError)}
+          onRefresh={refreshPhrases}
+          refreshing={phrasesLoading}
+        />
+      )}
+      <BottomSheet visible={!!selectedWord} onDismiss={() => setSelectedWord(null)}>
+        {selectedWord && (
+          <WordCard word={selectedWord.word} wordHe={selectedWord.word_he} definitionEn={selectedWord.definition_en} translationHe={selectedWord.translation_he} examples={parseExamples(selectedWord.examples)} status={selectedWord.status} onClose={() => setSelectedWord(null)} />
+        )}
+      </BottomSheet>
+      <BottomSheet visible={!!selectedPhrase} onDismiss={() => setSelectedPhrase(null)}>
+        {selectedPhrase && (
+          <PhraseCard originalText={selectedPhrase.original_text} translationHe={selectedPhrase.translation_he} contextNote={selectedPhrase.context_note ?? ''} onClose={() => setSelectedPhrase(null)} />
+        )}
+      </BottomSheet>
+      <ActionMenu
+        visible={!!actionTarget}
+        onDismiss={() => setActionTarget(null)}
+        actions={actionTarget?.type === 'word' ? handleWordActions(actionTarget.item) : actionTarget?.type === 'phrase' ? handlePhraseActions(actionTarget.item) : []}
+      />
+      <Toast message={toast.message} type={toast.type} visible={toast.visible} onDismiss={hideToast} />
+    </ScreenContainer>
+  );
+}

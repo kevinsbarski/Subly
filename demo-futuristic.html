@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=900, initial-scale=1">
+<title>Subly — Futuristic Themes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700;800&family=Noto+Sans+Hebrew:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #030308;
+    font-family: 'Exo 2', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 32px 24px 60px;
+  }
+
+  h1.page-title { color: #e0e0e0; font-size: 28px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 8px; }
+  .page-sub { color: #555; font-size: 14px; margin-bottom: 32px; }
+
+  .screen-switcher { display: flex; gap: 4px; background: #0a0a14; border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 4px; margin-bottom: 32px; }
+  .screen-switcher button { padding: 10px 20px; border: none; border-radius: 10px; background: transparent; color: #555; font-family: 'Exo 2', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .screen-switcher button.active { background: rgba(255,255,255,0.06); color: #ccc; }
+
+  .comparison { display: flex; gap: 48px; align-items: flex-start; }
+  .theme-col { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .theme-label { font-size: 18px; font-weight: 700; }
+  .theme-sub { font-size: 12px; color: #666; margin-top: -8px; }
+
+  /* ─── PHONE SHELL ─── */
+  .phone { width: 375px; height: 812px; border-radius: 44px; overflow: hidden; position: relative; }
+  .notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 160px; height: 34px; background: #000; border-radius: 0 0 22px 22px; z-index: 100; }
+
+  .phone-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: none; flex-direction: column; }
+  .phone-screen.active { display: flex; }
+
+  .screen-header { height: 56px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; margin-top: 48px; flex-shrink: 0; }
+  .screen-header h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+  .screen-body { flex: 1; overflow-y: auto; padding: 0 20px 90px; }
+  .screen-body::-webkit-scrollbar { display: none; }
+
+  .tab-bar {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 72px;
+    display: flex; justify-content: space-around; align-items: center; padding-bottom: 12px; z-index: 90;
+  }
+  .tab { display: flex; flex-direction: column; align-items: center; gap: 4px; opacity: 0.35; transition: opacity 0.2s; cursor: pointer; }
+  .tab.active { opacity: 1; }
+  .tab-icon { font-size: 20px; }
+  .tab-label { font-size: 9px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+
+  .review-header { margin-top: 48px; padding: 0 20px; height: 56px; display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+  .back-btn { width: 34px; height: 34px; border-radius: 10px; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; border: none; }
+  .review-source { font-size: 14px; font-weight: 600; }
+
+  .overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.6); z-index: 80; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+  .overlay.show { opacity: 1; pointer-events: auto; }
+  .def-card { position: absolute; bottom: 0; left: 0; right: 0; border-radius: 24px 24px 0 0; padding: 24px 22px 32px; z-index: 85; transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+  .def-card.show { transform: translateY(0); }
+  .def-card .handle { width: 40px; height: 4px; border-radius: 2px; margin: 0 auto 16px; }
+  .def-card .word-title { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+  .def-card .close-card { position: absolute; top: 20px; right: 20px; border: none; width: 30px; height: 30px; border-radius: 50%; font-size: 14px; cursor: pointer; }
+  .def-section { margin-top: 14px; }
+  .def-section .flag { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
+  .def-section .content { font-size: 15px; line-height: 1.5; }
+  .def-section .he-text { font-family: 'Noto Sans Hebrew', sans-serif; font-size: 22px; font-weight: 600; direction: rtl; }
+  .divider { height: 1px; margin: 14px 0; }
+  .examples li { font-size: 13px; margin-bottom: 6px; line-height: 1.4; font-style: italic; list-style: none; padding-left: 14px; position: relative; }
+  .examples li::before { content: '"'; position: absolute; left: 0; font-weight: 700; font-style: normal; }
+  .card-actions { display: flex; gap: 10px; margin-top: 16px; }
+  .card-actions button { flex: 1; padding: 13px; border-radius: 12px; font-family: 'Exo 2', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; border: none; }
+
+  /* ════════════════════════════════════════════════
+     THEME 1: HOLO HUD — Sci-fi anime interface
+     ════════════════════════════════════════════════ */
+  .theme-hud {
+    background: #06080e;
+    box-shadow: 0 0 0 1.5px rgba(0, 255, 200, 0.15), 0 20px 80px rgba(0,0,0,0.8), 0 0 80px rgba(0, 255, 200, 0.06);
+  }
+
+  /* Animated scanline overlay */
+  .theme-hud::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 3px,
+      rgba(0, 255, 200, 0.012) 3px,
+      rgba(0, 255, 200, 0.012) 4px
+    );
+    z-index: 99;
+    pointer-events: none;
+    border-radius: 44px;
+  }
+
+  /* Subtle grid texture */
+  .theme-hud::after {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(rgba(0,255,200,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,200,0.015) 1px, transparent 1px);
+    background-size: 30px 30px;
+    z-index: 1;
+    pointer-events: none;
+    border-radius: 44px;
+    mask-image: radial-gradient(ellipse at 50% 40%, black 30%, transparent 75%);
+  }
+
+  .theme-hud .screen-header h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: #00ffc8;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-shadow: 0 0 20px rgba(0,255,200,0.3);
+  }
+
+  .theme-hud .tab-bar {
+    background: rgba(6, 8, 14, 0.85);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(0,255,200,0.1);
+  }
+  .theme-hud .tab.active .tab-icon,
+  .theme-hud .tab.active .tab-label { color: #00ffc8; text-shadow: 0 0 10px rgba(0,255,200,0.4); }
+  .theme-hud .tab-label { color: rgba(0,255,200,0.3); }
+
+  .theme-hud .hero-stat .number {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 48px;
+    font-weight: 800;
+    color: #00ffc8;
+    text-shadow: 0 0 40px rgba(0,255,200,0.3), 0 0 80px rgba(0,255,200,0.1);
+  }
+  .theme-hud .hero-stat .label { color: rgba(0,255,200,0.4); font-size: 12px; letter-spacing: 2px; text-transform: uppercase; }
+
+  .theme-hud .pick-btn {
+    background: transparent;
+    border: 1px solid rgba(0,255,200,0.3);
+    color: #00ffc8;
+    font-family: 'Exo 2', sans-serif;
+    box-shadow: 0 0 20px rgba(0,255,200,0.1), inset 0 0 30px rgba(0,255,200,0.03);
+    position: relative;
+    overflow: hidden;
+  }
+  .theme-hud .pick-btn::before {
+    content: '';
+    position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0,255,200,0.08), transparent);
+    animation: shimmer 3s infinite;
+  }
+  @keyframes shimmer { 0% { left: -100%; } 100% { left: 200%; } }
+
+  .theme-hud .section-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    color: rgba(0,255,200,0.35);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin: 20px 0 10px;
+  }
+
+  .theme-hud .recent-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .theme-hud .recent-card {
+    background: rgba(0,255,200,0.03);
+    border-radius: 12px;
+    padding: 14px;
+    border: 1px solid rgba(0,255,200,0.08);
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .theme-hud .recent-card::after {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,255,200,0.2), transparent);
+  }
+  .theme-hud .recent-card:hover { border-color: rgba(0,255,200,0.2); background: rgba(0,255,200,0.06); }
+  .theme-hud .recent-card .source { font-size: 9px; color: #00ffc8; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+  .theme-hud .recent-card .text-preview { font-size: 12px; color: rgba(255,255,255,0.65); margin-top: 6px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .theme-hud .recent-card .meta { font-size: 10px; color: rgba(0,255,200,0.25); margin-top: 6px; }
+
+  /* HUD Review */
+  .theme-hud .back-btn { background: rgba(0,255,200,0.06); color: #00ffc8; border: 1px solid rgba(0,255,200,0.12); }
+  .theme-hud .review-source { color: rgba(0,255,200,0.4); font-size: 13px; letter-spacing: 0.5px; }
+
+  .theme-hud .subtitle-box {
+    margin: 16px 20px 0;
+    background: rgba(0,255,200,0.02);
+    border: 1px solid rgba(0,255,200,0.1);
+    border-radius: 14px;
+    padding: 20px 16px;
+    position: relative;
+  }
+  .theme-hud .subtitle-box::before {
+    content: 'OCR OUTPUT';
+    position: absolute; top: -8px; left: 16px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 8px;
+    letter-spacing: 2px;
+    color: rgba(0,255,200,0.3);
+    background: #06080e;
+    padding: 0 6px;
+  }
+  .theme-hud .subtitle-text { font-size: 18px; line-height: 1.7; color: rgba(255,255,255,0.8); }
+  .theme-hud .subtitle-text .word { transition: all 0.15s; padding: 2px 3px; border-radius: 3px; }
+  .theme-hud .subtitle-text .word:hover { background: rgba(0,255,200,0.12); color: #00ffc8; text-shadow: 0 0 8px rgba(0,255,200,0.3); }
+  .theme-hud .subtitle-text .word.saved { color: #facc15; text-decoration: none; border-bottom: 1px solid rgba(250,204,21,0.3); }
+  .theme-hud .subtitle-text .word.tapped { background: #00ffc8; color: #06080e; box-shadow: 0 0 12px rgba(0,255,200,0.3); }
+
+  .theme-hud .translate-btn {
+    margin: 12px 20px 0;
+    background: transparent;
+    border: 1px solid rgba(0,255,200,0.1);
+    color: rgba(0,255,200,0.4);
+    width: calc(100% - 40px);
+    font-size: 13px;
+    padding: 12px;
+    border-radius: 10px;
+  }
+  .theme-hud .translate-btn:hover { border-color: rgba(0,255,200,0.25); color: rgba(0,255,200,0.7); }
+
+  /* HUD Definition Card */
+  .theme-hud .def-card {
+    background: rgba(6, 12, 20, 0.95);
+    backdrop-filter: blur(30px);
+    border-top: 1px solid rgba(0,255,200,0.15);
+    box-shadow: 0 -10px 60px rgba(0,255,200,0.05);
+  }
+  .theme-hud .def-card .handle { background: rgba(0,255,200,0.2); }
+  .theme-hud .def-card .word-title { color: #fff; text-shadow: 0 0 20px rgba(0,255,200,0.15); }
+  .theme-hud .def-card .close-card { background: rgba(0,255,200,0.08); color: rgba(0,255,200,0.5); }
+  .theme-hud .def-card .flag { color: rgba(0,255,200,0.35); font-family: 'Orbitron', sans-serif; font-size: 9px; letter-spacing: 2px; }
+  .theme-hud .def-card .content { color: rgba(255,255,255,0.75); }
+  .theme-hud .def-card .he-text { color: #00ffc8; text-shadow: 0 0 15px rgba(0,255,200,0.2); }
+  .theme-hud .def-card .divider { background: rgba(0,255,200,0.08); }
+  .theme-hud .def-card .examples li { color: rgba(255,255,255,0.4); }
+  .theme-hud .def-card .examples li::before { color: #00ffc8; }
+  .theme-hud .def-card .btn-save {
+    background: transparent;
+    border: 1px solid rgba(0,255,200,0.3);
+    color: #00ffc8;
+    box-shadow: 0 0 16px rgba(0,255,200,0.1), inset 0 0 20px rgba(0,255,200,0.03);
+  }
+  .theme-hud .def-card .btn-skip { background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.3); }
+
+  /* HUD My Words */
+  .theme-hud .subtabs { background: rgba(0,255,200,0.03); border: 1px solid rgba(0,255,200,0.06); }
+  .theme-hud .subtab { color: rgba(0,255,200,0.3); font-family: 'Exo 2', sans-serif; }
+  .theme-hud .subtab.active { background: rgba(0,255,200,0.08); color: #00ffc8; }
+
+  .theme-hud .word-item {
+    background: rgba(0,255,200,0.02);
+    border: 1px solid rgba(0,255,200,0.06);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .theme-hud .word-item:hover { border-color: rgba(0,255,200,0.15); background: rgba(0,255,200,0.05); }
+  .theme-hud .word-info .en { color: rgba(255,255,255,0.85); font-size: 15px; }
+  .theme-hud .word-info .he { color: rgba(0,255,200,0.4); }
+
+  .theme-hud .status-dot.new { background: #f06060; box-shadow: 0 0 8px rgba(240,96,96,0.4); }
+  .theme-hud .status-dot.learning { background: #facc15; box-shadow: 0 0 8px rgba(250,204,21,0.4); }
+  .theme-hud .status-dot.mastered { background: #00ffc8; box-shadow: 0 0 8px rgba(0,255,200,0.4); }
+  .theme-hud .word-status-label.new { color: #f06060; background: rgba(240,96,96,0.1); }
+  .theme-hud .word-status-label.learning { color: #facc15; background: rgba(250,204,21,0.1); }
+  .theme-hud .word-status-label.mastered { color: #00ffc8; background: rgba(0,255,200,0.1); }
+  .theme-hud .word-status-label { font-family: 'Orbitron', sans-serif; font-size: 8px; letter-spacing: 1px; padding: 3px 7px; border-radius: 4px; }
+
+  /* HUD Quiz */
+  .theme-hud .quiz-mode-btn {
+    background: rgba(0,255,200,0.02);
+    border: 1px solid rgba(0,255,200,0.08);
+    color: rgba(255,255,255,0.8);
+    position: relative;
+    overflow: hidden;
+  }
+  .theme-hud .quiz-mode-btn::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,255,200,0.15), transparent);
+  }
+  .theme-hud .quiz-mode-btn:hover { border-color: rgba(0,255,200,0.2); background: rgba(0,255,200,0.05); }
+  .theme-hud .quiz-mode-btn .mode-name { color: #00ffc8; }
+  .theme-hud .quiz-mode-btn .mode-desc { color: rgba(255,255,255,0.35); }
+
+  .theme-hud .quiz-stats {
+    background: rgba(0,255,200,0.02);
+    border: 1px solid rgba(0,255,200,0.06);
+    border-radius: 10px;
+    padding: 14px; margin-top: 14px;
+  }
+  .theme-hud .quiz-stats .stat-title { color: rgba(0,255,200,0.4); font-family: 'Orbitron', sans-serif; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; }
+  .theme-hud .stat-row { font-size: 12px; color: rgba(255,255,255,0.35); margin-top: 6px; display: flex; justify-content: space-between; }
+  .theme-hud .stat-row .val { font-weight: 600; }
+  .theme-hud .val-g { color: #00ffc8 !important; }
+  .theme-hud .val-y { color: #facc15 !important; }
+  .theme-hud .val-r { color: #f06060 !important; }
+  .theme-hud .val-w { color: rgba(255,255,255,0.8) !important; }
+
+
+  /* ════════════════════════════════════════════════
+     THEME 2: NEBULA — Deep space, glass, cosmic
+     ════════════════════════════════════════════════ */
+  .theme-nebula {
+    background: #08060f;
+    box-shadow: 0 0 0 1.5px rgba(180, 120, 255, 0.1), 0 20px 80px rgba(0,0,0,0.8), 0 0 80px rgba(180, 120, 255, 0.06);
+    overflow: hidden;
+  }
+
+  /* Nebula gradient background */
+  .theme-nebula .nebula-bg {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none; border-radius: 44px; overflow: hidden;
+  }
+  .theme-nebula .nebula-bg .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.35;
+  }
+  .theme-nebula .nebula-bg .orb-1 { width: 300px; height: 300px; background: #6d28d9; top: -80px; left: -60px; animation: float1 12s ease-in-out infinite; }
+  .theme-nebula .nebula-bg .orb-2 { width: 250px; height: 250px; background: #ec4899; bottom: 100px; right: -80px; animation: float2 15s ease-in-out infinite; }
+  .theme-nebula .nebula-bg .orb-3 { width: 200px; height: 200px; background: #0ea5e9; bottom: -40px; left: 40px; animation: float3 18s ease-in-out infinite; }
+
+  @keyframes float1 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(30px, 20px); } }
+  @keyframes float2 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-20px, -30px); } }
+  @keyframes float3 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(15px, -15px); } }
+
+  .theme-nebula .phone-screen,
+  .theme-nebula .tab-bar { position: relative; z-index: 2; }
+  .theme-nebula .notch { z-index: 100; }
+
+  .theme-nebula .screen-header h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.5px;
+  }
+
+  .theme-nebula .tab-bar {
+    background: rgba(8, 6, 15, 0.7);
+    backdrop-filter: blur(30px);
+    border-top: 1px solid rgba(180, 120, 255, 0.08);
+  }
+  .theme-nebula .tab.active .tab-icon,
+  .theme-nebula .tab.active .tab-label { color: #c084fc; text-shadow: 0 0 10px rgba(192, 132, 252, 0.4); }
+  .theme-nebula .tab-label { color: rgba(255,255,255,0.25); }
+
+  .theme-nebula .hero-stat .number {
+    font-size: 52px;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, #c084fc, #38bdf8, #f472b6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 20px rgba(192, 132, 252, 0.3));
+  }
+  .theme-nebula .hero-stat .label { color: rgba(255,255,255,0.35); font-size: 13px; }
+
+  .theme-nebula .pick-btn {
+    background: linear-gradient(135deg, rgba(192, 132, 252, 0.2), rgba(56, 189, 248, 0.2));
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(192, 132, 252, 0.2);
+    color: #fff;
+    box-shadow: 0 4px 30px rgba(192, 132, 252, 0.15);
+  }
+
+  .theme-nebula .section-title { font-size: 12px; color: rgba(255,255,255,0.3); letter-spacing: 1px; text-transform: uppercase; margin: 20px 0 10px; }
+
+  .theme-nebula .recent-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .theme-nebula .recent-card {
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(20px);
+    border-radius: 14px;
+    padding: 14px;
+    border: 1px solid rgba(255,255,255,0.06);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .theme-nebula .recent-card:hover { background: rgba(255,255,255,0.07); border-color: rgba(192, 132, 252, 0.2); }
+  .theme-nebula .recent-card .source { font-size: 10px; color: #c084fc; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .theme-nebula .recent-card .text-preview { font-size: 12px; color: rgba(255,255,255,0.6); margin-top: 6px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .theme-nebula .recent-card .meta { font-size: 10px; color: rgba(255,255,255,0.2); margin-top: 6px; }
+
+  /* Nebula Review */
+  .theme-nebula .back-btn { background: rgba(255,255,255,0.06); backdrop-filter: blur(10px); color: #c084fc; border: 1px solid rgba(255,255,255,0.06); }
+  .theme-nebula .review-source { color: rgba(255,255,255,0.35); }
+
+  .theme-nebula .subtitle-box {
+    margin: 16px 20px 0;
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 20px 16px;
+  }
+  .theme-nebula .subtitle-text { font-size: 18px; line-height: 1.7; color: rgba(255,255,255,0.85); }
+  .theme-nebula .subtitle-text .word { padding: 2px 3px; border-radius: 4px; transition: all 0.15s; }
+  .theme-nebula .subtitle-text .word:hover { background: rgba(192, 132, 252, 0.15); color: #c084fc; }
+  .theme-nebula .subtitle-text .word.saved { color: #38bdf8; text-decoration: none; border-bottom: 1px solid rgba(56,189,248,0.3); }
+  .theme-nebula .subtitle-text .word.tapped { background: linear-gradient(135deg, #c084fc, #38bdf8); color: #08060f; border-radius: 4px; }
+
+  .theme-nebula .translate-btn {
+    margin: 12px 20px 0;
+    background: rgba(255,255,255,0.03);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.06);
+    color: rgba(255,255,255,0.35);
+    width: calc(100% - 40px);
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 13px;
+  }
+
+  /* Nebula Definition Card */
+  .theme-nebula .def-card {
+    background: rgba(12, 8, 24, 0.85);
+    backdrop-filter: blur(40px);
+    border-top: 1px solid rgba(192, 132, 252, 0.12);
+    box-shadow: 0 -10px 60px rgba(192, 132, 252, 0.06);
+  }
+  .theme-nebula .def-card .handle { background: rgba(192, 132, 252, 0.2); }
+  .theme-nebula .def-card .word-title { color: #fff; }
+  .theme-nebula .def-card .close-card { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.4); }
+  .theme-nebula .def-card .flag { color: rgba(192,132,252,0.5); font-size: 11px; letter-spacing: 0.5px; }
+  .theme-nebula .def-card .content { color: rgba(255,255,255,0.7); }
+  .theme-nebula .def-card .he-text { color: #c084fc; text-shadow: 0 0 15px rgba(192,132,252,0.2); }
+  .theme-nebula .def-card .divider { background: rgba(255,255,255,0.06); }
+  .theme-nebula .def-card .examples li { color: rgba(255,255,255,0.35); }
+  .theme-nebula .def-card .examples li::before { color: #c084fc; }
+  .theme-nebula .def-card .btn-save {
+    background: linear-gradient(135deg, rgba(192, 132, 252, 0.25), rgba(56, 189, 248, 0.25));
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(192, 132, 252, 0.2);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(192, 132, 252, 0.12);
+  }
+  .theme-nebula .def-card .btn-skip { background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.3); }
+
+  /* Nebula My Words */
+  .theme-nebula .subtabs { background: rgba(255,255,255,0.03); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.05); }
+  .theme-nebula .subtab { color: rgba(255,255,255,0.3); }
+  .theme-nebula .subtab.active { background: rgba(192,132,252,0.12); color: #c084fc; }
+
+  .theme-nebula .word-item {
+    background: rgba(255,255,255,0.03);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .theme-nebula .word-item:hover { background: rgba(255,255,255,0.06); border-color: rgba(192,132,252,0.15); }
+  .theme-nebula .word-info .en { color: rgba(255,255,255,0.85); font-size: 15px; }
+  .theme-nebula .word-info .he { color: rgba(192,132,252,0.45); }
+  .theme-nebula .status-dot.new { background: #f472b6; box-shadow: 0 0 8px rgba(244,114,182,0.4); }
+  .theme-nebula .status-dot.learning { background: #38bdf8; box-shadow: 0 0 8px rgba(56,189,248,0.4); }
+  .theme-nebula .status-dot.mastered { background: #4ade80; box-shadow: 0 0 8px rgba(74,222,128,0.4); }
+  .theme-nebula .word-status-label.new { color: #f472b6; background: rgba(244,114,182,0.1); }
+  .theme-nebula .word-status-label.learning { color: #38bdf8; background: rgba(56,189,248,0.1); }
+  .theme-nebula .word-status-label.mastered { color: #4ade80; background: rgba(74,222,128,0.1); }
+
+  /* Nebula Quiz */
+  .theme-nebula .quiz-mode-btn {
+    background: rgba(255,255,255,0.03);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.06);
+    color: rgba(255,255,255,0.8);
+  }
+  .theme-nebula .quiz-mode-btn:hover { border-color: rgba(192,132,252,0.2); background: rgba(192,132,252,0.06); }
+  .theme-nebula .quiz-mode-btn .mode-name { color: #fff; }
+  .theme-nebula .quiz-mode-btn .mode-desc { color: rgba(255,255,255,0.3); }
+
+  .theme-nebula .quiz-stats {
+    background: rgba(255,255,255,0.03);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 12px;
+    padding: 14px; margin-top: 14px;
+  }
+  .theme-nebula .quiz-stats .stat-title { color: rgba(255,255,255,0.5); font-size: 13px; font-weight: 600; }
+  .theme-nebula .stat-row { font-size: 12px; color: rgba(255,255,255,0.3); margin-top: 6px; display: flex; justify-content: space-between; }
+  .theme-nebula .stat-row .val { font-weight: 600; }
+  .theme-nebula .val-g { color: #4ade80 !important; }
+  .theme-nebula .val-y { color: #38bdf8 !important; }
+  .theme-nebula .val-r { color: #f472b6 !important; }
+  .theme-nebula .val-w { color: rgba(255,255,255,0.8) !important; }
+</style>
+</head>
+<body>
+
+<h1 class="page-title">Subly — Futuristic Themes</h1>
+<p class="page-sub">Click words on the review screen to see definition cards.</p>
+
+<div class="screen-switcher">
+  <button class="active" onclick="switchView('home', this)">Home</button>
+  <button onclick="switchView('review', this)">Word Review</button>
+  <button onclick="switchView('words', this)">My Words</button>
+  <button onclick="switchView('quiz', this)">Quiz</button>
+</div>
+
+<div class="comparison">
+
+  <!-- ═══ HOLO HUD ═══ -->
+  <div class="theme-col">
+    <div class="theme-label" style="color:#00ffc8">Holo HUD</div>
+    <div class="theme-sub">Sci-fi anime interface — scanlines, neon edges, tactical</div>
+    <div class="phone theme-hud" id="phone-hud">
+      <div class="notch"></div>
+
+      <div class="phone-screen active" data-screen="home">
+        <div class="screen-header"><h2>Subly</h2></div>
+        <div class="screen-body">
+          <div class="hero-stat"><div class="number">47</div><div class="label">words saved</div></div>
+          <button class="pick-btn"><span style="font-size:18px">📷</span> Pick Screenshot</button>
+          <div class="section-title">Recent</div>
+          <div class="recent-grid">
+            <div class="recent-card"><div class="source">Attack on Titan S1E3</div><div class="text-preview">"The world is cruel and also very beautiful"</div><div class="meta">3 words · 2h ago</div></div>
+            <div class="recent-card"><div class="source">Jujutsu Kaisen S2E8</div><div class="text-preview">"Throughout heaven and earth, I alone am the honored one"</div><div class="meta">5 words · 1d ago</div></div>
+            <div class="recent-card"><div class="source">Demon Slayer S1E19</div><div class="text-preview">"Go beyond your limits. Right here, right now!"</div><div class="meta">2 words · 2d ago</div></div>
+            <div class="recent-card"><div class="source">Spy x Family S1E1</div><div class="text-preview">"People's feelings are the one thing you can't put a price on"</div><div class="meta">4 words · 3d ago</div></div>
+          </div>
+        </div>
+        <div class="tab-bar"><div class="tab active"><div class="tab-icon">🏠</div><div class="tab-label">Home</div></div><div class="tab"><div class="tab-icon">📚</div><div class="tab-label">My Words</div></div><div class="tab"><div class="tab-icon">🧠</div><div class="tab-label">Quiz</div></div></div>
+      </div>
+
+      <div class="phone-screen" data-screen="review">
+        <div class="review-header"><button class="back-btn">←</button><span class="review-source">Attack on Titan S1E3</span></div>
+        <div class="screen-body" style="padding-top:8px">
+          <div class="subtitle-box"><div class="subtitle-text">
+            <span class="word" onclick="tapWordIn(this,'hud')">The</span> <span class="word" onclick="tapWordIn(this,'hud')">world</span> <span class="word">is</span> <span class="word saved" onclick="tapWordIn(this,'hud')">cruel</span> <span class="word">and</span> <span class="word">also</span> <span class="word">very</span> <span class="word" onclick="tapWordIn(this,'hud')">beautiful</span>
+          </div></div>
+          <button class="translate-btn"><span>🔤</span> Translate full phrase</button>
+        </div>
+        <div class="overlay" id="overlay-hud" onclick="hideCardIn('hud')"></div>
+        <div class="def-card" id="card-hud">
+          <div class="handle"></div>
+          <button class="close-card" onclick="hideCardIn('hud')">✕</button>
+          <div class="word-title">beautiful</div>
+          <div class="def-section"><div class="flag">🇬🇧 English</div><div class="content">Pleasing the senses or mind aesthetically; having qualities of beauty.</div></div>
+          <div class="def-section"><div class="flag">🇮🇱 Hebrew</div><div class="he-text">יָפֶה</div></div>
+          <div class="divider"></div>
+          <ul class="examples"><li>The sunset was absolutely beautiful tonight</li><li>She has a beautiful singing voice</li><li>What a beautiful day to go outside</li></ul>
+          <div class="card-actions"><button class="btn-save">💾 Save</button><button class="btn-skip" onclick="hideCardIn('hud')">Skip →</button></div>
+        </div>
+        <div class="tab-bar"><div class="tab active"><div class="tab-icon">🏠</div><div class="tab-label">Home</div></div><div class="tab"><div class="tab-icon">📚</div><div class="tab-label">My Words</div></div><div class="tab"><div class="tab-icon">🧠</div><div class="tab-label">Quiz</div></div></div>
+      </div>
+
+      <div class="phone-screen" data-screen="words">
+        <div class="screen-header"><h2>My Words</h2></div>
+        <div class="screen-body">
+          <div class="subtabs"><button class="subtab active">Words (47)</button><button class="subtab">Phrases (12)</button></div>
+          <div class="word-list">
+            <div class="word-item"><div class="status-dot new"></div><div class="word-info"><div class="en">ephemeral</div><div class="he">חוֹלֵף</div></div><span class="word-status-label new">new</span></div>
+            <div class="word-item"><div class="status-dot new"></div><div class="word-info"><div class="en">beautiful</div><div class="he">יָפֶה</div></div><span class="word-status-label new">new</span></div>
+            <div class="word-item"><div class="status-dot learning"></div><div class="word-info"><div class="en">cruel</div><div class="he">אַכְזָרִי</div></div><span class="word-status-label learning">learning</span></div>
+            <div class="word-item"><div class="status-dot learning"></div><div class="word-info"><div class="en">resilient</div><div class="he">עָמִיד</div></div><span class="word-status-label learning">learning</span></div>
+            <div class="word-item"><div class="status-dot mastered"></div><div class="word-info"><div class="en">honored</div><div class="he">מְכוּבָּד</div></div><span class="word-status-label mastered">mastered</span></div>
+            <div class="word-item"><div class="status-dot mastered"></div><div class="word-info"><div class="en">surpass</div><div class="he">לַעֲלוֹת עַל</div></div><span class="word-status-label mastered">mastered</span></div>
+          </div>
+        </div>
+        <div class="tab-bar"><div class="tab"><div class="tab-icon">🏠</div><div class="tab-label">Home</div></div><div class="tab active"><div class="tab-icon">📚</div><div class="tab-label">My Words</div></div><div class="tab"><div class="tab-icon">🧠</div><div class="tab-label">Quiz</div></div></div>
+      </div>
+
+      <div class="phone-screen" data-screen="quiz">
+        <div class="screen-header"><h2>Quiz</h2></div>
+        <div class="screen-body">
+          <div class="quiz-mode-select">
+            <button class="quiz-mode-btn"><div class="mode-icon">🃏</div><div class="mode-name">Flashcard</div><div class="mode-desc">See a word, flip to reveal the Hebrew translation</div></button>
+            <button class="quiz-mode-btn"><div class="mode-icon">✅</div><div class="mode-name">Multiple Choice</div><div class="mode-desc">Pick the correct Hebrew translation from 4 options</div></button>
+          </div>
+          <div class="quiz-stats">
+            <div class="stat-title">Stats</div>
+            <div class="stat-row"><span>Words in pool</span><span class="val val-w">47</span></div>
+            <div class="stat-row"><span>Mastered</span><span class="val val-g">12</span></div>
+            <div class="stat-row"><span>Learning</span><span class="val val-y">18</span></div>
+            <div class="stat-row"><span>New</span><span class="val val-r">17</span></div>
+          </div>
+        </div>
+        <div class="tab-bar"><div class="tab"><div class="tab-icon">🏠</div><div class="tab-label">Home</div></div><div class="tab"><div class="tab-icon">📚</div><div class="tab-label">My Words</div></div><div class="tab active"><div class="tab-icon">🧠</div><div class="tab-label">Quiz</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ NEBULA ═══ -->
+  <div class="theme-col">
+    <div class="theme-label" style="background: linear-gradient(135deg, #c084fc, #38bdf8, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Nebula</div>
+    <div class="theme-sub">Deep space glass — floating orbs, cosmic gradients, ethereal</div>
+    <div class="phone theme-nebula" id="phone-nebula">
+      <div class="notch"></div>
+      <div class="nebula-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+      </div>
+
+      <div class="phone-screen active" data-screen="home">
+        <div class="screen-header"><h2>Subly</h2></div>
+        <div class="screen-body">
+          <div class="hero-stat"><div class="number">47</div><div class="label">words saved</div></div>
+          <button class="pick-btn"><span style="font-size:18px">📷</span> Pick Screenshot</button>
+          <div class="section-title">Recent</div>
+          <div class="recent-grid">
+            <div class="recent-card"><div class="source">Attack on Titan S1E3</div><div class="text-preview">"The world is cruel and also very beautiful"</div><div class="meta">3 words · 2h ago</div></div>
+            <div class="recent-card"><div class="source">Jujutsu Kaisen S2E8</div><div class="text-preview">"Throughout heaven and earth, I alone am the honored one"</div><div class="meta">5 words · 1d ago</div></div>
+            <div class="recent-card"><div class="source">Demon Slayer S1E19</div><div class="text-preview">"Go beyond your limits. Right here, right now!"</div><div class="meta">2 words · 2d ago</div></div>
+            <div class="recent-card"><div class="source">Spy x Family S1E1</div><div class="text-preview">"People's feelings are the one thing you can't put a price on"</div><div class="meta">4 words · 3d ago</div></div>
+          </div>
+        </div>
+        <div class="tab-bar"><div class="tab active"><div class="tab-icon">🏠</div><div class="tab-label">Home</div></div><div class="tab"><div class="tab-icon">📚</div><div class="tab-label">My Words</div></div><div class="tab"><div class="tab-icon">🧠</div><div class="tab-label">Quiz</div></div></div>
+      </div>
+
+      <div class="phone-screen" data-screen="review">
+        <div class="review-header"><button class="back-btn">←</button><span class="review-source">Attack on Titan S1E3</span></div>
+        <div class="screen-body" style="padding-top:8px">
+          <div class="subtitle-box"><div class="subtitle-text">
+            <span class="word" onclick="tapWordIn(this,'nebula')">The</span> <span class="word" onclick="tapWordIn(this,'nebula')">world</span> <span class="word">is</span> <span class="word saved" onclick="tapWordIn(this,'nebula')">cruel</span> <span class="word">and</span> <span class="word">also</span> <span class="word">very</span> <span class="word" onclick="tapWordIn(this,'nebula')">beautiful</span>
+          </div></div>
+          <button class="translate-btn"><span>🔤</span> Translate full phrase</button>
+        </div>
+        <div class="overlay" id="overlay-nebula" onclick="hideCardIn('nebula')"></div>
+        <div class="def-card" id="card-nebula">
+          <div class="handle"></div>
+          <button class="close-card" onclick="hideCardIn('nebula')">✕</button>
+          <div class="word-title">beautiful</div>
+          <div class="def-section"><div class="flag">🇬🇧 English</div><div class="content">Pleasing the senses or mind aesthetically; having qualities of beauty.</div></div>
+          <div class="def-section"><div class="flag">🇮🇱 Hebrew</div><div class="he-text">יָפֶה</div></div>
+          <div class="divider"></div>
+          <ul class="examples"><li>The sunset was absolutely beautiful tonight</li><li>She has a beautiful singing voice</li><li>What a beautiful day to go outside</li></ul>
+          <div class="card-actions"><button class="btn-save">💾 Save</button><button class="btn-skip" onclick="hideCardIn('nebula')">Skip →</button></div>
+        </div>
+        <div class="tab-bar"><div class="tab active"><div class="tab-icon">🏠</div><div class="tab-label">Home</div></div><div class="tab"><div class="tab-icon">📚</div><div class="tab-label">My Words</div></div><div class="tab"><div class="tab-icon">🧠</div><div class="tab-label">Quiz</div></div></div>
+      </div>
+
+      <div class="phone-screen" data-screen="words">
+        <div class="screen-header"><h2>My Words</h2></div>
+        <div class="screen-body">
+          <div class="subtabs"><button class="subtab active">Words (47)</button><button class="subtab">Phrases (12)</button></div>
+          <div class="word-list">
+            <div class="word-item"><div class="status-dot new"></div><div class="word-info"><div class="en">ephemeral</div><div class="he">חוֹלֵף</div></div><span class="word-status-label new">new</span></div>
+            <div class="word-item"><div class="status-dot new"></div><div class="word-info"><div class="en">beautiful</div><div class="he">יָפֶה</div></div><span class="word-status-label new">new</span></div>
+            <div class="word-item"><div class="status-dot learning"></div><div class="word-info"><div class="en">cruel</div><div class="he">אַכְזָרִי</div></div><span class="word-status-label learning">learning</span></div>
+            <div class="word-item"><div class="status-dot learning"></div><div class="word-info"><div class="en">resilient</div><div class="he">עָמִיד</div></div><span class="word-status-label learning">learning</span></div>
+            <div class="word-item"><div class="status-dot mastered"></div><div class="word-info"><div class="en">honored</div><div class="he">מְכוּבָּד</div></div><span class="word-status-label mastered">mastered</span></div>
+            <div class="word-item"><div class="status-dot mastered"></div><div class="word-info"><div class="en">surpass</div><div class="he">לַעֲלוֹת עַל</div></div><span class="word-status-label mastered">mastered</span></div>
+          </div>
+        </div>
+        <div class="tab-bar"><div class="tab"><div class="tab-icon">🏠</div><div class="tab-label">Home</div></div><div class="tab active"><div class="tab-icon">📚</div><div class="tab-label">My Words</div></div><div class="tab"><div class="tab-icon">🧠</div><div class="tab-label">Quiz</div></div></div>
+      </div>
+
+      <div class="phone-screen" data-screen="quiz">
+        <div class="screen-header"><h2>Quiz</h2></div>
+        <div class="screen-body">
+          <div class="quiz-mode-select">
+            <button class="quiz-mode-btn"><div class="mode-icon">🃏</div><div class="mode-name">Flashcard</div><div class="mode-desc">See a word, flip to reveal the Hebrew translation</div></button>
+            <button class="quiz-mode-btn"><div class="mode-icon">✅</div><div class="mode-name">Multiple Choice</div><div class="mode-desc">Pick the correct Hebrew translation from 4 options</div></button>
+          </div>
+          <div class="quiz-stats">
+            <div class="stat-title">Stats</div>
+            <div class="stat-row"><span>Words in pool</span><span class="val val-w">47</span></div>
+            <div class="stat-row"><span>Mastered</span><span class="val val-g">12</span></div>
+            <div class="stat-row"><span>Learning</span><span class="val val-y">18</span></div>
+            <div class="stat-row"><span>New</span><span class="val val-r">17</span></div>
+          </div>
+        </div>
+        <div class="tab-bar"><div class="tab"><div class="tab-icon">🏠</div><div class="tab-label">Home</div></div><div class="tab"><div class="tab-icon">📚</div><div class="tab-label">My Words</div></div><div class="tab active"><div class="tab-icon">🧠</div><div class="tab-label">Quiz</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function switchView(screen, btn) {
+    document.querySelectorAll('.screen-switcher button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.phone-screen').forEach(s => s.classList.toggle('active', s.dataset.screen === screen));
+    hideCardIn('hud'); hideCardIn('nebula');
+  }
+
+  function tapWordIn(el, theme) {
+    const phone = document.getElementById('phone-' + theme);
+    phone.querySelectorAll('.subtitle-text .word').forEach(w => w.classList.remove('tapped'));
+    el.classList.add('tapped');
+    document.getElementById('overlay-' + theme).classList.add('show');
+    document.getElementById('card-' + theme).classList.add('show');
+  }
+
+  function hideCardIn(theme) {
+    document.getElementById('overlay-' + theme)?.classList.remove('show');
+    document.getElementById('card-' + theme)?.classList.remove('show');
+    document.getElementById('phone-' + theme)?.querySelectorAll('.subtitle-text .word').forEach(w => w.classList.remove('tapped'));
+  }
+</script>
+</body>
+</html>

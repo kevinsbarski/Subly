@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1200, initial-scale=1">
+<title>Subly — Manual Word Entry V2</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #030308; font-family: 'Exo 2', sans-serif; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 32px 24px 80px; }
+  h1 { color: #e0e0e0; font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+  .sub { color: #555; font-size: 13px; margin-bottom: 32px; }
+  .options { display: flex; gap: 28px; flex-wrap: wrap; justify-content: center; }
+  .option { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .option-label { font-size: 15px; font-weight: 700; color: #c084fc; }
+  .option-desc { font-size: 11px; color: #666; max-width: 280px; text-align: center; line-height: 1.5; }
+
+  .phone { width: 320px; height: 693px; border-radius: 40px; overflow: hidden; position: relative; background: #08060f; box-shadow: 0 0 0 1.5px rgba(180,120,255,0.1), 0 16px 50px rgba(0,0,0,0.6); }
+  .notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 140px; height: 30px; background: #000; border-radius: 0 0 18px 18px; z-index: 100; }
+  .nebula { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+  .orb { position: absolute; border-radius: 50%; filter: blur(50px); opacity: 0.25; }
+  .orb-1 { width: 180px; height: 180px; background: #6d28d9; top: 30px; left: -20px; }
+  .orb-2 { width: 140px; height: 140px; background: #ec4899; top: 220px; right: -30px; }
+  .orb-3 { width: 160px; height: 160px; background: #0ea5e9; bottom: 60px; left: 10px; }
+
+  .content { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; padding: 50px 16px 60px; }
+
+  .tab-bar { position: absolute; bottom: 0; left: 0; right: 0; height: 56px; background: rgba(8,6,15,0.95); border-top: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-around; align-items: center; padding-bottom: 6px; z-index: 90; }
+  .tab { display: flex; flex-direction: column; align-items: center; gap: 2px; opacity: 0.35; }
+  .tab.active { opacity: 1; }
+  .tab.active .tab-icon, .tab.active .tab-lbl { color: #c084fc; }
+  .tab-icon { font-size: 16px; }
+  .tab-lbl { font-size: 8px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: rgba(255,255,255,0.3); }
+
+  .glass { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; }
+  .section-lbl { font-size: 10px; font-weight: 600; color: rgba(192,132,252,0.5); text-transform: uppercase; letter-spacing: 1.5px; }
+  .text-primary { color: rgba(255,255,255,0.85); }
+  .text-secondary { color: rgba(255,255,255,0.6); }
+  .text-muted { color: rgba(255,255,255,0.3); }
+  .text-accent { color: #c084fc; }
+
+  .input-field {
+    width: 100%;
+    padding: 14px 16px;
+    background: rgba(255,255,255,0.06);
+    border: 1.5px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    color: rgba(255,255,255,0.85);
+    font-family: 'Exo 2';
+    font-size: 16px;
+    outline: none;
+  }
+  .input-field::placeholder { color: rgba(255,255,255,0.2); }
+  .input-field:focus { border-color: rgba(192,132,252,0.4); }
+
+  .btn-primary { width: 100%; padding: 14px; background: #c084fc; border: none; border-radius: 12px; color: #fff; font-family: 'Exo 2'; font-size: 15px; font-weight: 600; text-align: center; }
+  .btn-ghost { padding: 10px 16px; background: transparent; border: none; color: #c084fc; font-family: 'Exo 2'; font-size: 13px; font-weight: 600; text-align: center; cursor: pointer; }
+
+  .scan-circle { width: 170px; height: 170px; border-radius: 85px; border: 1.5px solid rgba(192,132,252,0.12); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .scan-circle-sm { width: 120px; height: 120px; border-radius: 60px; border: 1.5px solid rgba(192,132,252,0.12); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+  .stat-row { display: flex; gap: 14px; text-align: center; }
+  .stat-row .num { font-size: 18px; font-weight: 700; }
+  .stat-row .lbl { font-size: 8px; color: rgba(255,255,255,0.3); margin-top: 2px; }
+  .stat-divider { width: 1px; background: rgba(255,255,255,0.08); }
+
+  .sheet { position: absolute; bottom: 0; left: 0; right: 0; z-index: 85; border-radius: 20px 20px 0 0; padding: 20px 18px 30px; background: rgba(12,10,20,0.95); border-top: 1px solid rgba(255,255,255,0.1); }
+  .sheet-handle { width: 36px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.15); margin: 0 auto 16px; }
+  .overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.7); z-index: 80; }
+
+  .recent-scroll { display: flex; gap: 8px; overflow-x: auto; }
+  .recent-scroll::-webkit-scrollbar { display: none; }
+  .recent-card { min-width: 120px; padding: 10px; font-size: 11px; line-height: 1.4; color: rgba(255,255,255,0.6); }
+
+  /* Search bar style */
+  .search-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    width: 100%;
+  }
+  .search-icon { font-size: 16px; opacity: 0.3; }
+  .search-placeholder { font-size: 14px; color: rgba(255,255,255,0.2); }
+
+  /* Pill links */
+  .action-pills { display: flex; gap: 8px; justify-content: center; }
+  .pill { padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<h1>Subly — Manual Word V2 (Circle stays clean)</h1>
+<p class="sub">The breathing circle remains untouched. Manual entry lives elsewhere.</p>
+
+<div class="options">
+
+<!-- ═══ F1: Search Bar Above Recent ═══ -->
+<div class="option">
+  <div class="option-label">F1: Search Bar</div>
+  <div class="option-desc">Glass search bar sits between the stats and the Recent section. Tap to type a word → keyboard opens → look up. Feels like a search, not an "add." Natural, discoverable.</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="nebula"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+    <div class="content" style="justify-content: center; align-items: center; gap: 16px;">
+      <div style="font-size: 22px; font-weight: 700;" class="text-primary">Subly</div>
+      <div class="scan-circle">
+        <div style="font-size: 36px;">📷</div>
+        <div style="font-size: 11px; margin-top: 4px; font-weight: 600;" class="text-accent">Scan</div>
+      </div>
+      <div class="stat-row">
+        <div><div class="num text-accent">47</div><div class="lbl">saved</div></div>
+        <div class="stat-divider"></div>
+        <div><div class="num" style="color:#4ade80">17</div><div class="lbl">mastered</div></div>
+        <div class="stat-divider"></div>
+        <div><div class="num" style="color:#38bdf8">18</div><div class="lbl">learning</div></div>
+      </div>
+    </div>
+    <!-- Bottom area -->
+    <div style="position: absolute; bottom: 56px; left: 0; right: 0; z-index: 3; padding: 0 16px 12px;">
+      <!-- Search bar -->
+      <div class="search-bar" style="margin-bottom: 12px;">
+        <span class="search-icon">🔍</span>
+        <span class="search-placeholder">Look up a word...</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+        <span class="section-lbl">Recent</span>
+        <span style="font-size: 10px; font-weight: 600; color: rgba(248,113,113,0.7);">Edit</span>
+      </div>
+      <div class="recent-scroll">
+        <div class="glass recent-card">"The world is cruel..."</div>
+        <div class="glass recent-card">"I guess sometimes..."</div>
+      </div>
+    </div>
+    <div class="tab-bar"><div class="tab active"><div class="tab-icon">🏠</div><div class="tab-lbl">Home</div></div><div class="tab"><div class="tab-icon">📚</div><div class="tab-lbl">My Words</div></div><div class="tab"><div class="tab-icon">⚡</div><div class="tab-lbl">Quiz</div></div></div>
+  </div>
+</div>
+
+<!-- ═══ F2: Search Bar Expanded State ═══ -->
+<div class="option">
+  <div class="option-label">F1 Expanded</div>
+  <div class="option-desc">When tapped, the search bar expands. User types the word. Tapping "Look up" calls GPT → shows definition in BottomSheet → Save. Same flow as tapping a word in OCR.</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="nebula"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+    <div class="content" style="padding-top: 56px;">
+      <div style="text-align: center; font-size: 22px; font-weight: 700; margin-bottom: 16px;" class="text-primary">Subly</div>
+      <!-- Expanded input -->
+      <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 16px;">
+        <div style="flex: 1; display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: rgba(255,255,255,0.06); border: 1.5px solid rgba(192,132,252,0.4); border-radius: 14px;">
+          <span style="font-size: 16px; opacity: 0.5;">🔍</span>
+          <span style="font-size: 16px; color: rgba(255,255,255,0.85);">ephemeral</span>
+          <span style="font-size: 14px; color: rgba(255,255,255,0.15); margin-left: auto;">|</span>
+        </div>
+        <button class="btn-ghost">Look up</button>
+      </div>
+      <!-- Circle shrinks back -->
+      <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; opacity: 0.4;">
+        <div class="scan-circle-sm">
+          <div style="font-size: 28px;">📷</div>
+          <div style="font-size: 9px; margin-top: 3px; font-weight: 600;" class="text-accent">Scan</div>
+        </div>
+        <div class="stat-row" style="transform: scale(0.85);">
+          <div><div class="num text-accent">47</div><div class="lbl">saved</div></div>
+          <div class="stat-divider"></div>
+          <div><div class="num" style="color:#4ade80">17</div><div class="lbl">mastered</div></div>
+          <div class="stat-divider"></div>
+          <div><div class="num" style="color:#38bdf8">18</div><div class="lbl">learning</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="tab-bar"><div class="tab active"><div class="tab-icon">🏠</div><div class="tab-lbl">Home</div></div><div class="tab"><div class="tab-icon">📚</div><div class="tab-lbl">My Words</div></div><div class="tab"><div class="tab-icon">⚡</div><div class="tab-lbl">Quiz</div></div></div>
+  </div>
+</div>
+
+<!-- ═══ F3: Two Subtle Buttons Below Stats ═══ -->
+<div class="option">
+  <div class="option-label" style="color: #4ade80;">F3: Action Pills</div>
+  <div class="option-desc">Two small pill buttons below stats: "📷 Scan" and "✏️ Type". Tapping "Type" opens a full-screen word entry. The circle is purely decorative/animated — not the action trigger. Clean separation.</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="nebula"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+    <div class="content" style="justify-content: center; align-items: center; gap: 16px;">
+      <div style="font-size: 22px; font-weight: 700;" class="text-primary">Subly</div>
+      <div class="scan-circle">
+        <div style="font-size: 72px; font-weight: 800; background: linear-gradient(135deg, #c084fc, #38bdf8, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">47</div>
+        <div style="font-size: 10px; color: rgba(255,255,255,0.3); margin-top: 2px;">words saved</div>
+      </div>
+      <!-- Action pills -->
+      <div class="action-pills">
+        <div class="pill" style="background: rgba(192,132,252,0.12); border: 1px solid rgba(192,132,252,0.25); color: #c084fc;">📷 Scan</div>
+        <div class="pill" style="background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.2); color: #38bdf8;">✏️ Type</div>
+      </div>
+      <div class="stat-row">
+        <div><div class="num" style="color:#f472b6">12</div><div class="lbl">new</div></div>
+        <div class="stat-divider"></div>
+        <div><div class="num" style="color:#38bdf8">18</div><div class="lbl">learning</div></div>
+        <div class="stat-divider"></div>
+        <div><div class="num" style="color:#4ade80">17</div><div class="lbl">mastered</div></div>
+      </div>
+    </div>
+    <div style="position: absolute; bottom: 56px; left: 0; right: 0; z-index: 3; padding: 0 16px 12px;">
+      <div class="section-lbl" style="margin-bottom: 6px;">Recent</div>
+      <div class="recent-scroll">
+        <div class="glass recent-card">"The world is cruel..."</div>
+        <div class="glass recent-card">"I guess sometimes..."</div>
+      </div>
+    </div>
+    <div class="tab-bar"><div class="tab active"><div class="tab-icon">🏠</div><div class="tab-lbl">Home</div></div><div class="tab"><div class="tab-icon">📚</div><div class="tab-lbl">My Words</div></div><div class="tab"><div class="tab-icon">⚡</div><div class="tab-lbl">Quiz</div></div></div>
+  </div>
+</div>
+
+<!-- ═══ F3b: Type Screen ═══ -->
+<div class="option">
+  <div class="option-label" style="color: #4ade80;">F3 Type Screen</div>
+  <div class="option-desc">What opens when you tap "✏️ Type". A clean full-screen word entry with input, optional context, and Look up button. BottomSheet shows definition → Save.</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="nebula"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+    <div class="content" style="padding-top: 56px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <span style="font-size: 14px; color: #c084fc; font-weight: 500;">Back</span>
+        <span style="font-size: 16px; font-weight: 700;" class="text-primary">Look up a word</span>
+        <span style="width: 30px;"></span>
+      </div>
+      <div class="section-lbl" style="margin-bottom: 8px;">Word</div>
+      <input class="input-field" placeholder="Type an English word..." style="margin-bottom: 16px;" />
+      <div class="section-lbl" style="margin-bottom: 8px;">Context (optional)</div>
+      <input class="input-field" placeholder="The sentence it came from..." style="margin-bottom: 24px; font-size: 14px;" />
+      <button class="btn-primary" style="font-size: 16px; padding: 16px;">🔍 Look up</button>
+      <div style="text-align: center; margin-top: 12px; font-size: 12px; color: rgba(255,255,255,0.2);">Providing context helps GPT give a more accurate definition</div>
+    </div>
+    <div class="tab-bar"><div class="tab active"><div class="tab-icon">🏠</div><div class="tab-lbl">Home</div></div><div class="tab"><div class="tab-icon">📚</div><div class="tab-lbl">My Words</div></div><div class="tab"><div class="tab-icon">⚡</div><div class="tab-lbl">Quiz</div></div></div>
+  </div>
+</div>
+
+<!-- ═══ F4: Long Press Circle ═══ -->
+<div class="option">
+  <div class="option-label">F4: Long Press Circle</div>
+  <div class="option-desc">Tap circle = Scan (default). Long press circle = opens word entry sheet. Circle stays clean. Power users discover the gesture. Hint text: "Long press to type".</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="nebula"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+    <div class="content" style="justify-content: center; align-items: center; gap: 16px;">
+      <div style="font-size: 22px; font-weight: 700;" class="text-primary">Subly</div>
+      <div class="scan-circle">
+        <div style="font-size: 36px;">📷</div>
+        <div style="font-size: 11px; margin-top: 4px; font-weight: 600;" class="text-accent">Scan</div>
+      </div>
+      <div style="font-size: 10px; color: rgba(255,255,255,0.15);">long press to type a word</div>
+      <div class="stat-row">
+        <div><div class="num text-accent">47</div><div class="lbl">saved</div></div>
+        <div class="stat-divider"></div>
+        <div><div class="num" style="color:#4ade80">17</div><div class="lbl">mastered</div></div>
+        <div class="stat-divider"></div>
+        <div><div class="num" style="color:#38bdf8">18</div><div class="lbl">learning</div></div>
+      </div>
+    </div>
+    <!-- Sheet shown on long press -->
+    <div class="overlay" style="opacity: 0.7;"></div>
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div style="font-size: 16px; font-weight: 700; margin-bottom: 14px;" class="text-primary">Look up a word</div>
+      <input class="input-field" placeholder="Type an English word..." style="margin-bottom: 10px;" />
+      <input class="input-field" placeholder="Context sentence (optional)" style="margin-bottom: 14px; font-size: 13px;" />
+      <button class="btn-primary">🔍 Look up</button>
+    </div>
+    <div style="position: absolute; bottom: 56px; left: 0; right: 0; z-index: 3; padding: 0 16px 12px;">
+      <div class="section-lbl" style="margin-bottom: 6px;">Recent</div>
+      <div class="recent-scroll">
+        <div class="glass recent-card">"The world is cruel..."</div>
+        <div class="glass recent-card">"I guess sometimes..."</div>
+      </div>
+    </div>
+    <div class="tab-bar"><div class="tab active"><div class="tab-icon">🏠</div><div class="tab-lbl">Home</div></div><div class="tab"><div class="tab-icon">📚</div><div class="tab-lbl">My Words</div></div><div class="tab"><div class="tab-icon">⚡</div><div class="tab-lbl">Quiz</div></div></div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

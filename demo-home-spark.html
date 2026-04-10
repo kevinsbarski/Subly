@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1200, initial-scale=1">
+<title>Subly — Spark Orbit + Gradient Fill Variations</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #030308; font-family: 'Exo 2', sans-serif; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 32px 24px 80px; }
+  h1 { color: #e0e0e0; font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+  .sub { color: #555; font-size: 13px; margin-bottom: 32px; }
+  .options { display: flex; gap: 32px; flex-wrap: wrap; justify-content: center; }
+  .option { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .option-label { font-size: 16px; font-weight: 700; color: #c084fc; }
+  .option-desc { font-size: 11px; color: #666; max-width: 300px; text-align: center; line-height: 1.5; }
+
+  .phone { width: 320px; height: 693px; border-radius: 40px; overflow: hidden; position: relative; background: #08060f; box-shadow: 0 0 0 1.5px rgba(180,120,255,0.1), 0 20px 60px rgba(0,0,0,0.6); }
+  .notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 140px; height: 30px; background: #000; border-radius: 0 0 18px 18px; z-index: 100; }
+  .nebula { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+  .orb { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.25; }
+  .orb-1 { width: 200px; height: 200px; background: #6d28d9; top: 40px; left: -30px; animation: float1 12s ease-in-out infinite; }
+  .orb-2 { width: 160px; height: 160px; background: #ec4899; top: 250px; right: -40px; animation: float2 15s ease-in-out infinite; }
+  .orb-3 { width: 180px; height: 180px; background: #0ea5e9; bottom: 60px; left: 20px; animation: float3 18s ease-in-out infinite; }
+  @keyframes float1 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(20px,15px); } }
+  @keyframes float2 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-15px,-20px); } }
+  @keyframes float3 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(10px,-10px); } }
+
+  .content { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; padding: 50px 16px 60px; justify-content: center; align-items: center; gap: 20px; }
+
+  .tab-bar { position: absolute; bottom: 0; left: 0; right: 0; height: 60px; background: rgba(8,6,15,0.95); border-top: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-around; align-items: center; padding-bottom: 8px; z-index: 90; }
+  .tab { display: flex; flex-direction: column; align-items: center; gap: 2px; opacity: 0.35; }
+  .tab.active { opacity: 1; }
+  .tab.active .tab-icon, .tab.active .tab-lbl { color: #c084fc; }
+  .tab-icon { font-size: 18px; }
+  .tab-lbl { font-size: 9px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: rgba(255,255,255,0.3); }
+
+  .glass { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; }
+  .section-lbl { font-size: 10px; font-weight: 600; color: rgba(192,132,252,0.5); text-transform: uppercase; letter-spacing: 1.5px; }
+  .text-primary { color: rgba(255,255,255,0.85); }
+  .text-accent { color: #c084fc; }
+  .text-blue { color: #38bdf8; }
+  .text-green { color: #4ade80; }
+  .recent-scroll { display: flex; gap: 8px; overflow-x: auto; }
+  .recent-scroll::-webkit-scrollbar { display: none; }
+  .recent-card { min-width: 130px; padding: 10px; font-size: 11px; line-height: 1.4; color: rgba(255,255,255,0.6); }
+  .stat-row { display: flex; gap: 16px; text-align: center; }
+  .stat-row .num { font-size: 20px; font-weight: 700; }
+  .stat-row .lbl { font-size: 9px; color: rgba(255,255,255,0.3); margin-top: 2px; }
+  .stat-divider { width: 1px; background: rgba(255,255,255,0.08); }
+
+  /* ═══ SHARED: Spark orbit ═══ */
+  @keyframes breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  @keyframes sparkTravel { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  @keyframes sparkGlow { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+  .spark-ring { position: relative; width: 170px; height: 170px; border-radius: 50%; border: 1.5px solid rgba(192,132,252,0.12); animation: breathe 4s ease-in-out infinite; }
+  .spark { position: absolute; width: 7px; height: 7px; border-radius: 50%; top: -3.5px; left: 50%; margin-left: -3.5px; transform-origin: 3.5px 88.5px; }
+  .spark-1 { background: #c084fc; animation: sparkTravel 3s linear infinite, sparkGlow 1.5s ease-in-out infinite; box-shadow: 0 0 10px #c084fc, 0 0 20px rgba(192,132,252,0.4); }
+  .spark-2 { background: #38bdf8; animation: sparkTravel 3s linear infinite reverse, sparkGlow 1.5s ease-in-out infinite 0.5s; box-shadow: 0 0 10px #38bdf8, 0 0 20px rgba(56,189,248,0.4); }
+  .spark-3 { background: #f472b6; animation: sparkTravel 5s linear infinite, sparkGlow 2s ease-in-out infinite 0.3s; box-shadow: 0 0 10px #f472b6, 0 0 20px rgba(244,114,182,0.4); }
+
+  .circle-inner { position: absolute; inset: 14px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+
+  /* ═══ GRADIENT FILLS ═══ */
+
+  /* S1: Slow rotating gradient */
+  @keyframes rotateGrad { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  .grad-rotate { background: conic-gradient(from 0deg, rgba(192,132,252,0.15), rgba(56,189,248,0.15), rgba(244,114,182,0.15), rgba(192,132,252,0.15)); animation: rotateGrad 8s linear infinite; }
+
+  /* S2: Shifting radial */
+  @keyframes shiftRadial {
+    0% { background: radial-gradient(circle at 30% 30%, rgba(192,132,252,0.2), rgba(8,6,15,0.9) 70%); }
+    33% { background: radial-gradient(circle at 70% 40%, rgba(56,189,248,0.2), rgba(8,6,15,0.9) 70%); }
+    66% { background: radial-gradient(circle at 50% 70%, rgba(244,114,182,0.2), rgba(8,6,15,0.9) 70%); }
+    100% { background: radial-gradient(circle at 30% 30%, rgba(192,132,252,0.2), rgba(8,6,15,0.9) 70%); }
+  }
+
+  /* S3: Mesh gradient with moving stops */
+  @keyframes meshA { 0%,100% { top: 20%; left: 20%; } 50% { top: 60%; left: 40%; } }
+  @keyframes meshB { 0%,100% { top: 60%; left: 70%; } 50% { top: 30%; left: 50%; } }
+  @keyframes meshC { 0%,100% { top: 70%; left: 30%; } 50% { top: 20%; left: 60%; } }
+
+  /* S4: Aurora borealis horizontal bands */
+  @keyframes auroraShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .bottom-section { position: absolute; bottom: 60px; left: 0; right: 0; z-index: 3; padding: 0 16px; }
+</style>
+</head>
+<body>
+
+<h1>Subly — Spark Orbit + Gradient Inner Circle</h1>
+<p class="sub">D4 base with different gradient fills inside the circle. Sparks orbit, circle breathes, inner gradient shifts.</p>
+
+<div class="options">
+
+<!-- ═══ S1: Rotating Conic Gradient ═══ -->
+<div class="option">
+  <div class="option-label">S1: Rotating Nebula</div>
+  <div class="option-desc">Slow-rotating conic gradient inside the circle (purple→blue→pink→purple). Sparks orbit outside. The inner fill feels like a nebula swirl contained in a sphere.</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="nebula"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+    <div class="content">
+      <div style="font-size: 24px; font-weight: 700;" class="text-primary">Subly</div>
+      <div style="position: relative; width: 170px; height: 170px;">
+        <div class="spark-ring">
+          <div class="spark spark-1"></div>
+          <div class="spark spark-2"></div>
+          <div class="spark spark-3"></div>
+          <div class="circle-inner" style="overflow: hidden;">
+            <div class="grad-rotate" style="position: absolute; inset: -20px; border-radius: 50%;"></div>
+            <div style="position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, rgba(8,6,15,0.7) 40%, transparent 100%);"></div>
+            <div style="position: relative; z-index: 1; text-align: center;">
+              <div style="font-size: 40px;">📷</div>
+              <div style="font-size: 12px; margin-top: 6px; font-weight: 600;" class="text-accent">Scan</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="stat-row">
+        <div><div class="num text-accent">47</div><div class="lbl">saved</div></div>
+        <div class="stat-divider"></div>
+        <div><div class="num text-green">17</div><div class="lbl">mastered</div></div>
+        <div class="stat-divider"></div>
+        <div><div class="num text-blue">18</div><div class="lbl">learning</div></div>
+      </div>
+    </div>
+    <div class="bottom-section">
+      <div class="section-lbl" style="margin-bottom: 6px;">Recent</div>
+      <div class="recent-scroll">
+        <div class="glass recent-card">"The world is cruel..."</div>
+        <div class="glass recent-card">"Throughout heaven..."</div>
+      </div>
+    </div>
+    <div class="tab-bar"><div class="tab active"><div class="tab-icon">🏠</div><div class="tab-lbl">Home</div></div><div class="tab"><div class="tab-icon">📚</div><div class="tab-lbl">My Words</div></div><div class="tab"><div class="tab-icon">⚡</div><div class="tab-lbl">Quiz</div></div></div>
+  </div>
+</div>
+
+<!-- ═══ S2: Floating Spotlight ═══ -->
+<div class="option">
+  <div class="option-label">S2: Floating Spotlight</div>
+  <div class="option-desc">A soft radial spotlight drifts around inside the circle, shifting between purple, blue, pink. Like a light source floating inside a dark sphere.</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="nebula"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+    <div class="content">
+      <div style="font-size: 24px; font-weight: 700;" class="text-primary">Subly</div>
+      <div style="position: relative; width: 170px; height: 170px;">
+        <div class="spark-ring">
+          <div class="spark spark-1"></div>
+          <div class="spark spark-2"></div>
+          <div class="spark spark-3"></div>
+          <div class="circle-inner" style="overflow: hidden; background: rgba(8,6,15,0.85);">
+            <div style="position: absolute; width: 100px; height: 100px; border-radius: 50%; filter: blur(30px); opacity: 0.5; background: #c084fc; top: 20%; left: 15%; animation: meshA 6s ease-in-out infinite;"></div>
+            <div style="position: absolute; width: 80px; height: 80px; border-radius: 50%; filter: blur(25px); opacity: 0.4; background: #38bdf8; top: 50%; left: 55%; animation: meshB 8s ease-in-out infinite;"></div>
+            <div style="position: relative; z-index: 1; text-align: center;">
+              <div style="font-size: 40px;">📷</div>
+              <div style="font-size: 12px; margin-top: 6px; font-weight: 600;" class="text-accent">Scan</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="stat-row">
+        <div><div class="num text-accent">47</div><div class="lbl">saved</div></div>
+        <div class="stat-divider"></div>
+        <div><div class="num text-green">17</div><div class="lbl">mastered</div></div>
+        <div class="stat-divider"></div>
+        <div><div class="num text-blue">18</div><div class="lbl">learning</div></div>
+      </div>
+    </div>
+    <div class="bottom-section">
+      <div class="section-lbl" style="margin-bottom: 6px;">Recent</div>
+      <div class="recent-scroll">
+        <div class="glass recent-card">"The world is cruel..."</div>
+        <div class="glass recent-card">"Throughout heaven..."</div>
+      </div>
+    </div>
+    <div class="tab-bar"><div class="tab active"><div class="tab-icon">🏠</div><div class="tab-lbl">Home</div></div><div class="tab"><div class="tab-icon">📚</div><div class="tab-lbl">My Words</div></div><div class="tab"><div class="tab-icon">⚡</div><div class="tab-lbl">Quiz</div></div></div>
+  </div>
+</div>
+
+<!-- ═══ S3: Mini Nebula ═══ -->
+<div class="option">
+  <div class="option-label">S3: Mini Nebula</div>
+  <div class="option-desc">Three small blurred orbs drift inside the circle — a miniature version of the background nebula. The circle IS a tiny cosmos. Most cohesive with the theme.</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="nebula"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+    <div class="content">
+      <div style="font-size: 24px; font-weight: 700;" class="text-primary">Subly</div>
+      <div style="position: relative; width: 170px; height: 170px;">
+        <div class="spark-ring">
+          <div class="spark spark-1"></div>
+          <div class="spark spark-2"></div>
+          <div class="spark spark-3"></div>
+          <div class="circle-inner" style="overflow: hidden; background: rgba(8,6,15,0.9);">
+            <div style="position: absolute; width: 70px; height: 70px; border-radius: 50%; filter: blur(25px); opacity: 0.45; background: #6d28d9; animation: meshA 7s ease-in-out infinite;"></div>
+            <div style="position: absolute; width: 55px; height: 55px; border-radius: 50%; filter: blur(20px); opacity: 0.4; background: #ec4899; animation: meshB 9s ease-in-out infinite;"></div>
+            <div style="position: absolute; width: 60px; height: 60px; border-radius: 50%; filter: blur(22px); opacity: 0.35; background: #0ea5e9; animation: meshC 11s ease-in-out infinite;"></div>
+            <div style="position: relative; z-index: 1; text-align: center;">
+              <div style="font-size: 40px;">📷</div>
+              <div style="font-size: 12px; margin-top: 6px; font-weight: 600;" class="text-accent">Scan</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="stat-row">
+        <div><div class="num text-accent">47</div><div class="lbl">saved</div></div>
+        <div class="stat-divider"></div>
+        <div><div class="num text-green">17</div><div class="lbl">mastered</div></div>
+        <div class="stat-divider"></div>
+        <div><div class="num text-blue">18</div><div class="lbl">learning</div></div>
+      </div>
+    </div>
+    <div class="bottom-section">
+      <div class="section-lbl" style="margin-bottom: 6px;">Recent</div>
+      <div class="recent-scroll">
+        <div class="glass recent-card">"The world is cruel..."</div>
+        <div class="glass recent-card">"Throughout heaven..."</div>
+      </div>
+    </div>
+    <div class="tab-bar"><div class="tab active"><div class="tab-icon">🏠</div><div class="tab-lbl">Home</div></div><div class="tab"><div class="tab-icon">📚</div><div class="tab-lbl">My Words</div></div><div class="tab"><div class="tab-icon">⚡</div><div class="tab-lbl">Quiz</div></div></div>
+  </div>
+</div>
+
+<!-- ═══ S4: Aurora Bands ═══ -->
+<div class="option">
+  <div class="option-label">S4: Aurora Bands</div>
+  <div class="option-desc">Horizontal aurora-like gradient bands slowly scroll across the circle. Purple→blue→pink blend. Like northern lights trapped inside a sphere.</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="nebula"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+    <div class="content">
+      <div style="font-size: 24px; font-weight: 700;" class="text-primary">Subly</div>
+      <div style="position: relative; width: 170px; height: 170px;">
+        <div class="spark-ring">
+          <div class="spark spark-1"></div>
+          <div class="spark spark-2"></div>
+          <div class="spark spark-3"></div>
+          <div class="circle-inner" style="overflow: hidden;">
+            <div style="position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(90deg, rgba(192,132,252,0.2), rgba(56,189,248,0.15), rgba(244,114,182,0.2), rgba(192,132,252,0.15), rgba(56,189,248,0.2)); background-size: 300% 100%; animation: auroraShift 8s ease-in-out infinite;"></div>
+            <div style="position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, rgba(8,6,15,0.6) 30%, rgba(8,6,15,0.85) 70%);"></div>
+            <div style="position: relative; z-index: 1; text-align: center;">
+              <div style="font-size: 40px;">📷</div>
+              <div style="font-size: 12px; margin-top: 6px; font-weight: 600;" class="text-accent">Scan</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="stat-row">
+        <div><div class="num text-accent">47</div><div class="lbl">saved</div></div>
+        <div class="stat-divider"></div>
+        <div><div class="num text-green">17</div><div class="lbl">mastered</div></div>
+        <div class="stat-divider"></div>
+        <div><div class="num text-blue">18</div><div class="lbl">learning</div></div>
+      </div>
+    </div>
+    <div class="bottom-section">
+      <div class="section-lbl" style="margin-bottom: 6px;">Recent</div>
+      <div class="recent-scroll">
+        <div class="glass recent-card">"The world is cruel..."</div>
+        <div class="glass recent-card">"Throughout heaven..."</div>
+      </div>
+    </div>
+    <div class="tab-bar"><div class="tab active"><div class="tab-icon">🏠</div><div class="tab-lbl">Home</div></div><div class="tab"><div class="tab-icon">📚</div><div class="tab-lbl">My Words</div></div><div class="tab"><div class="tab-icon">⚡</div><div class="tab-lbl">Quiz</div></div></div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

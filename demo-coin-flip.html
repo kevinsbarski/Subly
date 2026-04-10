@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=500, initial-scale=1, user-scalable=no">
+<title>Subly — Coin Flip Interactive</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #030308; font-family: 'Exo 2', sans-serif; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 24px 16px 80px; }
+  h1 { color: #e0e0e0; font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .sub { color: #555; font-size: 12px; margin-bottom: 20px; text-align: center; max-width: 500px; line-height: 1.5; }
+  .grid { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; }
+  .cell { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .cell-label { font-size: 15px; font-weight: 700; color: #c084fc; }
+  .cell-desc { font-size: 10px; color: #555; max-width: 280px; text-align: center; line-height: 1.4; }
+
+  .demo {
+    width: 300px; height: 440px;
+    background: #08060f; border-radius: 32px;
+    box-shadow: 0 0 0 1px rgba(180,120,255,0.1), 0 20px 60px rgba(0,0,0,0.5);
+    position: relative; overflow: hidden;
+    touch-action: none; user-select: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  }
+
+  .orb { position: absolute; border-radius: 50%; opacity: 0.2; pointer-events: none; }
+  .orb-1 { width: 140px; height: 140px; background: #6d28d9; top: -10px; left: -20px; }
+  .orb-2 { width: 110px; height: 110px; background: #ec4899; top: 160px; right: -15px; }
+  .orb-3 { width: 130px; height: 130px; background: #0ea5e9; bottom: 20px; left: 10px; }
+
+  .circle-wrap { perspective: 800px; z-index: 2; }
+
+  .coin {
+    width: 170px; height: 170px; border-radius: 85px;
+    position: relative; transform-style: preserve-3d;
+    cursor: grab;
+  }
+  .coin:active { cursor: grabbing; }
+
+  .coin-face {
+    position: absolute; inset: 0; border-radius: 85px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    backface-visibility: hidden;
+    border: 1.5px solid;
+  }
+  .coin-front {
+    background: rgba(8,6,15,0.9);
+    border-color: rgba(192,132,252,0.2);
+  }
+  .coin-back {
+    background: rgba(8,6,15,0.9);
+    border-color: rgba(56,189,248,0.25);
+    transform: rotateY(180deg);
+  }
+
+  .coin-icon { font-size: 40px; }
+  .coin-lbl { font-size: 11px; font-weight: 600; margin-top: 4px; }
+  .coin-front .coin-lbl { color: #c084fc; }
+  .coin-back .coin-lbl { color: #38bdf8; }
+
+  .mode-label { font-size: 11px; font-weight: 600; z-index: 2; min-height: 18px; transition: all 0.3s; }
+  .hint { font-size: 9px; z-index: 2; min-height: 14px; color: rgba(255,255,255,0.12); }
+
+  .stat-row { display: flex; gap: 14px; text-align: center; z-index: 2; }
+  .stat-row .num { font-size: 16px; font-weight: 700; }
+  .stat-row .lbl { font-size: 8px; color: rgba(255,255,255,0.3); }
+  .stat-divider { width: 1px; background: rgba(255,255,255,0.08); }
+
+  /* Glow effect during drag */
+  .glow-ring {
+    position: absolute; inset: -4px; border-radius: 50%;
+    border: 2px solid transparent;
+    transition: border-color 0.15s;
+    pointer-events: none; z-index: 3;
+  }
+  .dragging .glow-ring { border-color: rgba(192,132,252,0.3); }
+</style>
+</head>
+<body>
+
+<h1>Coin Flip — Drag to Rotate</h1>
+<p class="sub">Hold your finger on the circle and drag to spin it like a coin. The rotation follows your finger in real-time. Release to snap to the nearest face. Tap to execute.</p>
+
+<div class="grid">
+
+<!-- C1: Free drag rotation -->
+<div class="cell">
+  <div class="cell-label">C1: Free Drag</div>
+  <div class="cell-desc">Hold and drag in any direction. The coin rotates freely following your finger like a 3D object. Release snaps to nearest face (Camera or Gallery). Most playful — feels like holding a real coin.</div>
+  <div class="demo" id="d1">
+    <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+    <div style="font-size: 18px; font-weight: 700; color: rgba(255,255,255,0.85); z-index: 2;">Subly</div>
+    <div class="circle-wrap">
+      <div class="coin" id="c1">
+        <div class="glow-ring"></div>
+        <div class="coin-face coin-front"><div class="coin-icon">🖼️</div><div class="coin-lbl">Gallery</div></div>
+        <div class="coin-face coin-back"><div class="coin-icon">📸</div><div class="coin-lbl">Camera</div></div>
+      </div>
+    </div>
+    <div class="mode-label" id="ml1" style="color: rgba(192,132,252,0.4);">Gallery mode</div>
+    <div class="hint">hold & drag to spin</div>
+    <div class="stat-row">
+      <div><div class="num" style="color:#c084fc">47</div><div class="lbl">saved</div></div>
+      <div class="stat-divider"></div>
+      <div><div class="num" style="color:#4ade80">17</div><div class="lbl">mastered</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- C2: Momentum spin -->
+<div class="cell">
+  <div class="cell-label">C2: Momentum Spin</div>
+  <div class="cell-desc">Same drag rotation but when you release, the coin keeps spinning with momentum from your swipe speed. It gradually slows and settles. Flick it hard for multiple spins!</div>
+  <div class="demo" id="d2">
+    <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+    <div style="font-size: 18px; font-weight: 700; color: rgba(255,255,255,0.85); z-index: 2;">Subly</div>
+    <div class="circle-wrap">
+      <div class="coin" id="c2">
+        <div class="glow-ring"></div>
+        <div class="coin-face coin-front"><div class="coin-icon">🖼️</div><div class="coin-lbl">Gallery</div></div>
+        <div class="coin-face coin-back"><div class="coin-icon">📸</div><div class="coin-lbl">Camera</div></div>
+      </div>
+    </div>
+    <div class="mode-label" id="ml2" style="color: rgba(192,132,252,0.4);">Gallery mode</div>
+    <div class="hint">flick to spin with momentum</div>
+    <div class="stat-row">
+      <div><div class="num" style="color:#c084fc">47</div><div class="lbl">saved</div></div>
+      <div class="stat-divider"></div>
+      <div><div class="num" style="color:#4ade80">17</div><div class="lbl">mastered</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- C3: Tilt + flip -->
+<div class="cell">
+  <div class="cell-label">C3: Tilt & Flip</div>
+  <div class="cell-desc">While dragging, the coin tilts to follow your finger (3D perspective shift). Cross the center threshold and it flips to the other side. Feels like balancing a coin on its edge.</div>
+  <div class="demo" id="d3">
+    <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+    <div style="font-size: 18px; font-weight: 700; color: rgba(255,255,255,0.85); z-index: 2;">Subly</div>
+    <div class="circle-wrap">
+      <div class="coin" id="c3">
+        <div class="glow-ring"></div>
+        <div class="coin-face coin-front"><div class="coin-icon">🖼️</div><div class="coin-lbl">Gallery</div></div>
+        <div class="coin-face coin-back"><div class="coin-icon">📸</div><div class="coin-lbl">Camera</div></div>
+      </div>
+    </div>
+    <div class="mode-label" id="ml3" style="color: rgba(192,132,252,0.4);">Gallery mode</div>
+    <div class="hint">drag past center to flip</div>
+    <div class="stat-row">
+      <div><div class="num" style="color:#c084fc">47</div><div class="lbl">saved</div></div>
+      <div class="stat-divider"></div>
+      <div><div class="num" style="color:#4ade80">17</div><div class="lbl">mastered</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- C4: Gyroscope spin -->
+<div class="cell">
+  <div class="cell-label">C4: Orbit Drag</div>
+  <div class="cell-desc">Drag around the circle's edge (circular motion) to spin it like spinning a top. Clockwise = flip one way, counter-clockwise = flip other way. The rotation matches your circular gesture.</div>
+  <div class="demo" id="d4">
+    <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+    <div style="font-size: 18px; font-weight: 700; color: rgba(255,255,255,0.85); z-index: 2;">Subly</div>
+    <div class="circle-wrap">
+      <div class="coin" id="c4">
+        <div class="glow-ring"></div>
+        <div class="coin-face coin-front"><div class="coin-icon">🖼️</div><div class="coin-lbl">Gallery</div></div>
+        <div class="coin-face coin-back"><div class="coin-icon">📸</div><div class="coin-lbl">Camera</div></div>
+      </div>
+    </div>
+    <div class="mode-label" id="ml4" style="color: rgba(192,132,252,0.4);">Gallery mode</div>
+    <div class="hint">drag in circles to spin</div>
+    <div class="stat-row">
+      <div><div class="num" style="color:#c084fc">47</div><div class="lbl">saved</div></div>
+      <div class="stat-divider"></div>
+      <div><div class="num" style="color:#4ade80">17</div><div class="lbl">mastered</div></div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+// ═══ C1: Free Drag ═══
+(function() {
+  const coin = document.getElementById('c1');
+  const ml = document.getElementById('ml1');
+  const demo = document.getElementById('d1');
+  let dragging = false, startX, startY, rotX = 0, rotY = 0, baseRotX = 0, baseRotY = 0;
+
+  demo.addEventListener('pointerdown', e => {
+    dragging = true; startX = e.clientX; startY = e.clientY;
+    baseRotX = rotX; baseRotY = rotY;
+    coin.classList.add('dragging');
+    coin.style.transition = 'none';
+  });
+  demo.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    rotY = baseRotY + dx * 1.5;
+    rotX = baseRotX - dy * 1.5;
+    coin.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+  });
+  demo.addEventListener('pointerup', () => {
+    if (!dragging) return;
+    dragging = false;
+    coin.classList.remove('dragging');
+    coin.style.transition = 'transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)';
+    // Snap to nearest face
+    const normY = ((rotY % 360) + 540) % 360 - 180;
+    const face = Math.abs(normY) > 90 ? 1 : 0;
+    rotY = face === 1 ? 180 : 0; rotX = 0;
+    coin.style.transform = `rotateX(0deg) rotateY(${rotY}deg)`;
+    ml.textContent = face === 0 ? 'Gallery mode' : 'Camera mode';
+    ml.style.color = face === 0 ? 'rgba(192,132,252,0.4)' : 'rgba(56,189,248,0.5)';
+  });
+})();
+
+// ═══ C2: Momentum Spin ═══
+(function() {
+  const coin = document.getElementById('c2');
+  const ml = document.getElementById('ml2');
+  const demo = document.getElementById('d2');
+  let dragging = false, startX, rotY = 0, baseRotY = 0, lastX, lastTime, velocity = 0;
+  let animFrame;
+
+  demo.addEventListener('pointerdown', e => {
+    dragging = true; startX = e.clientX; lastX = e.clientX; lastTime = Date.now();
+    baseRotY = rotY;
+    coin.classList.add('dragging');
+    cancelAnimationFrame(animFrame);
+  });
+  demo.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const now = Date.now();
+    const dt = now - lastTime || 1;
+    velocity = (e.clientX - lastX) / dt * 16;
+    lastX = e.clientX; lastTime = now;
+    rotY = baseRotY + (e.clientX - startX) * 1.5;
+    coin.style.transition = 'none';
+    coin.style.transform = `rotateY(${rotY}deg)`;
+  });
+  demo.addEventListener('pointerup', () => {
+    if (!dragging) return;
+    dragging = false;
+    coin.classList.remove('dragging');
+    // Apply momentum
+    function spin() {
+      velocity *= 0.95;
+      rotY += velocity;
+      coin.style.transition = 'none';
+      coin.style.transform = `rotateY(${rotY}deg)`;
+      if (Math.abs(velocity) > 0.3) {
+        animFrame = requestAnimationFrame(spin);
+      } else {
+        // Snap
+        coin.style.transition = 'transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)';
+        const normY = ((rotY % 360) + 540) % 360 - 180;
+        const face = Math.abs(normY) > 90 ? 1 : 0;
+        rotY = face === 1 ? (rotY > 0 ? 180 : -180) : 0;
+        coin.style.transform = `rotateY(${rotY}deg)`;
+        ml.textContent = face === 0 ? 'Gallery mode' : 'Camera mode';
+        ml.style.color = face === 0 ? 'rgba(192,132,252,0.4)' : 'rgba(56,189,248,0.5)';
+      }
+    }
+    spin();
+  });
+})();
+
+// ═══ C3: Tilt & Flip ═══
+(function() {
+  const coin = document.getElementById('c3');
+  const ml = document.getElementById('ml3');
+  const demo = document.getElementById('d3');
+  let dragging = false, startX, startY, currentFace = 0;
+
+  demo.addEventListener('pointerdown', e => {
+    dragging = true; startX = e.clientX; startY = e.clientY;
+    coin.classList.add('dragging');
+    coin.style.transition = 'transform 0.1s ease-out';
+  });
+  demo.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    // Tilt proportional to distance (max 30 degrees)
+    const tiltY = Math.max(-30, Math.min(30, dx * 0.4));
+    const tiltX = Math.max(-30, Math.min(30, -dy * 0.4));
+    const baseFlip = currentFace * 180;
+    // If tilt exceeds threshold, preview the flip
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    if (dist > 80) {
+      const flipAngle = baseFlip + (dx > 0 ? 180 : -180);
+      coin.style.transform = `rotateX(${tiltX}deg) rotateY(${flipAngle}deg)`;
+    } else {
+      coin.style.transform = `rotateX(${tiltX}deg) rotateY(${baseFlip + tiltY}deg)`;
+    }
+  });
+  demo.addEventListener('pointerup', e => {
+    if (!dragging) return;
+    dragging = false;
+    coin.classList.remove('dragging');
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    coin.style.transition = 'transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)';
+    if (dist > 80) {
+      currentFace = currentFace === 0 ? 1 : 0;
+    }
+    coin.style.transform = `rotateX(0deg) rotateY(${currentFace * 180}deg)`;
+    ml.textContent = currentFace === 0 ? 'Gallery mode' : 'Camera mode';
+    ml.style.color = currentFace === 0 ? 'rgba(192,132,252,0.4)' : 'rgba(56,189,248,0.5)';
+  });
+})();
+
+// ═══ C4: Orbit Drag (circular gesture) ═══
+(function() {
+  const coin = document.getElementById('c4');
+  const ml = document.getElementById('ml4');
+  const demo = document.getElementById('d4');
+  let dragging = false, rotY = 0, lastAngle = 0;
+
+  function getAngle(e) {
+    const rect = coin.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    return Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI);
+  }
+
+  demo.addEventListener('pointerdown', e => {
+    dragging = true;
+    lastAngle = getAngle(e);
+    coin.classList.add('dragging');
+  });
+  demo.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const angle = getAngle(e);
+    let delta = angle - lastAngle;
+    // Handle wrap-around
+    if (delta > 180) delta -= 360;
+    if (delta < -180) delta += 360;
+    rotY += delta * 2;
+    lastAngle = angle;
+    coin.style.transition = 'none';
+    coin.style.transform = `rotateY(${rotY}deg)`;
+  });
+  demo.addEventListener('pointerup', () => {
+    if (!dragging) return;
+    dragging = false;
+    coin.classList.remove('dragging');
+    coin.style.transition = 'transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)';
+    const normY = ((rotY % 360) + 540) % 360 - 180;
+    const face = Math.abs(normY) > 90 ? 1 : 0;
+    rotY = face === 1 ? 180 : 0;
+    coin.style.transform = `rotateY(${rotY}deg)`;
+    ml.textContent = face === 0 ? 'Gallery mode' : 'Camera mode';
+    ml.style.color = face === 0 ? 'rgba(192,132,252,0.4)' : 'rgba(56,189,248,0.5)';
+  });
+})();
+</script>
+</body>
+</html>

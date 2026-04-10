@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1200, initial-scale=1">
+<title>Subly — Camera vs Gallery Choice</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #030308; font-family: 'Exo 2', sans-serif; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 32px 24px 80px; }
+  h1 { color: #e0e0e0; font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+  .sub { color: #555; font-size: 13px; margin-bottom: 32px; text-align: center; max-width: 500px; line-height: 1.5; }
+  .options { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; }
+  .option { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .option-label { font-size: 15px; font-weight: 700; color: #c084fc; }
+  .option-desc { font-size: 10px; color: #555; max-width: 260px; text-align: center; line-height: 1.4; }
+
+  .phone { width: 280px; height: 560px; border-radius: 36px; overflow: hidden; position: relative; background: #08060f; box-shadow: 0 0 0 1.5px rgba(180,120,255,0.1), 0 16px 50px rgba(0,0,0,0.6); }
+  .notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 130px; height: 28px; background: #000; border-radius: 0 0 16px 16px; z-index: 100; }
+  .nebula { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+  .orb { position: absolute; border-radius: 50%; opacity: 0.3; }
+  .orb-1 { width: 160px; height: 160px; background: #6d28d9; top: 20px; left: -20px; }
+  .orb-2 { width: 120px; height: 120px; background: #ec4899; top: 200px; right: -20px; }
+  .orb-3 { width: 140px; height: 140px; background: #0ea5e9; bottom: 60px; left: 10px; }
+
+  .content { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; padding: 48px 16px 56px; justify-content: center; align-items: center; gap: 14px; }
+
+  .tab-bar { position: absolute; bottom: 0; left: 0; right: 0; height: 52px; background: rgba(8,6,15,0.95); border-top: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-around; align-items: center; z-index: 90; }
+  .tab { display: flex; flex-direction: column; align-items: center; gap: 2px; opacity: 0.35; }
+  .tab.active { opacity: 1; }
+  .tab.active .tab-lbl { color: #c084fc; }
+  .tab-icon { font-size: 16px; }
+  .tab-lbl { font-size: 8px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: rgba(255,255,255,0.3); }
+
+  .glass { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; }
+  .section-lbl { font-size: 10px; font-weight: 600; color: rgba(192,132,252,0.5); text-transform: uppercase; letter-spacing: 1.5px; }
+  .text-primary { color: rgba(255,255,255,0.85); }
+  .text-secondary { color: rgba(255,255,255,0.6); }
+  .text-muted { color: rgba(255,255,255,0.3); }
+  .text-accent { color: #c084fc; }
+
+  /* Scan circle */
+  .scan-circle { width: 140px; height: 140px; border-radius: 70px; border: 1.5px solid rgba(192,132,252,0.12); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; background: rgba(8,6,15,0.9); }
+  .scan-icon { font-size: 32px; }
+  .scan-lbl { font-size: 10px; font-weight: 600; color: #c084fc; margin-top: 3px; }
+
+  .stat-row { display: flex; gap: 12px; text-align: center; }
+  .stat-row .num { font-size: 16px; font-weight: 700; }
+  .stat-row .lbl { font-size: 8px; color: rgba(255,255,255,0.3); margin-top: 1px; }
+  .stat-divider { width: 1px; background: rgba(255,255,255,0.08); }
+
+  /* Search bar */
+  .search-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; width: 100%; }
+  .search-icon { font-size: 14px; opacity: 0.3; }
+  .search-ph { font-size: 12px; color: rgba(255,255,255,0.2); }
+
+  /* Recent */
+  .recent-row { display: flex; gap: 6px; overflow-x: auto; width: 100%; }
+  .recent-row::-webkit-scrollbar { display: none; }
+  .recent-card { min-width: 110px; padding: 8px; font-size: 10px; line-height: 1.4; color: rgba(255,255,255,0.5); flex-shrink: 0; }
+
+  /* Overlay + Sheet */
+  .overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.8); z-index: 80; }
+  .sheet { position: absolute; bottom: 0; left: 0; right: 0; z-index: 85; border-radius: 20px 20px 0 0; padding: 18px 16px 24px; background: rgba(12,10,20,0.95); border-top: 1px solid rgba(255,255,255,0.1); }
+  .sheet-handle { width: 36px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.15); margin: 0 auto 14px; }
+
+  /* Choice buttons */
+  .choice-row { display: flex; gap: 10px; margin-top: 8px; }
+  .choice-btn { flex: 1; padding: 16px 12px; border-radius: 14px; text-align: center; cursor: pointer; transition: background 0.15s; }
+  .choice-btn:hover { filter: brightness(1.2); }
+  .choice-icon { font-size: 28px; display: block; margin-bottom: 6px; }
+  .choice-label { font-size: 12px; font-weight: 600; }
+  .choice-sub { font-size: 9px; color: rgba(255,255,255,0.3); margin-top: 2px; }
+
+  /* Pill toggle */
+  .pill-toggle { display: flex; gap: 6px; }
+  .pill { padding: 8px 16px; border-radius: 20px; font-size: 11px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+
+  /* Two circles side by side */
+  .dual-circles { display: flex; gap: 16px; align-items: center; }
+  .mini-circle { width: 90px; height: 90px; border-radius: 45px; border: 1.5px solid rgba(192,132,252,0.12); display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(8,6,15,0.9); cursor: pointer; transition: transform 0.15s, border-color 0.15s; }
+  .mini-circle:hover { transform: scale(1.05); border-color: rgba(192,132,252,0.3); }
+  .mini-icon { font-size: 24px; }
+  .mini-lbl { font-size: 9px; font-weight: 600; color: #c084fc; margin-top: 3px; }
+</style>
+</head>
+<body>
+
+<h1>Camera vs Gallery — Choice UI Options</h1>
+<p class="sub">The user needs to choose between opening the camera (snap a photo of subtitles live) or picking from gallery (screenshot already taken). Where does this choice live?</p>
+
+<div class="options">
+
+<!-- ═══ A: Bottom Sheet After Tap ═══ -->
+<div class="option">
+  <div class="option-label">A: Sheet After Tap</div>
+  <div class="option-desc">Tap the scan circle → jelly wobble → bottom sheet slides up with two big choices: Camera and Gallery. Tap one to proceed. Clean, familiar iOS pattern.</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="nebula"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+    <div class="content">
+      <div style="font-size: 20px; font-weight: 700;" class="text-primary">Subly</div>
+      <div class="scan-circle"><div class="scan-icon">📷</div><div class="scan-lbl">Scan</div></div>
+      <div class="stat-row">
+        <div><div class="num text-accent">47</div><div class="lbl">saved</div></div>
+        <div class="stat-divider"></div>
+        <div><div class="num" style="color:#4ade80">17</div><div class="lbl">mastered</div></div>
+      </div>
+      <div class="search-bar"><span class="search-icon">🔍</span><span class="search-ph">Look up a word...</span></div>
+    </div>
+    <div class="overlay"></div>
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div style="font-size: 14px; font-weight: 700; margin-bottom: 4px;" class="text-primary">Capture subtitles</div>
+      <div style="font-size: 11px; margin-bottom: 12px;" class="text-muted">Choose how to get the subtitle text</div>
+      <div class="choice-row">
+        <div class="choice-btn glass" style="border-color: rgba(192,132,252,0.2);">
+          <span class="choice-icon">📸</span>
+          <div class="choice-label text-accent">Camera</div>
+          <div class="choice-sub">Take a photo now</div>
+        </div>
+        <div class="choice-btn glass" style="border-color: rgba(56,189,248,0.2);">
+          <span class="choice-icon">🖼️</span>
+          <div class="choice-label" style="color: #38bdf8;">Gallery</div>
+          <div class="choice-sub">Pick a screenshot</div>
+        </div>
+      </div>
+    </div>
+    <div class="tab-bar"><div class="tab active"><div class="tab-icon">🏠</div><div class="tab-lbl">Home</div></div><div class="tab"><div class="tab-icon">📚</div><div class="tab-lbl">My Words</div></div><div class="tab"><div class="tab-icon">⚡</div><div class="tab-lbl">Quiz</div></div></div>
+  </div>
+</div>
+
+<!-- ═══ B: Two Small Circles ═══ -->
+<div class="option">
+  <div class="option-label">B: Dual Circles</div>
+  <div class="option-desc">Replace single scan circle with two smaller circles side by side — Camera and Gallery. Each is a direct action. No extra tap needed. The main circle becomes decorative or stat display.</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="nebula"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+    <div class="content">
+      <div style="font-size: 20px; font-weight: 700;" class="text-primary">Subly</div>
+      <div class="dual-circles">
+        <div class="mini-circle">
+          <div class="mini-icon">📸</div>
+          <div class="mini-lbl">Camera</div>
+        </div>
+        <div class="mini-circle">
+          <div class="mini-icon">🖼️</div>
+          <div class="mini-lbl">Gallery</div>
+        </div>
+      </div>
+      <div class="stat-row">
+        <div><div class="num text-accent">47</div><div class="lbl">saved</div></div>
+        <div class="stat-divider"></div>
+        <div><div class="num" style="color:#4ade80">17</div><div class="lbl">mastered</div></div>
+        <div class="stat-divider"></div>
+        <div><div class="num" style="color:#38bdf8">18</div><div class="lbl">learning</div></div>
+      </div>
+      <div class="search-bar"><span class="search-icon">🔍</span><span class="search-ph">Look up a word...</span></div>
+    </div>
+    <div style="position: absolute; bottom: 52px; left: 0; right: 0; z-index: 3; padding: 0 16px 8px;">
+      <div class="section-lbl" style="margin-bottom: 4px;">Recent</div>
+      <div class="recent-row">
+        <div class="glass recent-card">"The world is cruel..."</div>
+        <div class="glass recent-card">"I guess sometimes..."</div>
+      </div>
+    </div>
+    <div class="tab-bar"><div class="tab active"><div class="tab-icon">🏠</div><div class="tab-lbl">Home</div></div><div class="tab"><div class="tab-icon">📚</div><div class="tab-lbl">My Words</div></div><div class="tab"><div class="tab-icon">⚡</div><div class="tab-lbl">Quiz</div></div></div>
+  </div>
+</div>
+
+<!-- ═══ C: Long Press = Camera, Tap = Gallery ═══ -->
+<div class="option">
+  <div class="option-label">C: Tap vs Long Press</div>
+  <div class="option-desc">Tap circle = Gallery (most common action). Long press circle = Camera. Circle stays clean — one action button. Hint text below: "long press for camera". Power user pattern.</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="nebula"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+    <div class="content">
+      <div style="font-size: 20px; font-weight: 700;" class="text-primary">Subly</div>
+      <div class="scan-circle"><div class="scan-icon">📷</div><div class="scan-lbl">Scan</div></div>
+      <div style="font-size: 9px; color: rgba(255,255,255,0.15);">tap = gallery · long press = camera</div>
+      <div class="stat-row">
+        <div><div class="num text-accent">47</div><div class="lbl">saved</div></div>
+        <div class="stat-divider"></div>
+        <div><div class="num" style="color:#4ade80">17</div><div class="lbl">mastered</div></div>
+        <div class="stat-divider"></div>
+        <div><div class="num" style="color:#38bdf8">18</div><div class="lbl">learning</div></div>
+      </div>
+      <div class="search-bar"><span class="search-icon">🔍</span><span class="search-ph">Look up a word...</span></div>
+    </div>
+    <div style="position: absolute; bottom: 52px; left: 0; right: 0; z-index: 3; padding: 0 16px 8px;">
+      <div class="section-lbl" style="margin-bottom: 4px;">Recent</div>
+      <div class="recent-row">
+        <div class="glass recent-card">"The world is cruel..."</div>
+        <div class="glass recent-card">"I guess sometimes..."</div>
+      </div>
+    </div>
+    <div class="tab-bar"><div class="tab active"><div class="tab-icon">🏠</div><div class="tab-lbl">Home</div></div><div class="tab"><div class="tab-icon">📚</div><div class="tab-lbl">My Words</div></div><div class="tab"><div class="tab-icon">⚡</div><div class="tab-lbl">Quiz</div></div></div>
+  </div>
+</div>
+
+<!-- ═══ D: Pill Toggle Below Circle ═══ -->
+<div class="option">
+  <div class="option-label">D: Mode Pills</div>
+  <div class="option-desc">Two small pill buttons below the scan circle: "📸 Camera" and "🖼️ Gallery". Tapping a pill selects the mode, then tapping the circle uses that mode. Active pill is highlighted.</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="nebula"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+    <div class="content">
+      <div style="font-size: 20px; font-weight: 700;" class="text-primary">Subly</div>
+      <div class="scan-circle"><div class="scan-icon">📷</div><div class="scan-lbl">Scan</div></div>
+      <div class="pill-toggle">
+        <div class="pill" style="background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.25); color: #38bdf8;">🖼️ Gallery</div>
+        <div class="pill" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.3);">📸 Camera</div>
+      </div>
+      <div class="stat-row">
+        <div><div class="num text-accent">47</div><div class="lbl">saved</div></div>
+        <div class="stat-divider"></div>
+        <div><div class="num" style="color:#4ade80">17</div><div class="lbl">mastered</div></div>
+        <div class="stat-divider"></div>
+        <div><div class="num" style="color:#38bdf8">18</div><div class="lbl">learning</div></div>
+      </div>
+      <div class="search-bar"><span class="search-icon">🔍</span><span class="search-ph">Look up a word...</span></div>
+    </div>
+    <div style="position: absolute; bottom: 52px; left: 0; right: 0; z-index: 3; padding: 0 16px 8px;">
+      <div class="section-lbl" style="margin-bottom: 4px;">Recent</div>
+      <div class="recent-row">
+        <div class="glass recent-card">"The world is cruel..."</div>
+        <div class="glass recent-card">"I guess sometimes..."</div>
+      </div>
+    </div>
+    <div class="tab-bar"><div class="tab active"><div class="tab-icon">🏠</div><div class="tab-lbl">Home</div></div><div class="tab"><div class="tab-icon">📚</div><div class="tab-lbl">My Words</div></div><div class="tab"><div class="tab-icon">⚡</div><div class="tab-lbl">Quiz</div></div></div>
+  </div>
+</div>
+
+<!-- ═══ E: Swipe Circle ═══ -->
+<div class="option">
+  <div class="option-label">E: Swipe Circle</div>
+  <div class="option-desc">Swipe up on circle = Camera. Swipe down or tap = Gallery. The circle shows a subtle directional hint. Most gestural, zero extra UI. Clean but less discoverable.</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="nebula"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+    <div class="content">
+      <div style="font-size: 20px; font-weight: 700;" class="text-primary">Subly</div>
+      <div class="scan-circle" style="position: relative;">
+        <div style="position: absolute; top: 10px; font-size: 10px; color: rgba(255,255,255,0.12);">↑ camera</div>
+        <div class="scan-icon">📷</div>
+        <div class="scan-lbl">Scan</div>
+        <div style="position: absolute; bottom: 10px; font-size: 10px; color: rgba(255,255,255,0.12);">↓ gallery</div>
+      </div>
+      <div class="stat-row">
+        <div><div class="num text-accent">47</div><div class="lbl">saved</div></div>
+        <div class="stat-divider"></div>
+        <div><div class="num" style="color:#4ade80">17</div><div class="lbl">mastered</div></div>
+        <div class="stat-divider"></div>
+        <div><div class="num" style="color:#38bdf8">18</div><div class="lbl">learning</div></div>
+      </div>
+      <div class="search-bar"><span class="search-icon">🔍</span><span class="search-ph">Look up a word...</span></div>
+    </div>
+    <div style="position: absolute; bottom: 52px; left: 0; right: 0; z-index: 3; padding: 0 16px 8px;">
+      <div class="section-lbl" style="margin-bottom: 4px;">Recent</div>
+      <div class="recent-row">
+        <div class="glass recent-card">"The world is cruel..."</div>
+        <div class="glass recent-card">"I guess sometimes..."</div>
+      </div>
+    </div>
+    <div class="tab-bar"><div class="tab active"><div class="tab-icon">🏠</div><div class="tab-lbl">Home</div></div><div class="tab"><div class="tab-icon">📚</div><div class="tab-lbl">My Words</div></div><div class="tab"><div class="tab-icon">⚡</div><div class="tab-lbl">Quiz</div></div></div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=500, initial-scale=1, user-scalable=no">
+<title>Subly — B2 Wobble Enhanced Variations</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #030308; font-family: 'Exo 2', sans-serif; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 24px 16px 80px; }
+  h1 { color: #e0e0e0; font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .sub { color: #555; font-size: 12px; margin-bottom: 20px; text-align: center; max-width: 450px; line-height: 1.5; }
+  .grid { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; }
+  .cell { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .cell-label { font-size: 14px; font-weight: 700; color: #c084fc; }
+  .cell-desc { font-size: 10px; color: #555; max-width: 260px; text-align: center; line-height: 1.4; }
+
+  .phone {
+    width: 280px; height: 500px; border-radius: 32px; overflow: hidden;
+    position: relative; background: #08060f;
+    box-shadow: 0 0 0 1px rgba(180,120,255,0.1), 0 12px 40px rgba(0,0,0,0.5);
+    touch-action: none;
+  }
+
+  .orb {
+    position: absolute; border-radius: 50%;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+    will-change: transform; user-select: none; touch-action: none;
+  }
+
+  .scan-placeholder {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 100px; height: 100px; border-radius: 50%;
+    border: 1px solid rgba(192,132,252,0.12);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 5; pointer-events: none;
+  }
+  .scan-placeholder span { font-size: 24px; }
+  .hint { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center;
+    font-size: 9px; color: rgba(255,255,255,0.15); z-index: 5; pointer-events: none; }
+</style>
+</head>
+<body>
+
+<h1>B2 Wobble Enhanced — Tuned Variations</h1>
+<p class="sub">All based on B2 wobble deform: slower drift, longer wobble duration. Each variation tweaks the spring feel and adds a small extra touch.</p>
+
+<div class="grid">
+
+<!-- E1: Slow spring, long settle -->
+<div class="cell">
+  <div class="cell-label">E1: Soft Jelly</div>
+  <div class="cell-desc">Slow spring, long settle. The orb deforms gently and takes its time wobbling back. Dreamy, relaxed. Like a jellyfish.</div>
+  <div class="phone" id="e1"></div>
+</div>
+
+<!-- E2: Medium spring, subtle brightness pulse -->
+<div class="cell">
+  <div class="cell-label">E2: Glow Wobble</div>
+  <div class="cell-desc">Same slow wobble + orb briefly glows brighter on impact. The brightness fades as the wobble settles. Alive and warm.</div>
+  <div class="phone" id="e2"></div>
+</div>
+
+<!-- E3: Directional squish, heavier mass feel -->
+<div class="cell">
+  <div class="cell-label">E3: Heavy Blob</div>
+  <div class="cell-desc">Stronger directional squish — orb really flattens in the push direction. Heavier mass feel, slower recovery. Like pushing a giant soap bubble.</div>
+  <div class="phone" id="e3"></div>
+</div>
+
+<!-- E4: Multi-bounce wobble -->
+<div class="cell">
+  <div class="cell-label">E4: Bouncy Blob</div>
+  <div class="cell-desc">Wobble overshoots multiple times — squish → stretch → squish → settle. More oscillations before rest. Most playful, cartoon-like.</div>
+  <div class="phone" id="e4"></div>
+</div>
+
+<!-- E5: Wobble + slight opacity wave -->
+<div class="cell">
+  <div class="cell-label">E5: Breathe Wobble</div>
+  <div class="cell-desc">Wobble deform + opacity pulses in sync with the spring oscillation. Brighter when stretched, dimmer when squished. The orb "breathes" on impact.</div>
+  <div class="phone" id="e5"></div>
+</div>
+
+<!-- E6: Wobble + wall squish -->
+<div class="cell">
+  <div class="cell-label">E6: Wall Squish</div>
+  <div class="cell-desc">Same wobble on tap + when hitting a wall, the orb squishes flat against it and bounces back. Feels like real physics contact.</div>
+  <div class="phone" id="e6"></div>
+</div>
+
+</div>
+
+<script>
+class WobbleOrb {
+  constructor(el, x, y, size, bounds, cfg) {
+    this.el = el;
+    this.x = x; this.y = y;
+    this.vx = 0; this.vy = 0;
+    this.size = size;
+    this.radius = size / 2;
+    this.bounds = bounds;
+
+    // Movement physics
+    this.friction = cfg.friction ?? 0.988;
+    this.bounceFactor = cfg.bounceFactor ?? 0.85;
+    this.pushForce = cfg.pushForce ?? 12;
+
+    // Wobble spring
+    this.sx = 1; this.sy = 1;
+    this.svx = 0; this.svy = 0;
+    this.spring = cfg.spring ?? 0.08;
+    this.damping = cfg.damping ?? 0.88;
+    this.squishStrength = cfg.squishStrength ?? 0.3;
+
+    // Glow
+    this.glow = cfg.glow ?? false;
+    this.glowAmount = 0;
+    this.baseOpacity = parseFloat(el.style.opacity) || 0.3;
+
+    // Breathe (opacity follows wobble)
+    this.breathe = cfg.breathe ?? false;
+
+    // Wall squish
+    this.wallSquish = cfg.wallSquish ?? false;
+    this.wallSquishAmount = { x: 0, y: 0 };
+    this.wallSquishVel = { x: 0, y: 0 };
+
+    this.render();
+  }
+
+  push(tapX, tapY) {
+    const cx = this.x + this.radius;
+    const cy = this.y + this.radius;
+    const dx = cx - tapX;
+    const dy = cy - tapY;
+    const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+    const nx = dx / dist, ny = dy / dist;
+
+    this.vx += nx * this.pushForce;
+    this.vy += ny * this.pushForce;
+
+    // Directional squish
+    this.svx += -nx * this.squishStrength;
+    this.svy += -ny * this.squishStrength;
+
+    if (this.glow) this.glowAmount = 0.35;
+  }
+
+  update() {
+    this.vx *= this.friction;
+    this.vy *= this.friction;
+    this.x += this.vx;
+    this.y += this.vy;
+
+    // Walls
+    let hitWall = false;
+    let wallNx = 0, wallNy = 0;
+    if (this.x < 0) { this.x = 0; this.vx *= -this.bounceFactor; hitWall = true; wallNx = 1; }
+    if (this.x + this.size > this.bounds.w) { this.x = this.bounds.w - this.size; this.vx *= -this.bounceFactor; hitWall = true; wallNx = -1; }
+    if (this.y < 0) { this.y = 0; this.vy *= -this.bounceFactor; hitWall = true; wallNy = 1; }
+    if (this.y + this.size > this.bounds.h) { this.y = this.bounds.h - this.size; this.vy *= -this.bounceFactor; hitWall = true; wallNy = -1; }
+
+    if (hitWall) {
+      const speed = Math.sqrt(this.vx * this.vx + this.vy * this.vy);
+      // Wobble on wall hit
+      this.svx += wallNx * Math.min(0.15, speed * 0.02);
+      this.svy += wallNy * Math.min(0.15, speed * 0.02);
+      if (this.glow) this.glowAmount = Math.min(0.2, speed * 0.02);
+
+      // Wall squish effect
+      if (this.wallSquish && speed > 1.5) {
+        this.wallSquishAmount.x = wallNx * Math.min(0.2, speed * 0.03);
+        this.wallSquishAmount.y = wallNy * Math.min(0.2, speed * 0.03);
+      }
+    }
+
+    // Spring wobble
+    const dsx = 1 - this.sx;
+    const dsy = 1 - this.sy;
+    this.svx += dsx * this.spring;
+    this.svy += dsy * this.spring;
+    this.svx *= this.damping;
+    this.svy *= this.damping;
+    this.sx += this.svx;
+    this.sy += this.svy;
+
+    // Wall squish spring
+    if (this.wallSquish) {
+      this.wallSquishVel.x += -this.wallSquishAmount.x * 0.12;
+      this.wallSquishVel.y += -this.wallSquishAmount.y * 0.12;
+      this.wallSquishVel.x *= 0.82;
+      this.wallSquishVel.y *= 0.82;
+      this.wallSquishAmount.x += this.wallSquishVel.x;
+      this.wallSquishAmount.y += this.wallSquishVel.y;
+    }
+
+    // Glow decay
+    if (this.glow && this.glowAmount > 0) {
+      this.glowAmount *= 0.94;
+      if (this.glowAmount < 0.005) this.glowAmount = 0;
+    }
+
+    this.render();
+  }
+
+  render() {
+    let finalSx = this.sx + (this.wallSquish ? this.wallSquishAmount.x : 0);
+    let finalSy = this.sy + (this.wallSquish ? this.wallSquishAmount.y : 0);
+
+    this.el.style.transform = `translate(${this.x}px, ${this.y}px) scale(${finalSx}, ${finalSy})`;
+
+    if (this.glow) {
+      this.el.style.opacity = this.baseOpacity + this.glowAmount;
+    }
+    if (this.breathe) {
+      // Opacity follows scale deviation
+      const deviation = Math.abs(this.sx - 1) + Math.abs(this.sy - 1);
+      this.el.style.opacity = this.baseOpacity + deviation * 0.4;
+    }
+  }
+
+  hitTest(tx, ty) {
+    const cx = this.x + this.radius, cy = this.y + this.radius;
+    return Math.sqrt((tx - cx) ** 2 + (ty - cy) ** 2) <= this.radius;
+  }
+}
+
+function createScene(id, cfg) {
+  const container = document.getElementById(id);
+  const w = container.offsetWidth, h = container.offsetHeight;
+
+  container.innerHTML += '<div class="scan-placeholder"><span>📷</span></div><div class="hint">tap & push the orbs</div>';
+
+  const configs = [
+    { color: '#6d28d9', size: 140, x: 10, y: 30, opacity: 0.3 },
+    { color: '#ec4899', size: 110, x: 130, y: 190, opacity: 0.3 },
+    { color: '#0ea5e9', size: 130, x: 30, y: 330, opacity: 0.3 },
+  ];
+
+  const orbs = configs.map(c => {
+    const el = document.createElement('div');
+    el.className = 'orb';
+    el.style.width = c.size + 'px'; el.style.height = c.size + 'px';
+    el.style.background = c.color; el.style.opacity = c.opacity;
+    el.style.left = '0'; el.style.top = '0';
+    container.appendChild(el);
+    return new WobbleOrb(el, c.x, c.y, c.size, { w, h }, cfg);
+  });
+
+  container.addEventListener('pointerdown', e => {
+    const rect = container.getBoundingClientRect();
+    const tx = e.clientX - rect.left, ty = e.clientY - rect.top;
+    for (const orb of orbs) {
+      if (orb.hitTest(tx, ty)) { orb.push(tx, ty); break; }
+    }
+  });
+
+  (function loop() {
+    for (const orb of orbs) orb.update();
+    requestAnimationFrame(loop);
+  })();
+}
+
+// E1: Soft Jelly — slow spring, long settle
+createScene('e1', {
+  friction: 0.984, bounceFactor: 0.8, pushForce: 10,
+  spring: 0.04, damping: 0.92, squishStrength: 0.35,
+});
+
+// E2: Glow Wobble — slow wobble + brightness pulse
+createScene('e2', {
+  friction: 0.984, bounceFactor: 0.8, pushForce: 10,
+  spring: 0.05, damping: 0.91, squishStrength: 0.3,
+  glow: true,
+});
+
+// E3: Heavy Blob — strong squish, slow recovery
+createScene('e3', {
+  friction: 0.982, bounceFactor: 0.75, pushForce: 9,
+  spring: 0.03, damping: 0.94, squishStrength: 0.5,
+});
+
+// E4: Bouncy Blob — more oscillations
+createScene('e4', {
+  friction: 0.985, bounceFactor: 0.85, pushForce: 11,
+  spring: 0.06, damping: 0.86, squishStrength: 0.4,
+});
+
+// E5: Breathe Wobble — opacity follows spring
+createScene('e5', {
+  friction: 0.984, bounceFactor: 0.8, pushForce: 10,
+  spring: 0.05, damping: 0.90, squishStrength: 0.35,
+  breathe: true,
+});
+
+// E6: Wall Squish — extra squish on wall contact
+createScene('e6', {
+  friction: 0.984, bounceFactor: 0.82, pushForce: 11,
+  spring: 0.05, damping: 0.90, squishStrength: 0.3,
+  wallSquish: true,
+});
+</script>
+</body>
+</html>
