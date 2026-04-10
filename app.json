@@ -26,13 +26,20 @@
       "edgeToEdgeEnabled": true,
       "permissions": [
         "android.permission.RECORD_AUDIO"
-      ]
+      ],
+      "package": "subly.LordKevinSbarski.com"
     },
     "plugins": [
       "expo-router",
       "expo-sqlite",
       "expo-font",
       "expo-image-picker"
-    ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "38230e2a-e6e1-4694-860c-7c350f172455"
+      }
+    }
   }
 }
