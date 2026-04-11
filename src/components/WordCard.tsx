@@ -3,6 +3,7 @@ import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import type { WordStatus } from '@/types/database';
 import { colors, fonts, fontSize, spacing } from '@/constants/design';
+import { strings } from '@/constants/strings';
 import { GlassCard } from '@/components/GlassCard';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Button } from '@/components/Button';
@@ -33,14 +34,14 @@ export function WordCard({
         </View>
         {onClose && (
           <Pressable onPress={onClose} hitSlop={8}>
-            <Text style={wordCardStyles.closeBtn}>X</Text>
+            <Text style={wordCardStyles.closeBtn}>{strings.closeButton}</Text>
           </Pressable>
         )}
       </View>
       {wordHe ? <Text style={wordCardStyles.hebrewWord}>{wordHe}</Text> : null}
-      <Text style={wordCardStyles.label}>EN</Text>
+      <Text style={wordCardStyles.label}>{strings.labelEn}</Text>
       <Text style={wordCardStyles.definition}>{definitionEn}</Text>
-      <Text style={wordCardStyles.label}>HE</Text>
+      <Text style={wordCardStyles.label}>{strings.labelHe}</Text>
       <Text style={wordCardStyles.hebrewText}>{translationHe}</Text>
       <View style={wordCardStyles.separator} />
       {examples.map((ex, i) => (
@@ -48,8 +49,8 @@ export function WordCard({
       ))}
       {showActions && (
         <View style={wordCardStyles.actions}>
-          {onSave && <Button label="Save" onPress={onSave} variant="primary" />}
-          {onSkip && <Button label="Skip" onPress={onSkip} variant="secondary" />}
+          {onSave && <Button label={strings.save} onPress={onSave} variant="primary" />}
+          {onSkip && <Button label={strings.skip} onPress={onSkip} variant="secondary" />}
         </View>
       )}
     </GlassCard>

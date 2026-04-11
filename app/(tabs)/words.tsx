@@ -15,6 +15,7 @@ import { usePhrases } from '@/hooks/usePhrases';
 import { useToast } from '@/hooks/useToast';
 import type { Word, Phrase } from '@/types/database';
 import { wordsScreenStyles as styles } from '@/screens/WordsScreenStyles';
+import { strings } from '@/constants/strings';
 
 const TABS = ['Words', 'Phrases'];
 
@@ -30,25 +31,25 @@ export default function WordsScreen() {
   const handleWordActions = useCallback((word: Word) => {
     return [
       { label: 'Mark as Learning', onPress: async () => {
-        try { await updateStatus(word.id, 'learning'); showToast('Marked as learning'); }
-        catch { showToast('Failed to update status', 'error'); }
+        try { await updateStatus(word.id, 'learning'); showToast(strings.markedAsLearning); }
+        catch { showToast(strings.failedToUpdateStatus, 'error'); }
       } },
       { label: 'Mark as Mastered', onPress: async () => {
-        try { await updateStatus(word.id, 'mastered'); showToast('Marked as mastered'); }
-        catch { showToast('Failed to update status', 'error'); }
+        try { await updateStatus(word.id, 'mastered'); showToast(strings.markedAsMastered); }
+        catch { showToast(strings.failedToUpdateStatus, 'error'); }
       } },
-      { label: 'Delete', onPress: async () => {
-        try { await deleteWord(word.id); showToast('Word deleted'); }
-        catch { showToast('Failed to delete word', 'error'); }
+      { label: strings.delete, onPress: async () => {
+        try { await deleteWord(word.id); showToast(strings.wordDeleted); }
+        catch { showToast(strings.failedToDeleteWord, 'error'); }
       }, destructive: true },
     ];
   }, [updateStatus, deleteWord, showToast]);
 
   const handlePhraseActions = useCallback((phrase: Phrase) => {
     return [
-      { label: 'Delete', onPress: async () => {
-        try { await deletePhrase(phrase.id); showToast('Phrase deleted'); }
-        catch { showToast('Failed to delete phrase', 'error'); }
+      { label: strings.delete, onPress: async () => {
+        try { await deletePhrase(phrase.id); showToast(strings.phraseDeleted); }
+        catch { showToast(strings.failedToDeletePhrase, 'error'); }
       }, destructive: true },
     ];
   }, [deletePhrase, showToast]);
@@ -72,7 +73,7 @@ export default function WordsScreen() {
 
   return (
     <ScreenContainer>
-      <Text style={styles.title}>My Words</Text>
+      <Text style={styles.title}>{strings.myWords}</Text>
       <TabSwitcher tabs={TABS} activeIndex={activeTab} onTabChange={setActiveTab} />
       {activeTab === 0 ? (
         <FlatList
@@ -83,7 +84,7 @@ export default function WordsScreen() {
           )}
           ItemSeparatorComponent={renderSeparator}
           contentContainerStyle={styles.listContent}
-          ListEmptyComponent={renderEmpty('No words saved yet.\nScreenshot a subtitle to get started!', wordsError)}
+          ListEmptyComponent={renderEmpty(strings.emptyWords, wordsError)}
           onRefresh={refreshWords}
           refreshing={wordsLoading}
         />
@@ -96,7 +97,7 @@ export default function WordsScreen() {
           )}
           ItemSeparatorComponent={renderSeparator}
           contentContainerStyle={styles.listContent}
-          ListEmptyComponent={renderEmpty('No phrases saved yet.', phrasesError)}
+          ListEmptyComponent={renderEmpty(strings.emptyPhrases, phrasesError)}
           onRefresh={refreshPhrases}
           refreshing={phrasesLoading}
         />

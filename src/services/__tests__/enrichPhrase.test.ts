@@ -72,7 +72,7 @@ describe('enrichPhrase', () => {
     expect(mockFetch).toHaveBeenCalledTimes(2);
   });
 
-  it('passes AbortController signal to fetch for timeout (FIX 8)', async () => {
+  it('passes AbortController signal to fetch for timeout', async () => {
     mockFetch.mockResolvedValueOnce(mockOkResponse(VALID_GPT));
     await enrichPhrase('test phrase');
 

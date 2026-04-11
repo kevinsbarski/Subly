@@ -21,7 +21,7 @@ describe('getDatabase', () => {
     mockExecAsync.mockResolvedValue(undefined);
   });
 
-  // CRITICAL-4: Race condition — caches Promise, not resolved value
+  // Race condition — caches Promise, not resolved value
   it('returns same Promise for concurrent calls', async () => {
     // Re-import to get fresh module state
     vi.resetModules();
@@ -41,7 +41,7 @@ describe('getDatabase', () => {
     expect(mockOpenDatabaseAsync).toHaveBeenCalledTimes(1);
   });
 
-  // CRITICAL-5: Retry on failure — resets promise on rejection
+  // Retry on failure — resets promise on rejection
   it('resets on init failure so next call retries', async () => {
     vi.resetModules();
     mockOpenDatabaseAsync

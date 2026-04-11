@@ -8,7 +8,7 @@ import { QuizSummary } from '@/components/QuizSummary';
 import { useQuiz } from '@/hooks/useQuiz';
 import type { QuizDirection } from '@/hooks/useQuiz';
 import { mcScreenStyles as s } from '@/screens/MultipleChoiceScreenStyles';
-import { colors, fonts, fontSize, spacing } from '@/constants/design';
+import { strings } from '@/constants/strings';
 
 const FEEDBACK_DELAY_MS = 1200;
 
@@ -38,15 +38,14 @@ export default function MultipleChoiceScreen() {
   }, [answered]);
 
   if (quiz.isLoading) {
-    return <ScreenContainer><Text style={s.progressText}>Loading quiz...</Text></ScreenContainer>;
+    return <ScreenContainer><Text style={s.progressText}>{strings.loadingQuiz}</Text></ScreenContainer>;
   }
   if (quiz.error) {
     return (
       <ScreenContainer>
-        <Text style={{ color: colors.error, fontFamily: fonts.body, fontSize: fontSize.lg,
-          textAlign: 'center', marginBottom: spacing.lg }}>{quiz.error}</Text>
+        <Text style={s.errorText}>{quiz.error}</Text>
         <Pressable style={s.closeButton} onPress={() => router.back()}>
-          <Text style={s.closeText}>Go Back</Text>
+          <Text style={s.closeText}>{strings.goBack}</Text>
         </Pressable>
       </ScreenContainer>
     );
@@ -54,12 +53,11 @@ export default function MultipleChoiceScreen() {
   if (!quiz.isComplete && quiz.options.length === 0 && quiz.currentWord) {
     return (
       <ScreenContainer>
-        <Text style={{ color: colors.textSecondary, fontFamily: fonts.body,
-          fontSize: fontSize.lg, textAlign: 'center', marginBottom: spacing.lg }}>
-          Not enough words for multiple choice
+        <Text style={s.notEnoughText}>
+          {strings.notEnoughWords}
         </Text>
         <Pressable style={s.closeButton} onPress={() => router.back()}>
-          <Text style={s.closeText}>Go Back</Text>
+          <Text style={s.closeText}>{strings.goBack}</Text>
         </Pressable>
       </ScreenContainer>
     );
@@ -81,7 +79,7 @@ export default function MultipleChoiceScreen() {
         <Text style={s.progressText}>{quiz.questionIndex + 1} / {quiz.totalQuestions}</Text>
         <Pressable style={s.closeButton} onPress={() => router.back()}
           renderToHardwareTextureAndroid={Platform.OS === 'android'}>
-          <Text style={s.closeText}>X</Text>
+          <Text style={s.closeText}>{strings.closeButton}</Text>
         </Pressable>
       </View>
       <View style={s.questionArea}>

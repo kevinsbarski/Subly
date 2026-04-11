@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-// CRITICAL-2: Validate API key presence at call time
+// Validate API key presence at call time
 
 const mockFetch = vi.fn();
 global.fetch = mockFetch;

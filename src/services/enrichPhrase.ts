@@ -1,5 +1,4 @@
 // src/services/enrichPhrase.ts — GPT-5.4 Nano phrase translation
-// Reference: docs/plans/2026-04-07-subtitlevocab-design.md "Whole phrase translation"
 
 import type { EnrichPhraseResponse } from '@/types/gpt';
 

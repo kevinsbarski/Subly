@@ -18,6 +18,7 @@ import { extractText } from '@/services/ocrService';
 import { saveScreenshot } from '@/services/screenshotService';
 import { homeScreenStyles as styles } from '@/screens/HomeScreenStyles';
 import { colors } from '@/constants/design';
+import { strings } from '@/constants/strings';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -34,12 +35,12 @@ export default function HomeScreen() {
       if (!picked) { setProcessing(false); return; }
       const ocrResult = await extractText(picked.base64);
       if (ocrResult.error) { showToast(ocrResult.error, 'error'); setProcessing(false); return; }
-      if (!ocrResult.text) { showToast('No subtitle text detected', 'error'); setProcessing(false); return; }
+      if (!ocrResult.text) { showToast(strings.noSubtitleDetected, 'error'); setProcessing(false); return; }
       const shot = await saveScreenshot(ocrResult.text, picked.uri);
       refresh();
       router.push({ pathname: '/ocr-result', params: { text: ocrResult.text, screenshotId: shot.id } });
     } catch (e) {
-      showToast(e instanceof Error ? e.message : 'Failed to process image', 'error');
+      showToast(e instanceof Error ? e.message : strings.failedToProcessImage, 'error');
     } finally {
       setProcessing(false);
     }
@@ -69,11 +70,11 @@ export default function HomeScreen() {
 
       <View style={styles.bottomSection}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text style={styles.sectionTitle}>Recent</Text>
+          <Text style={styles.sectionTitle}>{strings.recent}</Text>
           {screenshots.length > 0 && (
             <Pressable onPress={edit.editMode ? edit.exitEdit : edit.enterEdit}>
               <Text style={[styles.editLink, { color: edit.editMode ? colors.primary : colors.error }]}>
-                {edit.editMode ? 'Done' : 'Edit'}
+                {edit.editMode ? strings.done : strings.edit}
               </Text>
             </Pressable>
           )}
@@ -81,7 +82,7 @@ export default function HomeScreen() {
         {loadError ? (
           <Text style={styles.emptyText}>{loadError}</Text>
         ) : screenshots.length === 0 ? (
-          <Text style={styles.emptyText}>No screenshots yet. Scan one to get started!</Text>
+          <Text style={styles.emptyText}>{strings.emptyScreenshots}</Text>
         ) : (
           <>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -115,12 +116,12 @@ export default function HomeScreen() {
                 <Pressable style={[styles.editBtn, { backgroundColor: colors.errorBgSubtle }]}
                   onPress={edit.deleteSelected} disabled={edit.selectedIds.size === 0}>
                   <Text style={[styles.editBtnLabel, { color: colors.error, opacity: edit.selectedIds.size === 0 ? 0.4 : 1 }]}>
-                    Delete ({edit.selectedIds.size})
+                    {strings.deleteCount(edit.selectedIds.size)}
                   </Text>
                 </Pressable>
-                <Pressable style={[styles.editBtn, { backgroundColor: 'rgba(192,132,252,0.1)' }]}
+                <Pressable style={[styles.editBtn, { backgroundColor: colors.primaryBgSubtle }]}
                   onPress={() => edit.selectAll(screenshots.map((s) => s.id))}>
-                  <Text style={[styles.editBtnLabel, { color: colors.primary }]}>Select all</Text>
+                  <Text style={[styles.editBtnLabel, { color: colors.primary }]}>{strings.selectAll}</Text>
                 </Pressable>
               </View>
             )}

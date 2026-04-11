@@ -8,6 +8,7 @@ import Animated, {
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, fonts, fontSize } from '@/constants/design';
+import { strings } from '@/constants/strings';
 import { FloatingOrb } from '@/components/FloatingOrb';
 import { OrbitingSpark } from '@/components/OrbitingSpark';
 
@@ -123,7 +124,7 @@ export function ScanCircle({ onGallery, onCamera, processing = false }: ScanCirc
               duration={2600} opacity={0.35} rangeX={-50} rangeY={-55} startFromEnd />
             <Animated.View style={[st.flash, flashStyle]} pointerEvents="none" />
             <View style={st.iconWrap}><Ionicons name="images-outline" size={32} color={colors.primary} />
-              <Text style={[st.lbl, { color: colors.primary }]}>Gallery</Text></View>
+              <Text style={[st.lbl, { color: colors.primary }]}>{strings.gallery}</Text></View>
           </Animated.View>
           <Animated.View style={[st.face, st.back, backOpacity, { transform: [{ rotateY: '180deg' }] }]}>
             <FloatingOrb color={colors.orbBlue} size={65} initialX={15} initialY={45}
@@ -133,7 +134,7 @@ export function ScanCircle({ onGallery, onCamera, processing = false }: ScanCirc
             <FloatingOrb color={colors.orbPink} size={60} initialX={40} initialY={65}
               duration={2800} opacity={0.4} rangeX={-45} rangeY={-50} startFromEnd />
             <View style={st.iconWrap}><Ionicons name="camera-outline" size={36} color={colors.secondary} />
-              <Text style={[st.lbl, { color: colors.secondary }]}>Camera</Text></View>
+              <Text style={[st.lbl, { color: colors.secondary }]}>{strings.camera}</Text></View>
           </Animated.View>
         </Animated.View>
       </Animated.View>

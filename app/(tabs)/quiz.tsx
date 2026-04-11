@@ -6,30 +6,31 @@ import { ScreenContainer } from '@/components/ScreenContainer';
 import { GlassCard } from '@/components/GlassCard';
 import { useQuizSetup, MIN_WORDS_MC } from '@/hooks/useQuizSetup';
 import { quizScreenStyles as s } from '@/screens/QuizScreenStyles';
+import { strings } from '@/constants/strings';
 
 export default function QuizScreen() {
   const router = useRouter();
   const { wordCount, canFlashcard, canMultipleChoice, isLoading } = useQuizSetup();
 
-  if (isLoading) return <ScreenContainer><Text style={s.emptyText}>Loading...</Text></ScreenContainer>;
+  if (isLoading) return <ScreenContainer><Text style={s.emptyText}>{strings.loading}</Text></ScreenContainer>;
 
   if (!canFlashcard) {
     return (
       <ScreenContainer>
-        <Text style={s.title}>Quiz</Text>
-        <Text style={s.emptyText}>Add some words first to start quizzing!</Text>
+        <Text style={s.title}>{strings.quiz}</Text>
+        <Text style={s.emptyText}>{strings.emptyQuiz}</Text>
       </ScreenContainer>
     );
   }
 
   return (
     <ScreenContainer scrollable>
-      <Text style={s.title}>Quiz</Text>
+      <Text style={s.title}>{strings.quiz}</Text>
 
       <Pressable onPress={() => router.push('/quiz/flashcard')}>
         <GlassCard variant="prominent" style={s.card}>
-          <Text style={s.cardTitle}>Flashcards</Text>
-          <Text style={s.cardDesc}>See English, flip to reveal Hebrew + definition</Text>
+          <Text style={s.cardTitle}>{strings.flashcards}</Text>
+          <Text style={s.cardDesc}>{strings.flashcardsDesc}</Text>
           <View style={s.statsRow}>
             <Text style={s.statsText}>{wordCount} words available</Text>
           </View>
@@ -41,8 +42,8 @@ export default function QuizScreen() {
         disabled={!canMultipleChoice}
       >
         <GlassCard variant="prominent" style={[s.card, !canMultipleChoice && s.disabledCard]}>
-          <Text style={s.cardTitle}>English → Hebrew</Text>
-          <Text style={s.cardDesc}>See an English word, pick the correct Hebrew translation</Text>
+          <Text style={s.cardTitle}>{strings.enToHe}</Text>
+          <Text style={s.cardDesc}>{strings.enToHeDesc}</Text>
           <View style={s.statsRow}>
             <Text style={s.statsText}>
               {canMultipleChoice
@@ -58,8 +59,8 @@ export default function QuizScreen() {
         disabled={!canMultipleChoice}
       >
         <GlassCard variant="prominent" style={[s.card, !canMultipleChoice && s.disabledCard]}>
-          <Text style={s.cardTitle}>Hebrew → English</Text>
-          <Text style={s.cardDesc}>See a Hebrew word, pick the correct English translation</Text>
+          <Text style={s.cardTitle}>{strings.heToEn}</Text>
+          <Text style={s.cardDesc}>{strings.heToEnDesc}</Text>
           <View style={s.statsRow}>
             <Text style={s.statsText}>
               {canMultipleChoice

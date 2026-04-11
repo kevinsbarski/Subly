@@ -55,4 +55,18 @@ export const mcScreenStyles = StyleSheet.create({
     gap: spacing.md,
     marginBottom: spacing.xxl,
   },
+  errorText: {
+    color: colors.error,
+    fontFamily: fonts.body,
+    fontSize: fontSize.lg,
+    textAlign: 'center',
+    marginBottom: spacing.lg,
+  },
+  notEnoughText: {
+    color: colors.textSecondary,
+    fontFamily: fonts.body,
+    fontSize: fontSize.lg,
+    textAlign: 'center',
+    marginBottom: spacing.lg,
+  },
 });

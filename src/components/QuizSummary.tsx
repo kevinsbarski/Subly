@@ -4,13 +4,14 @@ import { View, Text, StyleSheet, Platform } from 'react-native';
 import { GlassCard } from '@/components/GlassCard';
 import { Button } from '@/components/Button';
 import { colors, fonts, fontSize, spacing, radii } from '@/constants/design';
+import { strings } from '@/constants/strings';
 
 export function getScoreMessage(score: number, total: number): string {
   const pct = total > 0 ? score / total : 0;
-  if (pct >= 1) return 'Perfect score!';
-  if (pct >= 0.8) return 'Great job!';
-  if (pct >= 0.5) return 'Good effort!';
-  return 'Keep practicing!';
+  if (pct >= 1) return strings.perfectScore;
+  if (pct >= 0.8) return strings.greatJob;
+  if (pct >= 0.5) return strings.goodEffort;
+  return strings.keepPracticing;
 }
 
 interface QuizSummaryProps {
@@ -38,13 +39,13 @@ export function QuizSummary({ score, total, promotions, onPlayAgain, onGoBack }:
       {promotions.length > 0 && (
         <View style={quizSummaryStyles.promotions}>
           <Text style={quizSummaryStyles.promotionLabel}>
-            {promotions.length} word{promotions.length > 1 ? 's' : ''} promoted
+            {strings.wordsPromoted(promotions.length, promotions.length > 1 ? 's' : '')}
           </Text>
         </View>
       )}
       <View style={quizSummaryStyles.buttons}>
-        <Button label="Play Again" onPress={onPlayAgain} />
-        <Button label="Back to Quiz" onPress={onGoBack} variant="secondary" />
+        <Button label={strings.playAgain} onPress={onPlayAgain} />
+        <Button label={strings.backToQuiz} onPress={onGoBack} variant="secondary" />
       </View>
     </GlassCard>
   );
