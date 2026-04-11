@@ -1,6 +1,8 @@
 // app/ocr-result.tsx — OCR Result screen: tappable words + word/phrase lookup
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import { View, Text, Pressable, ScrollView, ActivityIndicator, Platform } from 'react-native';
+import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
+import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ScreenContainer } from '@/components/ScreenContainer';
 import { TappableText } from '@/components/TappableText';
@@ -25,10 +27,17 @@ export default function OCRResultScreen() {
     useWordLookup();
   const [savedWords, setSavedWords] = useState<Set<string>>(new Set());
   const [currentWord, setCurrentWord] = useState('');
+  const [showHint, setShowHint] = useState(true);
+  const hintOpacity = useSharedValue(1);
+  const hintAnimatedStyle = useAnimatedStyle(() => ({ opacity: hintOpacity.value }));
 
   const displayText = text ?? '';
 
   const handleWordTap = (word: string) => {
+    if (showHint) {
+      hintOpacity.value = withTiming(0, { duration: 400 });
+      setShowHint(false);
+    }
     setCurrentWord(word);
     lookupWord(word, displayText);
   };
@@ -73,6 +82,12 @@ export default function OCRResultScreen() {
         <Text style={styles.headerTitle}>{strings.subtitle}</Text>
         <View style={{ width: spacing.xxxl + spacing.sm }} />
       </View>
+      {showHint && (
+        <Animated.View style={[styles.hintBanner, hintAnimatedStyle]}>
+          <Ionicons name="hand-left-outline" size={16} color={colors.primary} />
+          <Text style={styles.hintText}>{strings.tapToTranslate}</Text>
+        </Animated.View>
+      )}
       <ScrollView style={styles.textContainer}
         renderToHardwareTextureAndroid={Platform.OS === 'android'}>
         <TappableText text={displayText} savedWords={savedWords} onWordTap={handleWordTap} />

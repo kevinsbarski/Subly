@@ -46,4 +46,21 @@ export const ocrResultStyles = StyleSheet.create({
     fontFamily: fonts.body,
     color: colors.textSecondary,
   },
+  hintBanner: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    gap: spacing.sm,
+    backgroundColor: colors.primaryBgSubtle,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    marginTop: spacing.md,
+    borderRadius: radii.sm,
+    overflow: 'hidden' as const,
+  },
+  hintText: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.sm,
+    color: colors.primary,
+  },
 });
