@@ -8,6 +8,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useLoadFonts } from '@/hooks/useLoadFonts';
 import { NebulaBackground } from '@/components/NebulaBackground';
 import { colors } from '@/constants/design';
+import { strings } from '@/constants/strings';
 
 const NebulaTheme = {
   ...DarkTheme,
@@ -25,7 +26,7 @@ export default function RootLayout() {
     return (
       <View style={styles.loading}>
         <Text style={{ color: colors.textPrimary }}>
-          Failed to load fonts. Please restart the app.
+          {strings.fontLoadError}
         </Text>
       </View>
     );

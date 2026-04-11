@@ -1,5 +1,4 @@
 // src/constants/design.ts — ALL visual tokens for Nebula theme
-// Reference: docs/plans/2026-04-08-rn-borders-plan.md Section 7
 
 export const colors = {
   // Nebula background
@@ -31,6 +30,9 @@ export const colors = {
   statusNew: '#f472b6',       // pink
   statusLearning: '#38bdf8',  // blue
   statusMastered: '#4ade80',  // green
+
+  // Primary subtle
+  primaryBgSubtle: 'rgba(192,132,252,0.1)',
 
   // Semantic
   error: '#f87171',
@@ -64,7 +66,9 @@ export const colors = {
 } as const;
 
 export const spacing = {
+  xxs: 2,
   xs: 4,
+  xs2: 6,
   sm: 8,
   md: 12,
   lg: 16,

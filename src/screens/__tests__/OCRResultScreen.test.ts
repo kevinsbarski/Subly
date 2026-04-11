@@ -25,7 +25,7 @@ describe('OCRResultScreen styles', () => {
     expect(ocrResultStyles.actions.marginTop).toBe(spacing.md);
   });
 
-  it('textContainer has overflow hidden for borderRadius clipping (FIX 2)', async () => {
+  it('textContainer has overflow hidden for borderRadius clipping', async () => {
     const { ocrResultStyles } = await import('@/screens/OCRResultScreenStyles');
     expect(ocrResultStyles.textContainer.borderRadius).toBe(radii.lg);
     expect(ocrResultStyles.textContainer.overflow).toBe('hidden');

@@ -37,7 +37,7 @@ describe('WordsScreen styles', () => {
   });
 });
 
-describe('WordsScreen FIX 1: async error handling in action handlers', () => {
+describe('WordsScreen async error handling in action handlers', () => {
   it('handleWordActions has try/catch around async operations', () => {
     const handlerBlock = wordsScreenSrc.match(/handleWordActions[\s\S]*?(?=const handlePhraseActions)/);
     expect(handlerBlock).toBeTruthy();
@@ -57,7 +57,7 @@ describe('WordsScreen FIX 1: async error handling in action handlers', () => {
   });
 });
 
-describe('WordsScreen FIX 2: error/isLoading consumed from hooks', () => {
+describe('WordsScreen error/isLoading consumed from hooks', () => {
   it('destructures error from useWords', () => {
     expect(wordsScreenSrc).toMatch(/error:\s*wordsError[\s\S]*=\s*useWords\(\)/);
   });
@@ -83,7 +83,7 @@ describe('WordsScreen FIX 2: error/isLoading consumed from hooks', () => {
   });
 });
 
-describe('WordsScreen FIX 3: concurrent BottomSheet overlap prevention', () => {
+describe('WordsScreen concurrent BottomSheet overlap prevention', () => {
   it('clears selectedPhrase and actionTarget when setting selectedWord', () => {
     const setWordBlock = wordsScreenSrc.match(/setSelectedWord\(item\)[\s\S]{0,200}/);
     expect(setWordBlock).toBeTruthy();

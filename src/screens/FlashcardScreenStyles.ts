@@ -67,4 +67,11 @@ export const flashcardScreenStyles = StyleSheet.create({
     fontFamily: fonts.body,
     color: colors.textPrimary,
   },
+  errorText: {
+    color: colors.error,
+    fontFamily: fonts.body,
+    fontSize: fontSize.lg,
+    textAlign: 'center',
+    marginBottom: spacing.lg,
+  },
 });

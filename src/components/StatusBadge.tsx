@@ -3,6 +3,7 @@ import React from 'react';
 import { View, Text, StyleSheet, Platform } from 'react-native';
 import type { WordStatus } from '@/types/database';
 import { colors, radii, fontSize, fonts, spacing } from '@/constants/design';
+import { strings } from '@/constants/strings';
 
 interface StatusBadgeProps {
   status: WordStatus;
@@ -15,9 +16,9 @@ export const STATUS_COLORS: Record<WordStatus, string> = {
 };
 
 const STATUS_LABELS: Record<WordStatus, string> = {
-  new: 'New',
-  learning: 'Learning',
-  mastered: 'Mastered',
+  new: strings.statusNew,
+  learning: strings.statusLearningLabel,
+  mastered: strings.statusMasteredLabel,
 };
 
 export function StatusBadge({ status }: StatusBadgeProps) {

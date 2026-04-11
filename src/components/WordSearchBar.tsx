@@ -3,6 +3,7 @@ import React from 'react';
 import { View, TextInput, Pressable, Text, ActivityIndicator, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, fonts, fontSize, spacing, radii } from '@/constants/design';
+import { strings } from '@/constants/strings';
 
 interface WordSearchBarProps {
   value: string;
@@ -19,7 +20,7 @@ export function WordSearchBar({ value, onChangeText, onSubmit, loading = false }
       <Ionicons name="search" size={16} color={colors.textMuted} style={searchStyles.icon} />
       <TextInput
         style={searchStyles.input}
-        placeholder="Look up a word..."
+        placeholder={strings.searchPlaceholder}
         placeholderTextColor={colors.textMuted}
         value={value}
         onChangeText={onChangeText}
@@ -34,7 +35,7 @@ export function WordSearchBar({ value, onChangeText, onSubmit, loading = false }
           {loading ? (
             <ActivityIndicator size="small" color={colors.white} />
           ) : (
-            <Text style={searchStyles.buttonText}>Look up</Text>
+            <Text style={searchStyles.buttonText}>{strings.lookUp}</Text>
           )}
         </Pressable>
       )}
@@ -68,7 +69,7 @@ export const searchStyles = StyleSheet.create({
     backgroundColor: colors.buttonPrimary,
     borderRadius: radii.pill,
     paddingHorizontal: spacing.md,
-    paddingVertical: 6,
+    paddingVertical: spacing.xs2,
     marginRight: spacing.xs,
     minWidth: 70,
     alignItems: 'center',

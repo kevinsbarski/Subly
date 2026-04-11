@@ -1,5 +1,4 @@
 // src/db/schema.ts — SQL schema for all tables
-// Reference: docs/plans/2026-04-07-subtitlevocab-design.md
 
 export const CREATE_SCREENSHOTS = `
 CREATE TABLE IF NOT EXISTS screenshots (

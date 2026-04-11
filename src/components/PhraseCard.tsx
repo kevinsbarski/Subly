@@ -2,6 +2,7 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { colors, fonts, fontSize, spacing } from '@/constants/design';
+import { strings } from '@/constants/strings';
 import { GlassCard } from '@/components/GlassCard';
 import { Button } from '@/components/Button';
 
@@ -21,10 +22,10 @@ export function PhraseCard({
   return (
     <GlassCard>
       <View style={phraseCardStyles.topRow}>
-        <Text style={phraseCardStyles.header}>Phrase</Text>
+        <Text style={phraseCardStyles.header}>{strings.labelPhrase}</Text>
         {onClose && (
           <Pressable onPress={onClose} hitSlop={8}>
-            <Text style={phraseCardStyles.closeBtn}>X</Text>
+            <Text style={phraseCardStyles.closeBtn}>{strings.closeButton}</Text>
           </Pressable>
         )}
       </View>
@@ -36,7 +37,7 @@ export function PhraseCard({
       ) : null}
       {showSave && onSave && (
         <View style={phraseCardStyles.actions}>
-          <Button label="Save phrase" onPress={onSave} variant="primary" />
+          <Button label={strings.savePhrase} onPress={onSave} variant="primary" />
         </View>
       )}
     </GlassCard>

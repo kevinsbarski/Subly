@@ -35,7 +35,7 @@ describe('BottomSheet Component', () => {
     expect(bottomSheetStyles.handle.borderRadius).toBe(2);
   });
 
-  it('sheet has overflow hidden for borderRadius clipping (FIX 2)', async () => {
+  it('sheet has overflow hidden for borderRadius clipping', async () => {
     const { bottomSheetStyles } = await import('@/components/BottomSheet');
     expect(bottomSheetStyles.sheet.overflow).toBe('hidden');
   });

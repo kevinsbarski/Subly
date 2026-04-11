@@ -15,6 +15,7 @@ import { saveWord } from '@/services/wordService';
 import { savePhrase } from '@/services/phraseService';
 import { ocrResultStyles as styles } from '@/screens/OCRResultScreenStyles';
 import { colors, spacing } from '@/constants/design';
+import { strings } from '@/constants/strings';
 
 export default function OCRResultScreen() {
   const { text, screenshotId } = useLocalSearchParams<{ text: string; screenshotId: string }>();
@@ -38,10 +39,10 @@ export default function OCRResultScreen() {
       await saveWord(currentWord, wordResult.definition_en, wordResult.translation_he,
         wordResult.examples, screenshotId, wordResult.word_he);
       setSavedWords((prev) => new Set(prev).add(currentWord.toLowerCase()));
-      showToast('Word saved!', 'success');
+      showToast(strings.wordSaved, 'success');
       clearResult();
     } catch {
-      showToast('Failed to save word', 'error');
+      showToast(strings.failedToSaveWord, 'error');
     }
   };
 
@@ -50,10 +51,10 @@ export default function OCRResultScreen() {
     try {
       await savePhrase(phraseResult.originalText, phraseResult.translation_he,
         phraseResult.context_note, screenshotId);
-      showToast('Phrase saved!', 'success');
+      showToast(strings.phraseSaved, 'success');
       clearResult();
     } catch {
-      showToast('Failed to save phrase', 'error');
+      showToast(strings.failedToSavePhrase, 'error');
     }
   };
 
@@ -67,9 +68,9 @@ export default function OCRResultScreen() {
     <ScreenContainer>
       <View style={styles.header}>
         <Pressable onPress={() => router.back()}>
-          <Text style={styles.backBtn}>Back</Text>
+          <Text style={styles.backBtn}>{strings.back}</Text>
         </Pressable>
-        <Text style={styles.headerTitle}>Subtitle</Text>
+        <Text style={styles.headerTitle}>{strings.subtitle}</Text>
         <View style={{ width: spacing.xxxl + spacing.sm }} />
       </View>
       <ScrollView style={styles.textContainer}
@@ -77,7 +78,7 @@ export default function OCRResultScreen() {
         <TappableText text={displayText} savedWords={savedWords} onWordTap={handleWordTap} />
       </ScrollView>
       <View style={styles.actions}>
-        <Button label="Translate phrase" onPress={() => lookupPhrase(displayText)}
+        <Button label={strings.translatePhrase} onPress={() => lookupPhrase(displayText)}
           variant="secondary" loading={isLoading && !wordResult} />
       </View>
       <BottomSheet visible={sheetVisible} onDismiss={clearResult}>

@@ -19,7 +19,7 @@ describe('useWordLookup hook', () => {
     expect(typeof mod.useWordLookup).toBe('function');
   });
 
-  it('uses useRef for request counter to guard against stale results (FIX 7)', async () => {
+  it('uses useRef for request counter to guard against stale results', async () => {
     const mod = await import('@/hooks/useWordLookup');
     const src = mod.useWordLookup.toString();
     expect(src).toContain('useRef');

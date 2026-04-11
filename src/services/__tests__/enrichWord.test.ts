@@ -86,7 +86,7 @@ describe('enrichWord', () => {
     expect(options.headers['Content-Type']).toBe('application/json');
   });
 
-  it('passes AbortController signal to fetch for timeout (FIX 8)', async () => {
+  it('passes AbortController signal to fetch for timeout', async () => {
     mockFetch.mockResolvedValueOnce(mockOkResponse(VALID_GPT));
     await enrichWord('test', 'context');
 

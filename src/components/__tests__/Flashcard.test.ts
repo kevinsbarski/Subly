@@ -23,10 +23,10 @@ describe('Flashcard component', () => {
     expect(mod.flashcardStyles.wordText).toBeDefined();
   });
 
-  it('has hebrewText style with RTL direction', async () => {
+  it('has hebrewWord style with RTL direction', async () => {
     const mod = await import('@/components/Flashcard');
-    expect(mod.flashcardStyles.hebrewText).toBeDefined();
-    expect(mod.flashcardStyles.hebrewText.writingDirection).toBe('rtl');
+    expect(mod.flashcardStyles.hebrewWord).toBeDefined();
+    expect(mod.flashcardStyles.hebrewWord.writingDirection).toBe('rtl');
   });
 
   it('has definitionText style', async () => {
@@ -38,7 +38,7 @@ describe('Flashcard component', () => {
     const { fonts } = await import('@/constants/design');
     const mod = await import('@/components/Flashcard');
     expect(mod.flashcardStyles.wordText.fontFamily).toBe(fonts.body);
-    expect(mod.flashcardStyles.hebrewText.fontFamily).toBe(fonts.hebrew);
+    expect(mod.flashcardStyles.hebrewWord.fontFamily).toBe(fonts.hebrew);
   });
 
   it('has cardContainer style', async () => {

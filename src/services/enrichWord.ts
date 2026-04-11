@@ -1,5 +1,4 @@
 // src/services/enrichWord.ts — GPT-5.4 Nano word enrichment
-// Reference: docs/plans/2026-04-07-subtitlevocab-design.md "GPT-5.4 Nano Integration"
 
 import type { EnrichedWord } from '@/types/gpt';
 import type { Word } from '@/types/database';

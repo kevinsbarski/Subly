@@ -7,7 +7,7 @@ import { Flashcard } from '@/components/Flashcard';
 import { QuizSummary } from '@/components/QuizSummary';
 import { useQuiz } from '@/hooks/useQuiz';
 import { flashcardScreenStyles as s } from '@/screens/FlashcardScreenStyles';
-import { colors, fonts, fontSize, spacing } from '@/constants/design';
+import { strings } from '@/constants/strings';
 
 export default function FlashcardScreen() {
   const router = useRouter();
@@ -22,15 +22,14 @@ export default function FlashcardScreen() {
   }, [isAnswering, quiz.answerQuestion]);
 
   if (quiz.isLoading) {
-    return <ScreenContainer><Text style={s.progressText}>Loading quiz...</Text></ScreenContainer>;
+    return <ScreenContainer><Text style={s.progressText}>{strings.loadingQuiz}</Text></ScreenContainer>;
   }
   if (quiz.error) {
     return (
       <ScreenContainer>
-        <Text style={{ color: colors.error, fontFamily: fonts.body, fontSize: fontSize.lg,
-          textAlign: 'center', marginBottom: spacing.lg }}>{quiz.error}</Text>
+        <Text style={s.errorText}>{quiz.error}</Text>
         <Pressable style={s.closeButton} onPress={() => router.back()}>
-          <Text style={s.closeText}>Go Back</Text>
+          <Text style={s.closeText}>{strings.goBack}</Text>
         </Pressable>
       </ScreenContainer>
     );
@@ -52,7 +51,7 @@ export default function FlashcardScreen() {
         <Text style={s.progressText}>{quiz.questionIndex + 1} / {quiz.totalQuestions}</Text>
         <Pressable style={s.closeButton} onPress={() => router.back()}
           renderToHardwareTextureAndroid={Platform.OS === 'android'}>
-          <Text style={s.closeText}>X</Text>
+          <Text style={s.closeText}>{strings.closeButton}</Text>
         </Pressable>
       </View>
       <View style={s.cardArea}>
@@ -67,12 +66,12 @@ export default function FlashcardScreen() {
         <Pressable style={s.wrongButton} disabled={isAnswering}
           onPress={() => handleAnswer(false)}
           renderToHardwareTextureAndroid={Platform.OS === 'android'}>
-          <Text style={s.buttonLabel}>Wrong</Text>
+          <Text style={s.buttonLabel}>{strings.wrong}</Text>
         </Pressable>
         <Pressable style={s.correctButton} disabled={isAnswering}
           onPress={() => handleAnswer(true)}
           renderToHardwareTextureAndroid={Platform.OS === 'android'}>
-          <Text style={s.buttonLabel}>Got It</Text>
+          <Text style={s.buttonLabel}>{strings.gotIt}</Text>
         </Pressable>
       </View>
     </ScreenContainer>

@@ -3,6 +3,7 @@ import React from 'react';
 import { Pressable, Text, View, ScrollView, StyleSheet, Platform } from 'react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { colors, fonts, fontSize, spacing, radii, shadows } from '@/constants/design';
+import { strings } from '@/constants/strings';
 
 interface FlashcardProps {
   word: string;
@@ -37,7 +38,7 @@ export function Flashcard({ word, wordHe, translationHe, definitionEn }: Flashca
         renderToHardwareTextureAndroid={Platform.OS === 'android'}
       >
         <Text style={flashcardStyles.wordText}>{word}</Text>
-        <Text style={flashcardStyles.tapHint}>Tap to flip</Text>
+        <Text style={flashcardStyles.tapHint}>{strings.tapToFlip}</Text>
       </Animated.View>
       <Animated.View
         style={[flashcardStyles.face, flashcardStyles.back, backStyle]}
@@ -77,7 +78,6 @@ export const flashcardStyles = StyleSheet.create({
   back: {},
   wordText: { fontSize: fontSize.hero, fontWeight: '700', fontFamily: fonts.body, color: colors.textPrimary, textAlign: 'center' },
   hebrewWord: { fontSize: fontSize.hero, fontWeight: '800', fontFamily: fonts.hebrew, color: colors.textHebrew, textAlign: 'center', writingDirection: 'rtl', marginBottom: spacing.sm },
-  hebrewText: { fontSize: fontSize.md, fontFamily: fonts.hebrew, color: colors.secondary, textAlign: 'center', writingDirection: 'rtl' },
   definitionText: { fontSize: fontSize.md, fontFamily: fonts.body, color: colors.textSecondary, textAlign: 'center', marginTop: spacing.sm },
   tapHint: { fontSize: fontSize.xs, fontFamily: fonts.body, color: colors.textMuted, marginTop: spacing.lg },
   backContent: { alignItems: 'center', paddingVertical: spacing.sm },

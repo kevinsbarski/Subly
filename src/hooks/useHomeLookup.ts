@@ -3,6 +3,7 @@ import { useState, useCallback, useEffect } from 'react';
 import { Keyboard } from 'react-native';
 import { useWordLookup } from '@/hooks/useWordLookup';
 import { saveWord } from '@/services/wordService';
+import { strings } from '@/constants/strings';
 
 export function useHomeLookup(
   showToast: (msg: string, type: 'success' | 'error') => void,
@@ -37,11 +38,11 @@ export function useHomeLookup(
         submittedWord, wordResult.definition_en, wordResult.translation_he,
         wordResult.examples, undefined, wordResult.word_he,
       );
-      showToast(wordResult.from_cache ? 'Already in your collection' : 'Word saved!', 'success');
+      showToast(wordResult.from_cache ? strings.alreadyInCollection : strings.wordSaved, 'success');
       dismiss();
       onSaveComplete?.();
     } catch {
-      showToast('Failed to save word', 'error');
+      showToast(strings.failedToSaveWord, 'error');
     }
   }, [wordResult, submittedWord, showToast, dismiss, onSaveComplete]);
 

@@ -16,7 +16,7 @@ describe('useRecentScreenshots hook', () => {
     expect(typeof mod.useRecentScreenshots).toBe('function');
   });
 
-  it('hook return type includes error field (FIX 4)', async () => {
+  it('hook return type includes error field', async () => {
     // The hook must expose error state so callers can react to DB failures
     const mod = await import('@/hooks/useRecentScreenshots');
     const src = mod.useRecentScreenshots.toString();
