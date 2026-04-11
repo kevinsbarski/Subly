@@ -90,6 +90,7 @@ export const strings = {
 
   // Instructional
   tapToFlip: 'Tap to flip',
+  tapToTranslate: 'Tap any word to translate',
 
   // Error
   fontLoadError: 'Failed to load fonts. Please restart the app.',
