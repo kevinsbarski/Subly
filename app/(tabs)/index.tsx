@@ -13,7 +13,7 @@ import { useToast } from '@/hooks/useToast';
 import { useEditMode } from '@/hooks/useEditMode';
 import { useHomeLookup } from '@/hooks/useHomeLookup';
 import { useRecentScreenshots } from '@/hooks/useRecentScreenshots';
-import { pickImage, takePhoto } from '@/services/imagePicker';
+import { pickImage, takePhoto, PickResult } from '@/services/imagePicker';
 import { extractText } from '@/services/ocrService';
 import { saveScreenshot } from '@/services/screenshotService';
 import { homeScreenStyles as styles } from '@/screens/HomeScreenStyles';
@@ -27,15 +27,15 @@ export default function HomeScreen() {
   const edit = useEditMode(refresh, showToast);
   const lookup = useHomeLookup(showToast, refresh);
 
-  const processImage = async (getUri: () => Promise<string | null>) => {
+  const processImage = async (getImage: () => Promise<PickResult | null>) => {
     setProcessing(true);
     try {
-      const uri = await getUri();
-      if (!uri) { setProcessing(false); return; }
-      const ocrResult = await extractText(uri);
+      const picked = await getImage();
+      if (!picked) { setProcessing(false); return; }
+      const ocrResult = await extractText(picked.base64);
       if (ocrResult.error) { showToast(ocrResult.error, 'error'); setProcessing(false); return; }
       if (!ocrResult.text) { showToast('No subtitle text detected', 'error'); setProcessing(false); return; }
-      const shot = await saveScreenshot(ocrResult.text, uri);
+      const shot = await saveScreenshot(ocrResult.text, picked.uri);
       refresh();
       router.push({ pathname: '/ocr-result', params: { text: ocrResult.text, screenshotId: shot.id } });
     } catch (e) {
