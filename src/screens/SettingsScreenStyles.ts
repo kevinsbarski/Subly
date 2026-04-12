@@ -17,7 +17,7 @@ export const settingsStyles = StyleSheet.create({
     padding: spacing.sm,
   },
   backText: {
-    fontSize: fontSize.md,
+    fontSize: fontSize.xxl,
     color: colors.primary,
     fontFamily: fonts.body,
   },

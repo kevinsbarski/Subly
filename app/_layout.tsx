@@ -1,7 +1,7 @@
 // app/_layout.tsx — Root layout with font loading, onboarding redirect, NebulaBackground
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
-import { Slot, useRouter } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { ThemeProvider, DarkTheme } from '@react-navigation/native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { StatusBar } from 'expo-status-bar';
@@ -64,7 +64,17 @@ export default function RootLayout() {
         <LanguageProvider>
           <View style={layoutStyles.root}>
             <StatusBar style="light" />
-            <Slot />
+            <Stack screenOptions={{
+              headerShown: false,
+              animation: 'slide_from_right',
+              gestureEnabled: true,
+              contentStyle: { backgroundColor: colors.background },
+            }}>
+              <Stack.Screen name="(tabs)" options={{ animation: 'none' }} />
+              <Stack.Screen name="onboarding" options={{ animation: 'none', gestureEnabled: false }} />
+              <Stack.Screen name="ocr-result" />
+              <Stack.Screen name="settings" />
+            </Stack>
             <NebulaBackground />
           </View>
         </LanguageProvider>
