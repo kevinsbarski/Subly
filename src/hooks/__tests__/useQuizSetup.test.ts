@@ -5,6 +5,18 @@ vi.mock('@/services/wordService', () => ({
   getWords: vi.fn().mockResolvedValue([]),
 }));
 
+// Mock useLanguage to provide language pair context
+vi.mock('@/hooks/useLanguage', () => ({
+  useLanguage: vi.fn().mockReturnValue({
+    sourceLang: 'en',
+    targetLang: 'he',
+    sourceConfig: { code: 'en', name: 'English', fontFamily: 'Exo2', isRtl: false },
+    targetConfig: { code: 'he', name: 'Hebrew', fontFamily: 'NotoSansHebrew', isRtl: true },
+    setLanguagePair: vi.fn(),
+    isReady: true,
+  }),
+}));
+
 describe('useQuizSetup hook', () => {
   it('exports useQuizSetup function', async () => {
     const mod = await import('@/hooks/useQuizSetup');
@@ -46,5 +58,19 @@ describe('useQuizSetup hook', () => {
     const src = mod.useQuizSetup.toString();
     expect(src).toContain('error');
     expect(src).toContain('setError');
+  });
+
+  it('HIGH-1: hook source uses useLanguage for language scoping', async () => {
+    const mod = await import('@/hooks/useQuizSetup');
+    const src = mod.useQuizSetup.toString();
+    expect(src).toContain('useLanguage');
+  });
+
+  it('HIGH-1: hook passes language params to getWords', async () => {
+    const mod = await import('@/hooks/useQuizSetup');
+    const src = mod.useQuizSetup.toString();
+    // getWords should receive sourceLang, targetLang (not called bare)
+    expect(src).toContain('sourceLang');
+    expect(src).toContain('targetLang');
   });
 });

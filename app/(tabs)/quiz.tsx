@@ -5,12 +5,16 @@ import { useRouter } from 'expo-router';
 import { ScreenContainer } from '@/components/ScreenContainer';
 import { GlassCard } from '@/components/GlassCard';
 import { useQuizSetup, MIN_WORDS_MC } from '@/hooks/useQuizSetup';
+import { useLanguage } from '@/hooks/useLanguage';
 import { quizScreenStyles as s } from '@/screens/QuizScreenStyles';
 import { strings } from '@/constants/strings';
 
 export default function QuizScreen() {
   const router = useRouter();
   const { wordCount, canFlashcard, canMultipleChoice, isLoading } = useQuizSetup();
+  const { sourceConfig, targetConfig } = useLanguage();
+  const sName = sourceConfig.name;
+  const tName = targetConfig.name;
 
   if (isLoading) return <ScreenContainer><Text style={s.emptyText}>{strings.loading}</Text></ScreenContainer>;
 
@@ -42,8 +46,8 @@ export default function QuizScreen() {
         disabled={!canMultipleChoice}
       >
         <GlassCard variant="prominent" style={[s.card, !canMultipleChoice && s.disabledCard]}>
-          <Text style={s.cardTitle}>{strings.enToHe}</Text>
-          <Text style={s.cardDesc}>{strings.enToHeDesc}</Text>
+          <Text style={s.cardTitle}>{strings.sourceToTarget(sName, tName)}</Text>
+          <Text style={s.cardDesc}>{strings.sourceToTargetDesc(sName, tName)}</Text>
           <View style={s.statsRow}>
             <Text style={s.statsText}>
               {canMultipleChoice
@@ -55,12 +59,12 @@ export default function QuizScreen() {
       </Pressable>
 
       <Pressable
-        onPress={() => canMultipleChoice && router.push({ pathname: '/quiz/multiple-choice', params: { direction: 'he_to_en' } })}
+        onPress={() => canMultipleChoice && router.push({ pathname: '/quiz/multiple-choice', params: { direction: 'target_to_source' } })}
         disabled={!canMultipleChoice}
       >
         <GlassCard variant="prominent" style={[s.card, !canMultipleChoice && s.disabledCard]}>
-          <Text style={s.cardTitle}>{strings.heToEn}</Text>
-          <Text style={s.cardDesc}>{strings.heToEnDesc}</Text>
+          <Text style={s.cardTitle}>{strings.targetToSource(tName, sName)}</Text>
+          <Text style={s.cardDesc}>{strings.targetToSourceDesc(tName, sName)}</Text>
           <View style={s.statsRow}>
             <Text style={s.statsText}>
               {canMultipleChoice

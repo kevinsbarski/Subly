@@ -31,19 +31,23 @@ describe('Database Types', () => {
     expect(screenshot.source).toBeNull();
   });
 
-  it('Word type has all fields including status union', () => {
+  it('Word type has all fields including lang pair', () => {
     const word: Word = {
       id: 'w1',
       screenshot_id: 's1',
       word: 'ubiquitous',
-      word_he: 'נפוץ',
-      definition_en: 'Present everywhere',
-      translation_he: 'נפוץ',
+      word_target: 'omnipr\u00e9sent',
+      definition: 'Present everywhere',
+      translation: 'Pr\u00e9sent partout',
       examples: '["example 1"]',
+      source_lang: 'en',
+      target_lang: 'fr',
       status: 'new',
       created_at: '2026-01-01',
     };
     expect(word.status).toBe('new');
+    expect(word.source_lang).toBe('en');
+    expect(word.target_lang).toBe('fr');
     expect(typeof word.examples).toBe('string');
   });
 
@@ -57,27 +61,32 @@ describe('Database Types', () => {
       id: 'w2',
       screenshot_id: null,
       word: 'test',
-      word_he: '',
-      definition_en: 'def',
-      translation_he: 'trans',
+      word_target: '',
+      definition: 'def',
+      translation: 'trans',
       examples: '[]',
+      source_lang: 'en',
+      target_lang: 'he',
       status: 'learning',
       created_at: '2026-01-01',
     };
     expect(word.screenshot_id).toBeNull();
   });
 
-  it('Phrase type has required fields', () => {
+  it('Phrase type has required fields including lang pair', () => {
     const phrase: Phrase = {
       id: 'p1',
       screenshot_id: 's1',
       original_text: 'It is raining cats and dogs',
-      translation_he: 'יורד גשם חזק',
+      translation: 'Il pleut des cordes',
       context_note: 'Idiom meaning heavy rain',
+      source_lang: 'en',
+      target_lang: 'fr',
       created_at: '2026-01-01',
     };
     expect(phrase.original_text).toBe('It is raining cats and dogs');
-    expect(phrase.context_note).toBe('Idiom meaning heavy rain');
+    expect(phrase.source_lang).toBe('en');
+    expect(phrase.target_lang).toBe('fr');
   });
 
   it('QuizSession uses number for completed (SQLite boolean)', () => {

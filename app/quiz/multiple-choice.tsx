@@ -6,6 +6,7 @@ import { ScreenContainer } from '@/components/ScreenContainer';
 import { ChoiceButton } from '@/components/ChoiceButton';
 import { QuizSummary } from '@/components/QuizSummary';
 import { useQuiz } from '@/hooks/useQuiz';
+import { useLanguage } from '@/hooks/useLanguage';
 import type { QuizDirection } from '@/hooks/useQuiz';
 import { mcScreenStyles as s } from '@/screens/MultipleChoiceScreenStyles';
 import { strings } from '@/constants/strings';
@@ -15,11 +16,16 @@ const FEEDBACK_DELAY_MS = 1200;
 export default function MultipleChoiceScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ direction?: string }>();
-  const direction: QuizDirection = params.direction === 'he_to_en' ? 'he_to_en' : 'en_to_he';
-  const quiz = useQuiz('multiple_choice', direction);
-  const isReverse = direction === 'he_to_en';
+  const direction: QuizDirection = params.direction === 'target_to_source' ? 'target_to_source' : 'source_to_target';
+  const { sourceLang, targetLang, sourceConfig, targetConfig } = useLanguage();
+  const quiz = useQuiz('multiple_choice', direction, sourceLang, targetLang);
+  const isReverse = direction === 'target_to_source';
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [answered, setAnswered] = useState(false);
+
+  // Choice button styling depends on direction
+  const choiceIsRtl = isReverse ? false : targetConfig.isRtl;
+  const choiceFont = isReverse ? sourceConfig.fontFamily : targetConfig.fontFamily;
 
   useEffect(() => { setSelectedIdx(null); setAnswered(false); }, [quiz.questionIndex]);
 
@@ -53,9 +59,7 @@ export default function MultipleChoiceScreen() {
   if (!quiz.isComplete && quiz.options.length === 0 && quiz.currentWord) {
     return (
       <ScreenContainer>
-        <Text style={s.notEnoughText}>
-          {strings.notEnoughWords}
-        </Text>
+        <Text style={s.notEnoughText}>{strings.notEnoughWords}</Text>
         <Pressable style={s.closeButton} onPress={() => router.back()}>
           <Text style={s.closeText}>{strings.goBack}</Text>
         </Pressable>
@@ -73,6 +77,17 @@ export default function MultipleChoiceScreen() {
     );
   }
 
+  // Question text: show source word or target word depending on direction
+  const questionWord = isReverse
+    ? (quiz.currentWord?.word_target || quiz.currentWord?.translation || '')
+    : (quiz.currentWord?.word || '');
+  const questionStyle = isReverse
+    ? [s.questionTextTarget, {
+        fontFamily: targetConfig.fontFamily,
+        writingDirection: targetConfig.isRtl ? 'rtl' as const : 'ltr' as const,
+      }]
+    : [s.questionText];
+
   return (
     <ScreenContainer>
       <View style={s.header}>
@@ -84,9 +99,7 @@ export default function MultipleChoiceScreen() {
       </View>
       <View style={s.questionArea}>
         {quiz.currentWord && (
-          <Text style={isReverse ? s.questionTextHe : s.questionText}>
-            {isReverse ? (quiz.currentWord.word_he || quiz.currentWord.translation_he) : quiz.currentWord.word}
-          </Text>
+          <Text style={questionStyle}>{questionWord}</Text>
         )}
       </View>
       <View style={s.optionsContainer}>
@@ -97,7 +110,7 @@ export default function MultipleChoiceScreen() {
           return (
             <ChoiceButton key={opt.wordId} label={opt.displayLabel} state={state}
               onPress={() => handleSelect(idx)} disabled={answered}
-              language={isReverse ? 'en' : 'he'} />
+              isRtl={choiceIsRtl} fontFamily={choiceFont} />
           );
         })}
       </View>

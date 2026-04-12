@@ -13,6 +13,7 @@ import { BottomSheet } from '@/components/BottomSheet';
 import { Toast } from '@/components/Toast';
 import { useToast } from '@/hooks/useToast';
 import { useWordLookup } from '@/hooks/useWordLookup';
+import { useLanguage } from '@/hooks/useLanguage';
 import { saveWord } from '@/services/wordService';
 import { savePhrase } from '@/services/phraseService';
 import { ocrResultStyles as styles } from '@/screens/OCRResultScreenStyles';
@@ -23,6 +24,7 @@ export default function OCRResultScreen() {
   const { text, screenshotId } = useLocalSearchParams<{ text: string; screenshotId: string }>();
   const router = useRouter();
   const { toast, showToast, hideToast } = useToast();
+  const { sourceLang, targetLang } = useLanguage();
   const { isLoading, wordResult, phraseResult, lookupWord, lookupPhrase, clearResult, error } =
     useWordLookup();
   const [savedWords, setSavedWords] = useState<Set<string>>(new Set());
@@ -45,8 +47,8 @@ export default function OCRResultScreen() {
   const handleSaveWord = async () => {
     if (!wordResult) return;
     try {
-      await saveWord(currentWord, wordResult.definition_en, wordResult.translation_he,
-        wordResult.examples, screenshotId, wordResult.word_he);
+      await saveWord(currentWord, wordResult.definition, wordResult.translation,
+        wordResult.examples, screenshotId, wordResult.word_target, sourceLang, targetLang);
       setSavedWords((prev) => new Set(prev).add(currentWord.toLowerCase()));
       showToast(strings.wordSaved, 'success');
       clearResult();
@@ -58,8 +60,8 @@ export default function OCRResultScreen() {
   const handleSavePhrase = async () => {
     if (!phraseResult) return;
     try {
-      await savePhrase(phraseResult.originalText, phraseResult.translation_he,
-        phraseResult.context_note, screenshotId);
+      await savePhrase(phraseResult.originalText, phraseResult.translation,
+        phraseResult.context_note, screenshotId, sourceLang, targetLang);
       showToast(strings.phraseSaved, 'success');
       clearResult();
     } catch {
@@ -104,14 +106,14 @@ export default function OCRResultScreen() {
           </View>
         )}
         {wordResult && (
-          <WordCard word={currentWord} wordHe={wordResult.word_he}
-            definitionEn={wordResult.definition_en}
-            translationHe={wordResult.translation_he} examples={wordResult.examples}
+          <WordCard word={currentWord} wordTarget={wordResult.word_target}
+            definition={wordResult.definition}
+            translation={wordResult.translation} examples={wordResult.examples}
             showActions onSave={handleSaveWord} onSkip={clearResult} />
         )}
         {phraseResult && (
           <PhraseCard originalText={phraseResult.originalText}
-            translationHe={phraseResult.translation_he}
+            translation={phraseResult.translation}
             contextNote={phraseResult.context_note}
             showSave onSave={handleSavePhrase} />
         )}

@@ -33,7 +33,7 @@ describe('Design Tokens (Nebula Theme)', () => {
     expect(colors.textPrimary).toBe('rgba(255,255,255,0.85)');
     expect(colors.textSecondary).toBe('rgba(255,255,255,0.6)');
     expect(colors.textMuted).toBe('rgba(255,255,255,0.3)');
-    expect(colors.textHebrew).toBe('#c084fc');
+    expect(colors.textTarget).toBe('#c084fc');
     expect(colors.textLabel).toBe('rgba(192,132,252,0.5)');
   });
 
@@ -64,7 +64,7 @@ describe('Design Tokens (Nebula Theme)', () => {
 
   it('exports font family names', () => {
     expect(fonts.body).toBe('Exo2');
-    expect(fonts.hebrew).toBe('NotoSansHebrew');
+    expect(fonts.target).toBe('NotoSansHebrew');
   });
 
   it('exports font size scale', () => {

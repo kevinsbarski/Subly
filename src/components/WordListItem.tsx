@@ -4,6 +4,7 @@ import { View, Text, Pressable, StyleSheet } from 'react-native';
 import type { Word } from '@/types/database';
 import { colors, fonts, fontSize, spacing } from '@/constants/design';
 import { StatusBadge } from '@/components/StatusBadge';
+import { useLanguage } from '@/hooks/useLanguage';
 
 interface WordListItemProps {
   word: Word;
@@ -12,6 +13,7 @@ interface WordListItemProps {
 }
 
 export function WordListItem({ word, onPress, onLongPress }: WordListItemProps) {
+  const { targetConfig } = useLanguage();
   return (
     <Pressable
       style={wordListItemStyles.container}
@@ -21,7 +23,12 @@ export function WordListItem({ word, onPress, onLongPress }: WordListItemProps) 
       <View style={wordListItemStyles.row}>
         <View style={wordListItemStyles.textCol}>
           <Text style={wordListItemStyles.wordText}>{word.word}</Text>
-          <Text style={wordListItemStyles.hebrewText}>{word.word_he || word.translation_he}</Text>
+          <Text style={[wordListItemStyles.targetText, {
+            fontFamily: targetConfig.fontFamily,
+            writingDirection: targetConfig.isRtl ? 'rtl' : 'ltr',
+          }]}>
+            {word.word_target || word.translation}
+          </Text>
         </View>
         <StatusBadge status={word.status} />
       </View>
@@ -49,11 +56,10 @@ export const wordListItemStyles = StyleSheet.create({
     fontWeight: '600',
     color: colors.textPrimary,
   },
-  hebrewText: {
+  targetText: {
     fontSize: fontSize.sm,
-    fontFamily: fonts.hebrew,
-    color: colors.textHebrew,
-    writingDirection: 'rtl',
+    fontFamily: fonts.target,
+    color: colors.textTarget,
     marginTop: spacing.xs,
   },
 });

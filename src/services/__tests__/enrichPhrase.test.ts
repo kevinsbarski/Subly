@@ -16,7 +16,7 @@ function mockOkResponse(payload: object) {
 }
 
 const VALID_GPT = {
-  translation_he: 'יורד גשם חזק',
+  translation: 'יורד גשם חזק',
   context_note: 'Idiom for heavy rain',
 };
 
@@ -39,7 +39,7 @@ describe('enrichPhrase', () => {
     mockFetch.mockResolvedValueOnce(mockOkResponse(VALID_GPT));
     const result = await enrichPhrase('Hello world');
 
-    expect(result.translation_he).toBe('יורד גשם חזק');
+    expect(result.translation).toBe('יורד גשם חזק');
     expect(result.context_note).toBe('Idiom for heavy rain');
   });
 
@@ -68,7 +68,7 @@ describe('enrichPhrase', () => {
       .mockResolvedValueOnce(mockOkResponse(VALID_GPT));
 
     const result = await enrichPhrase('test');
-    expect(result.translation_he).toBe('יורד גשם חזק');
+    expect(result.translation).toBe('יורד גשם חזק');
     expect(mockFetch).toHaveBeenCalledTimes(2);
   });
 

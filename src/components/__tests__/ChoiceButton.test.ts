@@ -31,26 +31,26 @@ describe('ChoiceButton component', () => {
     expect(mod.choiceButtonStyles.wrong.borderColor).toBe(colors.error);
   });
 
-  it('has label style with RTL for Hebrew text', async () => {
+  it('has label style with body font by default', async () => {
+    const { fonts } = await import('@/constants/design');
     const mod = await import('@/components/ChoiceButton');
     expect(mod.choiceButtonStyles.label).toBeDefined();
-    expect(mod.choiceButtonStyles.label.writingDirection).toBe('rtl');
+    expect(mod.choiceButtonStyles.label.fontFamily).toBe(fonts.body);
   });
 
-  it('uses design token fonts and colors', async () => {
-    const { fonts, colors } = await import('@/constants/design');
+  it('uses design token colors for label', async () => {
+    const { colors } = await import('@/constants/design');
     const mod = await import('@/components/ChoiceButton');
-    expect(mod.choiceButtonStyles.label.fontFamily).toBe(fonts.hebrew);
     expect(mod.choiceButtonStyles.label.color).toBe(colors.textPrimary);
   });
 
-  it('correct state uses successBgSubtle token instead of hardcoded rgba', async () => {
+  it('correct state uses successBgSubtle token', async () => {
     const { colors } = await import('@/constants/design');
     const mod = await import('@/components/ChoiceButton');
     expect(mod.choiceButtonStyles.correct.backgroundColor).toBe(colors.successBgSubtle);
   });
 
-  it('wrong state uses errorBgSubtle token instead of hardcoded rgba', async () => {
+  it('wrong state uses errorBgSubtle token', async () => {
     const { colors } = await import('@/constants/design');
     const mod = await import('@/components/ChoiceButton');
     expect(mod.choiceButtonStyles.wrong.backgroundColor).toBe(colors.errorBgSubtle);

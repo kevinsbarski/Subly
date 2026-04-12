@@ -10,10 +10,14 @@ interface ChoiceButtonProps {
   state?: ChoiceState;
   onPress: () => void;
   disabled?: boolean;
-  language?: 'he' | 'en';
+  isRtl?: boolean;
+  fontFamily?: string;
 }
 
-export function ChoiceButton({ label, state = 'default', onPress, disabled = false, language = 'he' }: ChoiceButtonProps) {
+export function ChoiceButton({
+  label, state = 'default', onPress, disabled = false,
+  isRtl = false, fontFamily,
+}: ChoiceButtonProps) {
   const stateStyle = state === 'correct'
     ? choiceButtonStyles.correct
     : state === 'wrong'
@@ -31,7 +35,13 @@ export function ChoiceButton({ label, state = 'default', onPress, disabled = fal
       ]}
       renderToHardwareTextureAndroid={Platform.OS === 'android'}
     >
-      <Text style={[choiceButtonStyles.label, language === 'en' && choiceButtonStyles.labelEn]}>{label}</Text>
+      <Text style={[
+        choiceButtonStyles.label,
+        fontFamily ? { fontFamily } : undefined,
+        { writingDirection: isRtl ? 'rtl' : 'ltr' },
+      ]}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -59,13 +69,8 @@ export const choiceButtonStyles = StyleSheet.create({
   label: {
     fontSize: fontSize.lg,
     fontWeight: '600',
-    fontFamily: fonts.hebrew,
+    fontFamily: fonts.body,
     color: colors.textPrimary,
     textAlign: 'center',
-    writingDirection: 'rtl',
-  },
-  labelEn: {
-    fontFamily: fonts.body,
-    writingDirection: 'ltr',
   },
 });

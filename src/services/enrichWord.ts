@@ -17,13 +17,18 @@ function getApiKey(): string {
   return key;
 }
 
-function buildPrompt(word: string, subtitleText: string): string {
-  return `For the English word "${word}" from this subtitle: "${subtitleText}"
+function buildPrompt(
+  word: string,
+  subtitleText: string,
+  sourceLangName: string,
+  targetLangName: string,
+): string {
+  return `For the ${sourceLangName} word "${word}" from this subtitle: "${subtitleText}"
 Return JSON only:
 {
-  "word_he": "The single Hebrew word translation (e.g. for 'beautiful' return 'יפה')",
-  "definition_en": "1-2 sentence definition in context. If slang, define the slang meaning.",
-  "translation_he": "1-2 sentence Hebrew explanation of the meaning",
+  "word_target": "The single ${targetLangName} word translation",
+  "definition": "1-2 sentence definition in ${sourceLangName}",
+  "translation": "1-2 sentence ${targetLangName} explanation",
   "examples": ["example 1", "example 2", "example 3"]
 }`;
 }
@@ -39,6 +44,8 @@ function isRetryable(error: unknown): boolean {
 async function callGPT(
   word: string,
   subtitleText: string,
+  sourceLangName: string,
+  targetLangName: string,
 ): Promise<EnrichedWord> {
   const apiKey = getApiKey();
   const controller = new AbortController();
@@ -55,7 +62,9 @@ async function callGPT(
       body: JSON.stringify({
         model: 'gpt-5.4-nano',
         temperature: 0,
-        messages: [{ role: 'user', content: buildPrompt(word, subtitleText) }],
+        messages: [
+          { role: 'user', content: buildPrompt(word, subtitleText, sourceLangName, targetLangName) },
+        ],
         response_format: { type: 'json_object' },
       }),
       signal: controller.signal,
@@ -81,14 +90,14 @@ async function callGPT(
     throw new Error('Failed to parse GPT response as JSON');
   }
 
-  if (!parsed.definition_en || !parsed.translation_he) {
+  if (!parsed.definition || !parsed.translation) {
     throw new Error('GPT response missing required fields');
   }
 
   return {
-    word_he: (parsed.word_he as string) ?? '',
-    definition_en: parsed.definition_en as string,
-    translation_he: parsed.translation_he as string,
+    word_target: (parsed.word_target as string) ?? '',
+    definition: parsed.definition as string,
+    translation: parsed.translation as string,
     examples: (parsed.examples as string[]) ?? [],
     from_cache: false,
   };
@@ -97,19 +106,23 @@ async function callGPT(
 export async function enrichWord(
   word: string,
   subtitleText: string,
+  sourceLang = 'en',
+  targetLang = 'he',
+  sourceLangName = 'English',
+  targetLangName = 'Hebrew',
 ): Promise<EnrichedWord> {
-  // Check DB cache first — skip GPT if word already saved
+  // Check DB cache first — scope to language pair
   try {
     const db = await getDatabase();
     const cached = await db.getFirstAsync<Word>(
-      'SELECT * FROM words WHERE word = ? COLLATE NOCASE',
-      [word],
+      'SELECT * FROM words WHERE word = ? COLLATE NOCASE AND source_lang = ? AND target_lang = ?',
+      [word, sourceLang, targetLang],
     );
     if (cached) {
       return {
-        word_he: cached.word_he,
-        definition_en: cached.definition_en,
-        translation_he: cached.translation_he,
+        word_target: cached.word_target,
+        definition: cached.definition,
+        translation: cached.translation,
         examples: JSON.parse(cached.examples),
         from_cache: true,
       };
@@ -119,9 +132,9 @@ export async function enrichWord(
   }
 
   try {
-    return await callGPT(word, subtitleText);
+    return await callGPT(word, subtitleText, sourceLangName, targetLangName);
   } catch (error) {
     if (!isRetryable(error)) throw error;
-    return await callGPT(word, subtitleText);
+    return await callGPT(word, subtitleText, sourceLangName, targetLangName);
   }
 }

@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback } from 'react';
 import type { Word, WordStatus } from '@/types/database';
 import { getWords, updateWordStatus, deleteWord as removeWord } from '@/services/wordService';
 
-export function useWords() {
+export function useWords(sourceLang?: string, targetLang?: string) {
   const [words, setWords] = useState<Word[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -12,7 +12,7 @@ export function useWords() {
     setIsLoading(true);
     setError(null);
     try {
-      const data = await getWords();
+      const data = await getWords(sourceLang, targetLang);
       setWords(data);
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'Failed to load words';
@@ -21,7 +21,7 @@ export function useWords() {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [sourceLang, targetLang]);
 
   useEffect(() => { refresh(); }, [refresh]);
 

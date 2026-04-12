@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback } from 'react';
 import type { Phrase } from '@/types/database';
 import { getPhrases, deletePhrase as removePhrase } from '@/services/phraseService';
 
-export function usePhrases() {
+export function usePhrases(sourceLang?: string, targetLang?: string) {
   const [phrases, setPhrases] = useState<Phrase[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -12,7 +12,7 @@ export function usePhrases() {
     setIsLoading(true);
     setError(null);
     try {
-      const data = await getPhrases();
+      const data = await getPhrases(sourceLang, targetLang);
       setPhrases(data);
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'Failed to load phrases';
@@ -21,7 +21,7 @@ export function usePhrases() {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [sourceLang, targetLang]);
 
   useEffect(() => { refresh(); }, [refresh]);
 

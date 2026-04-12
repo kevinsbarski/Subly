@@ -5,10 +5,11 @@ import { colors, fonts, fontSize, spacing } from '@/constants/design';
 import { strings } from '@/constants/strings';
 import { GlassCard } from '@/components/GlassCard';
 import { Button } from '@/components/Button';
+import { useLanguage } from '@/hooks/useLanguage';
 
 interface PhraseCardProps {
   originalText: string;
-  translationHe: string;
+  translation: string;
   contextNote: string;
   onClose?: () => void;
   showSave?: boolean;
@@ -16,9 +17,16 @@ interface PhraseCardProps {
 }
 
 export function PhraseCard({
-  originalText, translationHe, contextNote,
+  originalText, translation, contextNote,
   onClose, showSave, onSave,
 }: PhraseCardProps) {
+  const { targetConfig } = useLanguage();
+  const targetStyle = {
+    fontFamily: targetConfig.fontFamily,
+    writingDirection: targetConfig.isRtl ? 'rtl' as const : 'ltr' as const,
+    textAlign: targetConfig.isRtl ? 'right' as const : 'left' as const,
+  };
+
   return (
     <GlassCard>
       <View style={phraseCardStyles.topRow}>
@@ -31,7 +39,7 @@ export function PhraseCard({
       </View>
       <Text style={phraseCardStyles.originalText}>{originalText}</Text>
       <View style={phraseCardStyles.separator} />
-      <Text style={phraseCardStyles.hebrewText}>{translationHe}</Text>
+      <Text style={[phraseCardStyles.targetText, targetStyle]}>{translation}</Text>
       {contextNote ? (
         <Text style={phraseCardStyles.contextNote}>{contextNote}</Text>
       ) : null}
@@ -75,12 +83,10 @@ export const phraseCardStyles = StyleSheet.create({
     backgroundColor: colors.separator,
     marginVertical: spacing.md,
   },
-  hebrewText: {
+  targetText: {
     fontSize: fontSize.lg,
-    fontFamily: fonts.hebrew,
-    color: colors.textHebrew,
-    textAlign: 'right',
-    writingDirection: 'rtl',
+    fontFamily: fonts.target,
+    color: colors.textTarget,
   },
   contextNote: {
     fontSize: fontSize.sm,

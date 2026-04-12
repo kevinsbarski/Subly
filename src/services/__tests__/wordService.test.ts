@@ -56,8 +56,42 @@ describe('wordService', () => {
     const mod = await import('@/services/wordService');
     await mod.getWordStatusCounts();
     expect(mockGetFirstAsync).toHaveBeenCalledTimes(3);
-    expect(mockGetFirstAsync).toHaveBeenNthCalledWith(1, expect.stringContaining('COUNT(*)'));
-    expect(mockGetFirstAsync).toHaveBeenNthCalledWith(2, expect.stringContaining("status = 'mastered'"));
-    expect(mockGetFirstAsync).toHaveBeenNthCalledWith(3, expect.stringContaining("status = 'learning'"));
+    expect(mockGetFirstAsync).toHaveBeenNthCalledWith(1, expect.stringContaining('COUNT(*)'), []);
+    expect(mockGetFirstAsync).toHaveBeenNthCalledWith(2, expect.stringContaining("status = 'mastered'"), []);
+    expect(mockGetFirstAsync).toHaveBeenNthCalledWith(3, expect.stringContaining("status = 'learning'"), []);
+  });
+
+  it('CRITICAL-1: getWordStatusCounts uses parameterized queries, not string interpolation', async () => {
+    mockGetFirstAsync
+      .mockResolvedValueOnce({ count: 10 })
+      .mockResolvedValueOnce({ count: 5 })
+      .mockResolvedValueOnce({ count: 3 });
+    const mod = await import('@/services/wordService');
+    await mod.getWordStatusCounts('en', 'he');
+    // All 3 calls must use ? placeholders + parameter arrays, not interpolated strings
+    for (let i = 1; i <= 3; i++) {
+      const callArgs = mockGetFirstAsync.mock.calls[i - 1];
+      const sql = callArgs[0] as string;
+      // SQL must NOT contain literal language values (sign of string interpolation)
+      expect(sql).not.toContain("'en'");
+      expect(sql).not.toContain("'he'");
+      // Must use ? placeholders
+      expect(sql).toContain('?');
+      // Must pass parameters as second argument array
+      const params = callArgs[1] as unknown[];
+      expect(Array.isArray(params)).toBe(true);
+      expect(params).toContain('en');
+      expect(params).toContain('he');
+    }
+  });
+
+  it('HIGH-3: saveWord COLLATE NOCASE applies to word column, not end of WHERE', async () => {
+    mockGetFirstAsync.mockResolvedValueOnce(null); // no existing
+    mockGetFirstAsync.mockResolvedValueOnce({ id: 'test-id-123' }); // re-read saved
+    const mod = await import('@/services/wordService');
+    await mod.saveWord('test', 'def', 'trans', ['ex1'], undefined, undefined, 'en', 'he');
+    const firstCallSql = mockGetFirstAsync.mock.calls[0][0] as string;
+    // COLLATE NOCASE must come right after "word = ?" and before "AND source_lang"
+    expect(firstCallSql).toMatch(/word\s*=\s*\?\s*COLLATE\s+NOCASE\s+AND\s+source_lang/i);
   });
 });

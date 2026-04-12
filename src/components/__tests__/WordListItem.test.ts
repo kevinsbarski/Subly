@@ -13,7 +13,7 @@ describe('WordListItem Component', () => {
     expect(wordListItemStyles).toBeDefined();
     expect(wordListItemStyles.container).toBeDefined();
     expect(wordListItemStyles.wordText).toBeDefined();
-    expect(wordListItemStyles.hebrewText).toBeDefined();
+    expect(wordListItemStyles.targetText).toBeDefined();
     expect(wordListItemStyles.row).toBeDefined();
   });
 
@@ -24,11 +24,10 @@ describe('WordListItem Component', () => {
     expect(wordListItemStyles.wordText.fontSize).toBe(fontSize.lg);
   });
 
-  it('hebrew text uses RTL writing direction', async () => {
+  it('target text uses target font and target color', async () => {
     const { wordListItemStyles } = await import('@/components/WordListItem');
-    expect(wordListItemStyles.hebrewText.writingDirection).toBe('rtl');
-    expect(wordListItemStyles.hebrewText.fontFamily).toBe(fonts.hebrew);
-    expect(wordListItemStyles.hebrewText.color).toBe(colors.textHebrew);
+    expect(wordListItemStyles.targetText.fontFamily).toBe(fonts.target);
+    expect(wordListItemStyles.targetText.color).toBe(colors.textTarget);
   });
 
   it('container uses correct vertical spacing', async () => {

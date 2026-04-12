@@ -22,8 +22,9 @@ function mockOkResponse(payload: object) {
 }
 
 const VALID_GPT = {
-  definition_en: 'Present everywhere',
-  translation_he: 'נפוץ',
+  word_target: 'mot',
+  definition: 'Present everywhere',
+  translation: 'Pr\u00e9sent partout',
   examples: ['example 1', 'example 2'],
 };
 
@@ -67,7 +68,7 @@ describe('enrichWord error handling', () => {
       .mockResolvedValueOnce(mockOkResponse(VALID_GPT));
 
     const result = await enrichWord('test', 'ctx');
-    expect(result.definition_en).toBe('Present everywhere');
+    expect(result.definition).toBe('Present everywhere');
     expect(mockFetch).toHaveBeenCalledTimes(2);
   });
 
@@ -96,7 +97,7 @@ describe('enrichWord error handling', () => {
           choices: [
             {
               message: {
-                content: JSON.stringify({ definition_en: 'def' }),
+                content: JSON.stringify({ definition: 'def' }),
               },
             },
           ],

@@ -2,7 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // Mock expo-sqlite
 const mockExecAsync = vi.fn().mockResolvedValue(undefined);
-const mockDb = { execAsync: mockExecAsync };
+const mockGetFirstAsync = vi.fn().mockResolvedValue(null);
+const mockDb = { execAsync: mockExecAsync, getFirstAsync: mockGetFirstAsync };
 const mockOpenDatabaseAsync = vi.fn().mockResolvedValue(mockDb);
 
 vi.mock('expo-sqlite', () => ({

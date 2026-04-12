@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from 'react';
 import type { Screenshot } from '@/types/database';
 import { getRecentScreenshots } from '@/services/screenshotService';
 import { getWordCount, getWordStatusCounts } from '@/services/wordService';
+import { useLanguage } from '@/hooks/useLanguage';
 
 interface StatusCounts {
   saved: number;
@@ -11,6 +12,7 @@ interface StatusCounts {
 }
 
 export function useRecentScreenshots() {
+  const { sourceLang, targetLang } = useLanguage();
   const [screenshots, setScreenshots] = useState<Screenshot[]>([]);
   const [wordCount, setWordCount] = useState(0);
   const [statusCounts, setStatusCounts] = useState<StatusCounts>({ saved: 0, mastered: 0, learning: 0 });
@@ -24,7 +26,7 @@ export function useRecentScreenshots() {
       const [shots, count, counts] = await Promise.all([
         getRecentScreenshots(10),
         getWordCount(),
-        getWordStatusCounts(),
+        getWordStatusCounts(sourceLang, targetLang),
       ]);
       setScreenshots(shots);
       setWordCount(count);
@@ -36,7 +38,7 @@ export function useRecentScreenshots() {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [sourceLang, targetLang]);
 
   useEffect(() => { refresh(); }, [refresh]);
 

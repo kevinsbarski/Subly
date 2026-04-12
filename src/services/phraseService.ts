@@ -5,17 +5,19 @@ import type { Phrase } from '@/types/database';
 
 export async function savePhrase(
   originalText: string,
-  translationHe: string,
+  translation: string,
   contextNote: string | null,
   screenshotId?: string,
+  sourceLang = 'en',
+  targetLang = 'he',
 ): Promise<Phrase> {
   const db = await getDatabase();
   const id = generateId();
 
   await db.runAsync(
-    `INSERT INTO phrases (id, screenshot_id, original_text, translation_he, context_note)
-     VALUES (?, ?, ?, ?, ?)`,
-    [id, screenshotId ?? null, originalText, translationHe, contextNote],
+    `INSERT INTO phrases (id, screenshot_id, original_text, translation, context_note, source_lang, target_lang)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [id, screenshotId ?? null, originalText, translation, contextNote, sourceLang, targetLang],
   );
 
   const saved = await db.getFirstAsync<Phrase>(
@@ -25,8 +27,17 @@ export async function savePhrase(
   return saved!;
 }
 
-export async function getPhrases(): Promise<Phrase[]> {
+export async function getPhrases(
+  sourceLang?: string,
+  targetLang?: string,
+): Promise<Phrase[]> {
   const db = await getDatabase();
+  if (sourceLang && targetLang) {
+    return db.getAllAsync<Phrase>(
+      'SELECT * FROM phrases WHERE source_lang = ? AND target_lang = ? ORDER BY created_at DESC',
+      [sourceLang, targetLang],
+    );
+  }
   return db.getAllAsync<Phrase>(
     'SELECT * FROM phrases ORDER BY created_at DESC',
   );

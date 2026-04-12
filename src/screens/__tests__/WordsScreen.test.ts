@@ -59,19 +59,19 @@ describe('WordsScreen async error handling in action handlers', () => {
 
 describe('WordsScreen error/isLoading consumed from hooks', () => {
   it('destructures error from useWords', () => {
-    expect(wordsScreenSrc).toMatch(/error:\s*wordsError[\s\S]*=\s*useWords\(\)/);
+    expect(wordsScreenSrc).toMatch(/error:\s*wordsError[\s\S]*=\s*useWords\(/);
   });
 
   it('destructures isLoading from useWords', () => {
-    expect(wordsScreenSrc).toMatch(/isLoading[\s\S]*=\s*useWords\(\)/);
+    expect(wordsScreenSrc).toMatch(/isLoading[\s\S]*=\s*useWords\(/);
   });
 
   it('destructures error from usePhrases', () => {
-    expect(wordsScreenSrc).toMatch(/error:\s*phrasesError[\s\S]*=\s*usePhrases\(\)/);
+    expect(wordsScreenSrc).toMatch(/error:\s*phrasesError[\s\S]*=\s*usePhrases\(/);
   });
 
   it('destructures isLoading from usePhrases', () => {
-    expect(wordsScreenSrc).toMatch(/isLoading[\s\S]*=\s*usePhrases\(\)/);
+    expect(wordsScreenSrc).toMatch(/isLoading[\s\S]*=\s*usePhrases\(/);
   });
 
   it('uses isLoading for refreshing prop instead of hardcoded false', () => {

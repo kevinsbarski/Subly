@@ -7,12 +7,13 @@ import { strings } from '@/constants/strings';
 import { GlassCard } from '@/components/GlassCard';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Button } from '@/components/Button';
+import { useLanguage } from '@/hooks/useLanguage';
 
 interface WordCardProps {
   word: string;
-  wordHe?: string;
-  definitionEn: string;
-  translationHe: string;
+  wordTarget?: string;
+  definition: string;
+  translation: string;
   examples: string[];
   status?: WordStatus;
   onClose?: () => void;
@@ -22,9 +23,16 @@ interface WordCardProps {
 }
 
 export function WordCard({
-  word, wordHe, definitionEn, translationHe, examples,
+  word, wordTarget, definition, translation, examples,
   status, onClose, showActions, onSave, onSkip,
 }: WordCardProps) {
+  const { sourceLang, targetLang, targetConfig } = useLanguage();
+  const targetStyle = {
+    fontFamily: targetConfig.fontFamily,
+    writingDirection: targetConfig.isRtl ? 'rtl' as const : 'ltr' as const,
+    textAlign: targetConfig.isRtl ? 'right' as const : 'left' as const,
+  };
+
   return (
     <GlassCard>
       <View style={wordCardStyles.header}>
@@ -38,11 +46,13 @@ export function WordCard({
           </Pressable>
         )}
       </View>
-      {wordHe ? <Text style={wordCardStyles.hebrewWord}>{wordHe}</Text> : null}
-      <Text style={wordCardStyles.label}>{strings.labelEn}</Text>
-      <Text style={wordCardStyles.definition}>{definitionEn}</Text>
-      <Text style={wordCardStyles.label}>{strings.labelHe}</Text>
-      <Text style={wordCardStyles.hebrewText}>{translationHe}</Text>
+      {wordTarget ? (
+        <Text style={[wordCardStyles.targetWord, targetStyle]}>{wordTarget}</Text>
+      ) : null}
+      <Text style={wordCardStyles.label}>{strings.labelSource(sourceLang)}</Text>
+      <Text style={wordCardStyles.definition}>{definition}</Text>
+      <Text style={wordCardStyles.label}>{strings.labelTarget(targetLang)}</Text>
+      <Text style={[wordCardStyles.targetText, targetStyle]}>{translation}</Text>
       <View style={wordCardStyles.separator} />
       {examples.map((ex, i) => (
         <Text key={i} style={wordCardStyles.example}>{'\u2022'} {ex}</Text>
@@ -65,13 +75,10 @@ export const wordCardStyles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  hebrewWord: {
+  targetWord: {
     fontSize: fontSize.xl,
     fontWeight: '700',
-    fontFamily: fonts.hebrew,
-    color: colors.textHebrew,
-    textAlign: 'right',
-    writingDirection: 'rtl',
+    color: colors.textTarget,
     marginTop: spacing.xs,
   },
   title: {
@@ -100,12 +107,9 @@ export const wordCardStyles = StyleSheet.create({
     fontFamily: fonts.body,
     lineHeight: 22,
   },
-  hebrewText: {
+  targetText: {
     fontSize: fontSize.lg,
-    fontFamily: fonts.hebrew,
-    color: colors.textHebrew,
-    textAlign: 'right',
-    writingDirection: 'rtl',
+    color: colors.textTarget,
   },
   separator: {
     height: 1,

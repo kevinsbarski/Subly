@@ -16,14 +16,14 @@ function getApiKey(): string {
   return key;
 }
 
-function buildPrompt(phraseText: string): string {
+function buildPrompt(phraseText: string, targetLangName: string): string {
   const trimmed = phraseText.slice(0, MAX_PHRASE_LENGTH);
-  return `Translate this subtitle sentence to Hebrew and explain its meaning:
+  return `Translate this subtitle sentence to ${targetLangName} and explain its meaning:
 "${trimmed}"
 
 Return JSON only:
 {
-  "translation_he": "Full Hebrew translation of the sentence",
+  "translation": "Full ${targetLangName} translation of the sentence",
   "context_note": "1-2 sentence explanation of what this phrase means or its emotional tone"
 }`;
 }
@@ -38,6 +38,7 @@ function isRetryable(error: unknown): boolean {
 
 async function callGPT(
   phraseText: string,
+  targetLangName: string,
 ): Promise<EnrichPhraseResponse> {
   const apiKey = getApiKey();
   const controller = new AbortController();
@@ -54,7 +55,7 @@ async function callGPT(
       body: JSON.stringify({
         model: 'gpt-5.4-nano',
         temperature: 0,
-        messages: [{ role: 'user', content: buildPrompt(phraseText) }],
+        messages: [{ role: 'user', content: buildPrompt(phraseText, targetLangName) }],
         response_format: { type: 'json_object' },
       }),
       signal: controller.signal,
@@ -80,23 +81,24 @@ async function callGPT(
     throw new Error('Failed to parse GPT response as JSON');
   }
 
-  if (!parsed.translation_he || !parsed.context_note) {
+  if (!parsed.translation || !parsed.context_note) {
     throw new Error('GPT response missing required fields');
   }
 
   return {
-    translation_he: parsed.translation_he as string,
+    translation: parsed.translation as string,
     context_note: parsed.context_note as string,
   };
 }
 
 export async function enrichPhrase(
   phraseText: string,
+  targetLangName = 'Hebrew',
 ): Promise<EnrichPhraseResponse> {
   try {
-    return await callGPT(phraseText);
+    return await callGPT(phraseText, targetLangName);
   } catch (error) {
     if (!isRetryable(error)) throw error;
-    return await callGPT(phraseText);
+    return await callGPT(phraseText, targetLangName);
   }
 }

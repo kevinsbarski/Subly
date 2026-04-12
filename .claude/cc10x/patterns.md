@@ -33,7 +33,7 @@
 - CRUD services: `src/services/wordService.ts`, `src/services/phraseService.ts`, `src/services/screenshotService.ts`
 - Font hook: `src/hooks/useLoadFonts.ts`
 - Fonts: `assets/fonts/Exo2-Variable.ttf`, `assets/fonts/NotoSansHebrew-Variable.ttf`
-- Components: `src/components/*.tsx` — GlassCard, StatusBadge, Button, FloatingOrb, NebulaBackground, ScreenContainer, WordCard, PhraseCard, Toast, TappableText, BottomSheet, TabSwitcher, ActionMenu, WordListItem, PhraseListItem, Flashcard, ChoiceButton, QuizSummary, OrbitingSpark, ScanCircle, StatsRow
+- Components: `src/components/*.tsx` — GlassCard, StatusBadge, Button, FloatingOrb, NebulaBackground, ScreenContainer, WordCard, PhraseCard, Toast, TappableText, BottomSheet, TabSwitcher, ActionMenu, WordListItem, PhraseListItem, Flashcard, ChoiceButton, QuizSummary, OrbitingSpark, ScanCircle, StatsRow, LanguageTile, LanguagePickerGrid, LanguagePairDisplay
 - Toast hook: `src/hooks/useToast.ts`
 - Words hook: `src/hooks/useWords.ts`
 - Phrases hook: `src/hooks/usePhrases.ts`
@@ -50,8 +50,12 @@
 - OCR Result screen: `app/ocr-result.tsx`
 - Flashcard quiz screen: `app/quiz/flashcard.tsx`
 - Multiple choice quiz screen: `app/quiz/multiple-choice.tsx`
-- Root layout: `app/_layout.tsx` (font gate + NebulaBackground)
+- Root layout: `app/_layout.tsx` (font gate + onboarding redirect + NebulaBackground)
 - Tab layout: `app/(tabs)/_layout.tsx` (3-tab Ionicons)
+- Onboarding layout: `app/onboarding/_layout.tsx` (bare Stack, no header)
+- Onboarding screens: `app/onboarding/source-language.tsx`, `app/onboarding/target-language.tsx`
+- Settings screen: `app/settings.tsx` (pushed from home gear icon)
+- Settings language change: `app/settings/language.tsx` (reuses LanguagePickerGrid)
 - Test mocks: `src/__mocks__/react-native.ts`, `src/__mocks__/react-native-reanimated.ts`, `src/__mocks__/react-native-safe-area-context.ts`
 
 ## Testing Patterns
@@ -65,6 +69,13 @@
 - Mocks live in `src/__mocks__/` — StyleSheet.create passthrough, Platform stub, Animated stub
 
 ## Common Gotchas
+- Onboarding redirect guard: appState must transition to 'ready' after markOnboardingComplete() — redirect useEffect re-fires on segment changes, so stale appState causes infinite redirect loop (app/_layout.tsx lines 38-44)
+- expo-sqlite must be mocked in vitest.config.ts aliases (src/__mocks__/expo-sqlite.ts) — components using useLanguage transitively import expo-sqlite via LanguageContext -> languageStorage -> database
+- textParser cleanWord must use Unicode regex `/[\p{P}\p{S}\p{Z}]+/u` (not ASCII) for multi-language support
+- textParser splitIntoWords must detect CJK chars (`/[\u3000-\u9fff\uac00-\ud7af]/`) and split per character (no spaces)
+- QuizDirection enum: `source_to_target` / `target_to_source` (not en_to_he / he_to_en)
+- Word/Phrase dedup must scope to language pair: WHERE word = ? AND source_lang = ? AND target_lang = ?
+- DB migration MUST use explicit column mapping (not SELECT *) when renaming columns
 - Orbit animation: transform order MUST be [rotate, translateY] — rotate sets angle, translateY moves to radius. Reversing causes spin-in-place, not orbit. (Source: docs/research/2026-04-10-rn-orbit-animation.md)
 - Orbit animation: dot must be positioned at CENTER of parent (not edge) — transforms move it to orbit path
 - FloatingOrb now has optional opacity/rangeX/rangeY props — defaults 0.3/40/30 for backward compat

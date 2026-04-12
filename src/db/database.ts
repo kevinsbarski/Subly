@@ -1,6 +1,11 @@
 // src/db/database.ts — Database singleton with migration runner
 import * as SQLite from 'expo-sqlite';
-import { ALL_TABLES, MIGRATE_ADD_WORD_HE, MIGRATE_WORDS_SET_NULL, MIGRATE_PHRASES_SET_NULL } from './schema';
+import {
+  ALL_TABLES,
+  MIGRATE_MULTI_LANG,
+  MIGRATE_WORDS_SET_NULL,
+  MIGRATE_PHRASES_SET_NULL,
+} from './schema';
 
 let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
 
@@ -28,11 +33,17 @@ async function runMigrations(
   for (const sql of ALL_TABLES) {
     await database.execAsync(sql);
   }
-  // Migrations for existing databases
+
+  // Migration: old word_he columns -> multi-language schema
   try {
-    await database.execAsync(MIGRATE_ADD_WORD_HE);
+    const wordsDdl = await database.getFirstAsync<{ sql: string }>(
+      "SELECT sql FROM sqlite_master WHERE type='table' AND name='words'",
+    );
+    if (wordsDdl?.sql && wordsDdl.sql.includes('word_he')) {
+      await database.execAsync(MIGRATE_MULTI_LANG);
+    }
   } catch {
-    // Column already exists — safe to ignore
+    // Fresh install or already migrated — safe to ignore
   }
 
   // Migration: Change FK to ON DELETE SET NULL for words and phrases
@@ -45,11 +56,17 @@ async function runMigrations(
       await database.execAsync('BEGIN TRANSACTION;');
       try {
         await database.execAsync(MIGRATE_WORDS_SET_NULL);
-        await database.execAsync('INSERT INTO words_new SELECT * FROM words;');
+        await database.execAsync(
+          `INSERT INTO words_new (id, screenshot_id, word, word_target, definition, translation, examples, source_lang, target_lang, status, created_at)
+           SELECT id, screenshot_id, word, word_target, definition, translation, examples, source_lang, target_lang, status, created_at FROM words;`,
+        );
         await database.execAsync('DROP TABLE words;');
         await database.execAsync('ALTER TABLE words_new RENAME TO words;');
         await database.execAsync(MIGRATE_PHRASES_SET_NULL);
-        await database.execAsync('INSERT INTO phrases_new SELECT * FROM phrases;');
+        await database.execAsync(
+          `INSERT INTO phrases_new (id, screenshot_id, original_text, translation, context_note, source_lang, target_lang, created_at)
+           SELECT id, screenshot_id, original_text, translation, context_note, source_lang, target_lang, created_at FROM phrases;`,
+        );
         await database.execAsync('DROP TABLE phrases;');
         await database.execAsync('ALTER TABLE phrases_new RENAME TO phrases;');
         await database.execAsync('COMMIT;');

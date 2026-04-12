@@ -13,7 +13,7 @@ export const QUIZ_POOL_SIZE = 10;
 export const PROMOTION_THRESHOLD = 3;
 
 type QuizMode = 'flashcard' | 'multiple_choice';
-export type QuizDirection = 'en_to_he' | 'he_to_en';
+export type QuizDirection = 'source_to_target' | 'target_to_source';
 
 export interface QuizOption {
   wordId: string;
@@ -31,8 +31,8 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 function getLabel(w: Word, direction: QuizDirection): string {
-  if (direction === 'he_to_en') return w.word;
-  return w.word_he || w.translation_he;
+  if (direction === 'target_to_source') return w.word;
+  return w.word_target || w.translation;
 }
 
 function buildOptions(current: Word, pool: Word[], direction: QuizDirection): QuizOption[] {
@@ -62,7 +62,12 @@ async function maybePromote(wordId: string, currentStatus: WordStatus): Promise<
   return null;
 }
 
-export function useQuiz(mode: QuizMode, direction: QuizDirection = 'en_to_he') {
+export function useQuiz(
+  mode: QuizMode,
+  direction: QuizDirection = 'source_to_target',
+  sourceLang?: string,
+  targetLang?: string,
+) {
   const [words, setWords] = useState<Word[]>([]);
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
@@ -75,7 +80,7 @@ export function useQuiz(mode: QuizMode, direction: QuizDirection = 'en_to_he') {
     let cancelled = false;
     (async () => {
       try {
-        const all = await getWords();
+        const all = await getWords(sourceLang, targetLang);
         const pool = shuffle(all.filter((w) => w.status !== 'mastered')).slice(0, QUIZ_POOL_SIZE);
         if (cancelled) return;
         setWords(pool);
@@ -92,7 +97,7 @@ export function useQuiz(mode: QuizMode, direction: QuizDirection = 'en_to_he') {
       }
     })();
     return () => { cancelled = true; };
-  }, [mode]);
+  }, [mode, sourceLang, targetLang]);
 
   const currentWord = words[index] ?? null;
   const isComplete = !isLoading && (words.length === 0 || index >= words.length);

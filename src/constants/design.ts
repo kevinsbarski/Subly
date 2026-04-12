@@ -23,7 +23,7 @@ export const colors = {
   textPrimary: 'rgba(255,255,255,0.85)',    // bright but not pure white
   textSecondary: 'rgba(255,255,255,0.6)',   // medium
   textMuted: 'rgba(255,255,255,0.3)',       // dim
-  textHebrew: '#c084fc',                    // purple accent for Hebrew translations
+  textTarget: '#c084fc',                     // purple accent for target-language translations
   textLabel: 'rgba(192,132,252,0.5)',       // muted purple for section headers/flags
 
   // Status colors
@@ -96,7 +96,7 @@ export const shadows = {
 
 export const fonts = {
   body: 'Exo2',
-  hebrew: 'NotoSansHebrew',
+  target: 'NotoSansHebrew', // default target font, overridden by context at runtime
 } as const;
 
 export const fontSize = {

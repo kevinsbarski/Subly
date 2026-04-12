@@ -5,12 +5,13 @@ import {
   CREATE_QUIZ_SESSIONS,
   CREATE_QUIZ_RESULTS,
   CREATE_PHRASES,
+  CREATE_SETTINGS,
   ALL_TABLES,
 } from '@/db/schema';
 
 describe('Database Schema', () => {
-  it('exports 5 CREATE TABLE statements', () => {
-    expect(ALL_TABLES).toHaveLength(5);
+  it('exports 6 CREATE TABLE statements', () => {
+    expect(ALL_TABLES).toHaveLength(6);
   });
 
   it('screenshots table has IF NOT EXISTS', () => {
@@ -20,12 +21,14 @@ describe('Database Schema', () => {
     expect(CREATE_SCREENSHOTS).toContain('TEXT PRIMARY KEY');
   });
 
-  it('words table has UNIQUE on word column', () => {
-    expect(CREATE_WORDS).toContain('UNIQUE');
+  it('words table has composite UNIQUE on word + lang pair', () => {
+    expect(CREATE_WORDS).toContain('UNIQUE(word, source_lang, target_lang)');
     expect(CREATE_WORDS).toContain('word');
-    expect(CREATE_WORDS).toContain('definition_en');
-    expect(CREATE_WORDS).toContain('translation_he');
+    expect(CREATE_WORDS).toContain('definition');
+    expect(CREATE_WORDS).toContain('translation');
     expect(CREATE_WORDS).toContain('examples');
+    expect(CREATE_WORDS).toContain('source_lang');
+    expect(CREATE_WORDS).toContain('target_lang');
   });
 
   it('words table has status CHECK constraint', () => {
@@ -47,14 +50,23 @@ describe('Database Schema', () => {
     expect(CREATE_QUIZ_RESULTS).toContain('REFERENCES words(id)');
   });
 
-  it('phrases table has original_text and translation_he', () => {
+  it('phrases table has translation and lang columns', () => {
     expect(CREATE_PHRASES).toContain('original_text');
-    expect(CREATE_PHRASES).toContain('translation_he');
+    expect(CREATE_PHRASES).toContain('translation');
     expect(CREATE_PHRASES).toContain('context_note');
+    expect(CREATE_PHRASES).toContain('source_lang');
+    expect(CREATE_PHRASES).toContain('target_lang');
+  });
+
+  it('settings table has key-value structure', () => {
+    expect(CREATE_SETTINGS).toContain('key');
+    expect(CREATE_SETTINGS).toContain('value');
+    expect(CREATE_SETTINGS).toContain('TEXT PRIMARY KEY');
   });
 
   it('all tables use datetime default for created_at', () => {
-    ALL_TABLES.forEach((sql) => {
+    const tablesWithDates = [CREATE_SCREENSHOTS, CREATE_WORDS, CREATE_QUIZ_SESSIONS, CREATE_QUIZ_RESULTS, CREATE_PHRASES];
+    tablesWithDates.forEach((sql) => {
       expect(sql).toContain("datetime('now')");
     });
   });
