@@ -64,11 +64,15 @@ export const strings = {
   greatJob: 'Great job!',
   goodEffort: 'Good effort!',
   keepPracticing: 'Keep practicing!',
+  wordsMissed: (n: number): string => `Words you missed (${n})`,
   loadingQuiz: 'Loading quiz...',
   notEnoughWords: 'Not enough words for multiple choice',
   loading: 'Loading...',
   flashcardsDesc: 'See the word, flip to reveal translation + definition',
   flashcards: 'Flashcards',
+  multipleChoice: 'Multiple Choice',
+  chooseLanguagePair: 'Choose a language pair',
+  multipleChoiceDesc: 'Pick the correct translation from 4 options',
 
   // Dynamic quiz labels (replace static en/he)
   sourceToTarget: (s: string, t: string): string => `${s} \u2192 ${t}`,

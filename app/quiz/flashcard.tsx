@@ -40,7 +40,7 @@ export default function FlashcardScreen() {
     return (
       <ScreenContainer scrollable>
         <QuizSummary score={quiz.score} total={quiz.totalQuestions}
-          promotions={quiz.promotions}
+          promotions={quiz.promotions} failedWords={quiz.failedWords} direction="source_to_target"
           onPlayAgain={() => router.replace('/quiz/flashcard')}
           onGoBack={() => router.back()} />
       </ScreenContainer>

@@ -44,15 +44,13 @@ describe('ChoiceButton component', () => {
     expect(mod.choiceButtonStyles.label.color).toBe(colors.textPrimary);
   });
 
-  it('correct state uses successBgSubtle token', async () => {
-    const { colors } = await import('@/constants/design');
+  it('correct state has visible green background', async () => {
     const mod = await import('@/components/ChoiceButton');
-    expect(mod.choiceButtonStyles.correct.backgroundColor).toBe(colors.successBgSubtle);
+    expect(mod.choiceButtonStyles.correct.backgroundColor).toBe('rgba(74,222,128,0.25)');
   });
 
-  it('wrong state uses errorBgSubtle token', async () => {
-    const { colors } = await import('@/constants/design');
+  it('wrong state has visible red background', async () => {
     const mod = await import('@/components/ChoiceButton');
-    expect(mod.choiceButtonStyles.wrong.backgroundColor).toBe(colors.errorBgSubtle);
+    expect(mod.choiceButtonStyles.wrong.backgroundColor).toBe('rgba(248,113,113,0.25)');
   });
 });

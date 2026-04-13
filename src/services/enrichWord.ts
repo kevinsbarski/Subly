@@ -22,13 +22,21 @@ function buildPrompt(
   subtitleText: string,
   sourceLangName: string,
   targetLangName: string,
+  sourceLangCode: string,
+  targetLangCode: string,
 ): string {
-  return `For the ${sourceLangName} word "${word}" from this subtitle: "${subtitleText}"
+  const context = subtitleText ? `\nContext subtitle: "${subtitleText}"` : '';
+  return `The user's language pair is ${sourceLangName} <-> ${targetLangName}.
+The word is: "${word}"${context}
+
+Detect which language the word is in. If it's ${sourceLangName}, translate to ${targetLangName}. If it's ${targetLangName}, translate to ${sourceLangName}.
+
 Return JSON only:
 {
-  "word_target": "The single ${targetLangName} word translation",
+  "detected_language": "${sourceLangCode}" or "${targetLangCode}",
+  "word_target": "The single-word translation in the OTHER language",
   "definition": "1-2 sentence definition in ${sourceLangName}",
-  "translation": "1-2 sentence ${targetLangName} explanation",
+  "translation": "1-2 sentence explanation in ${targetLangName}",
   "examples": ["example 1", "example 2", "example 3"]
 }`;
 }
@@ -46,6 +54,8 @@ async function callGPT(
   subtitleText: string,
   sourceLangName: string,
   targetLangName: string,
+  sourceLangCode: string,
+  targetLangCode: string,
 ): Promise<EnrichedWord> {
   const apiKey = getApiKey();
   const controller = new AbortController();
@@ -63,7 +73,7 @@ async function callGPT(
         model: 'gpt-5.4-nano',
         temperature: 0,
         messages: [
-          { role: 'user', content: buildPrompt(word, subtitleText, sourceLangName, targetLangName) },
+          { role: 'user', content: buildPrompt(word, subtitleText, sourceLangName, targetLangName, sourceLangCode, targetLangCode) },
         ],
         response_format: { type: 'json_object' },
       }),
@@ -95,6 +105,7 @@ async function callGPT(
   }
 
   return {
+    detected_language: (parsed.detected_language as string) ?? undefined,
     word_target: (parsed.word_target as string) ?? '',
     definition: parsed.definition as string,
     translation: parsed.translation as string,
@@ -111,19 +122,34 @@ export async function enrichWord(
   sourceLangName = 'English',
   targetLangName = 'Hebrew',
 ): Promise<EnrichedWord> {
-  // Check DB cache first — scope to language pair
+  // Check DB cache — try both directions (word could be source or target language)
   try {
     const db = await getDatabase();
-    const cached = await db.getFirstAsync<Word>(
+    const forward = await db.getFirstAsync<Word>(
       'SELECT * FROM words WHERE word = ? COLLATE NOCASE AND source_lang = ? AND target_lang = ?',
       [word, sourceLang, targetLang],
     );
-    if (cached) {
+    if (forward) {
       return {
-        word_target: cached.word_target,
-        definition: cached.definition,
-        translation: cached.translation,
-        examples: JSON.parse(cached.examples),
+        detected_language: sourceLang,
+        word_target: forward.word_target,
+        definition: forward.definition,
+        translation: forward.translation,
+        examples: JSON.parse(forward.examples),
+        from_cache: true,
+      };
+    }
+    const reverse = await db.getFirstAsync<Word>(
+      'SELECT * FROM words WHERE word_target = ? COLLATE NOCASE AND source_lang = ? AND target_lang = ?',
+      [word, sourceLang, targetLang],
+    );
+    if (reverse) {
+      return {
+        detected_language: targetLang,
+        word_target: reverse.word,
+        definition: reverse.definition,
+        translation: reverse.translation,
+        examples: JSON.parse(reverse.examples),
         from_cache: true,
       };
     }
@@ -132,9 +158,9 @@ export async function enrichWord(
   }
 
   try {
-    return await callGPT(word, subtitleText, sourceLangName, targetLangName);
+    return await callGPT(word, subtitleText, sourceLangName, targetLangName, sourceLang, targetLang);
   } catch (error) {
     if (!isRetryable(error)) throw error;
-    return await callGPT(word, subtitleText, sourceLangName, targetLangName);
+    return await callGPT(word, subtitleText, sourceLangName, targetLangName, sourceLang, targetLang);
   }
 }

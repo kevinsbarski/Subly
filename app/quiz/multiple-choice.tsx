@@ -7,25 +7,38 @@ import { ChoiceButton } from '@/components/ChoiceButton';
 import { QuizSummary } from '@/components/QuizSummary';
 import { useQuiz } from '@/hooks/useQuiz';
 import { useLanguage } from '@/hooks/useLanguage';
+import { getLanguageConfig } from '@/constants/languages';
 import type { QuizDirection } from '@/hooks/useQuiz';
 import { mcScreenStyles as s } from '@/screens/MultipleChoiceScreenStyles';
 import { strings } from '@/constants/strings';
 
-const FEEDBACK_DELAY_MS = 1200;
+const FEEDBACK_DELAY_MS = 2000;
 
 export default function MultipleChoiceScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ direction?: string }>();
+  const params = useLocalSearchParams<{ direction?: string; sourceLang?: string; targetLang?: string }>();
   const direction: QuizDirection = params.direction === 'target_to_source' ? 'target_to_source' : 'source_to_target';
-  const { sourceLang, targetLang, sourceConfig, targetConfig } = useLanguage();
+
+  // Use route params if provided, fallback to context
+  const { sourceLang: ctxSource, targetLang: ctxTarget } = useLanguage();
+  const sourceLang = params.sourceLang || ctxSource;
+  const targetLang = params.targetLang || ctxTarget;
+
+  // Derive config from params, not context
+  const srcConfig = getLanguageConfig(sourceLang);
+  const tgtConfig = getLanguageConfig(targetLang);
+  const sourceIsRtl = srcConfig?.isRtl ?? false;
+  const targetIsRtl = tgtConfig?.isRtl ?? false;
+  const sourceFont = srcConfig?.fontFamily ?? 'Exo2';
+  const targetFont = tgtConfig?.fontFamily ?? 'Exo2';
+
   const quiz = useQuiz('multiple_choice', direction, sourceLang, targetLang);
   const isReverse = direction === 'target_to_source';
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [answered, setAnswered] = useState(false);
 
-  // Choice button styling depends on direction
-  const choiceIsRtl = isReverse ? false : targetConfig.isRtl;
-  const choiceFont = isReverse ? sourceConfig.fontFamily : targetConfig.fontFamily;
+  const choiceIsRtl = isReverse ? false : targetIsRtl;
+  const choiceFont = isReverse ? sourceFont : targetFont;
 
   useEffect(() => { setSelectedIdx(null); setAnswered(false); }, [quiz.questionIndex]);
 
@@ -33,15 +46,18 @@ export default function MultipleChoiceScreen() {
     if (answered) return;
     setSelectedIdx(idx);
     setAnswered(true);
-    const isCorrect = quiz.options[idx]?.correct ?? false;
-    quiz.answerQuestion(isCorrect);
-  }, [answered, quiz]);
+  }, [answered]);
 
   useEffect(() => {
-    if (!answered) return;
-    const timer = setTimeout(() => { setSelectedIdx(null); setAnswered(false); }, FEEDBACK_DELAY_MS);
+    if (!answered || selectedIdx === null) return;
+    const isCorrect = quiz.options[selectedIdx]?.correct ?? false;
+    const timer = setTimeout(() => {
+      quiz.answerQuestion(isCorrect);
+      setSelectedIdx(null);
+      setAnswered(false);
+    }, FEEDBACK_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [answered]);
+  }, [answered, selectedIdx, quiz]);
 
   if (quiz.isLoading) {
     return <ScreenContainer><Text style={s.progressText}>{strings.loadingQuiz}</Text></ScreenContainer>;
@@ -70,21 +86,20 @@ export default function MultipleChoiceScreen() {
     return (
       <ScreenContainer scrollable>
         <QuizSummary score={quiz.score} total={quiz.totalQuestions}
-          promotions={quiz.promotions}
-          onPlayAgain={() => router.replace({ pathname: '/quiz/multiple-choice', params: { direction } })}
+          promotions={quiz.promotions} failedWords={quiz.failedWords} direction={direction}
+          onPlayAgain={() => router.replace({ pathname: '/quiz/multiple-choice', params: { direction, sourceLang, targetLang } })}
           onGoBack={() => router.back()} />
       </ScreenContainer>
     );
   }
 
-  // Question text: show source word or target word depending on direction
   const questionWord = isReverse
     ? (quiz.currentWord?.word_target || quiz.currentWord?.translation || '')
     : (quiz.currentWord?.word || '');
   const questionStyle = isReverse
     ? [s.questionTextTarget, {
-        fontFamily: targetConfig.fontFamily,
-        writingDirection: targetConfig.isRtl ? 'rtl' as const : 'ltr' as const,
+        fontFamily: targetFont,
+        writingDirection: targetIsRtl ? 'rtl' as const : 'ltr' as const,
       }]
     : [s.questionText];
 

@@ -40,8 +40,10 @@ export async function getWords(
   const db = await getDatabase();
   if (sourceLang && targetLang) {
     return db.getAllAsync<Word>(
-      'SELECT * FROM words WHERE source_lang = ? AND target_lang = ? ORDER BY created_at DESC',
-      [sourceLang, targetLang],
+      `SELECT * FROM words WHERE
+       (source_lang = ? AND target_lang = ?) OR (source_lang = ? AND target_lang = ?)
+       ORDER BY created_at DESC`,
+      [sourceLang, targetLang, targetLang, sourceLang],
     );
   }
   return db.getAllAsync<Word>('SELECT * FROM words ORDER BY created_at DESC');
@@ -69,17 +71,38 @@ export async function getWordCount(): Promise<number> {
   return row?.count ?? 0;
 }
 
+export interface EligiblePair {
+  source_lang: string;
+  target_lang: string;
+  count: number;
+}
+
+export async function getQuizEligiblePairs(): Promise<EligiblePair[]> {
+  const db = await getDatabase();
+  return db.getAllAsync<EligiblePair>(
+    `SELECT source_lang, target_lang, COUNT(*) as count
+     FROM words WHERE status != 'mastered'
+     GROUP BY source_lang, target_lang HAVING count >= 4`,
+    [],
+  );
+}
+
 export async function getWordStatusCounts(
   sourceLang?: string,
   targetLang?: string,
 ): Promise<{ saved: number; mastered: number; learning: number }> {
   const db = await getDatabase();
   const hasLang = sourceLang && targetLang;
-  const langClause = hasLang ? ' AND source_lang = ? AND target_lang = ?' : '';
-  const langParams = hasLang ? [sourceLang, targetLang] : [];
+  const langWhere = hasLang
+    ? ' WHERE ((source_lang = ? AND target_lang = ?) OR (source_lang = ? AND target_lang = ?))'
+    : '';
+  const langClause = hasLang
+    ? ' AND ((source_lang = ? AND target_lang = ?) OR (source_lang = ? AND target_lang = ?))'
+    : '';
+  const langParams = hasLang ? [sourceLang, targetLang, targetLang, sourceLang] : [];
 
   const total = await db.getFirstAsync<{ count: number }>(
-    `SELECT COUNT(*) as count FROM words${hasLang ? ' WHERE source_lang = ? AND target_lang = ?' : ''}`,
+    `SELECT COUNT(*) as count FROM words${langWhere}`,
     langParams,
   );
   const mastered = await db.getFirstAsync<{ count: number }>(

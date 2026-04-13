@@ -12,7 +12,7 @@ export const ORB_CONFIGS = [
 
 export function NebulaBackground() {
   return (
-    <View style={nebulaStyles.container} pointerEvents="box-none">
+    <View style={nebulaStyles.container} pointerEvents="none">
       {ORB_CONFIGS.map((orb, index) => (
         <PhysicsOrb
           key={index}

@@ -59,11 +59,13 @@ export const choiceButtonStyles = StyleSheet.create({
   },
   correct: {
     borderColor: colors.success,
-    backgroundColor: colors.successBgSubtle,
+    borderWidth: 3,
+    backgroundColor: 'rgba(74,222,128,0.25)',
   },
   wrong: {
     borderColor: colors.error,
-    backgroundColor: colors.errorBgSubtle,
+    borderWidth: 3,
+    backgroundColor: 'rgba(248,113,113,0.25)',
   },
   pressed: { opacity: 0.75 },
   label: {

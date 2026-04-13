@@ -1,6 +1,7 @@
 // src/types/gpt.ts — GPT API response types
 
 export interface EnrichWordResponse {
+  detected_language?: string;
   word_target: string;
   definition: string;
   translation: string;

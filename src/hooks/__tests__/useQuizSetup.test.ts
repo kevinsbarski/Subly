@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 // Mock wordService to avoid expo-sqlite
 vi.mock('@/services/wordService', () => ({
   getWords: vi.fn().mockResolvedValue([]),
+  getQuizEligiblePairs: vi.fn().mockResolvedValue([]),
 }));
 
 // Mock useLanguage to provide language pair context
@@ -72,5 +73,25 @@ describe('useQuizSetup hook', () => {
     // getWords should receive sourceLang, targetLang (not called bare)
     expect(src).toContain('sourceLang');
     expect(src).toContain('targetLang');
+  });
+
+  it('hook source includes eligiblePairs in return value', async () => {
+    const mod = await import('@/hooks/useQuizSetup');
+    const src = mod.useQuizSetup.toString();
+    expect(src).toContain('eligiblePairs');
+  });
+
+  it('hook calls getQuizEligiblePairs from wordService', async () => {
+    const mod = await import('@/hooks/useQuizSetup');
+    const src = mod.useQuizSetup.toString();
+    expect(src).toContain('getQuizEligiblePairs');
+  });
+
+  it('canMultipleChoice is derived from eligiblePairs length', async () => {
+    const mod = await import('@/hooks/useQuizSetup');
+    const src = mod.useQuizSetup.toString();
+    // canMultipleChoice should reference eligiblePairs, not just wordCount
+    expect(src).toContain('eligiblePairs');
+    expect(src).toMatch(/canMultipleChoice.*eligiblePairs/s);
   });
 });

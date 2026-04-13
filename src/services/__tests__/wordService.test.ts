@@ -85,6 +85,47 @@ describe('wordService', () => {
     }
   });
 
+  it('exports getQuizEligiblePairs function', async () => {
+    const mod = await import('@/services/wordService');
+    expect(mod.getQuizEligiblePairs).toBeDefined();
+    expect(typeof mod.getQuizEligiblePairs).toBe('function');
+  });
+
+  it('getQuizEligiblePairs returns language pairs with count', async () => {
+    mockGetAllAsync.mockResolvedValueOnce([
+      { source_lang: 'en', target_lang: 'he', count: 7 },
+      { source_lang: 'en', target_lang: 'es', count: 5 },
+    ]);
+    const mod = await import('@/services/wordService');
+    const result = await mod.getQuizEligiblePairs();
+    expect(result).toEqual([
+      { source_lang: 'en', target_lang: 'he', count: 7 },
+      { source_lang: 'en', target_lang: 'es', count: 5 },
+    ]);
+  });
+
+  it('getQuizEligiblePairs queries non-mastered words grouped by lang pair with HAVING >= 4', async () => {
+    mockGetAllAsync.mockResolvedValueOnce([]);
+    const mod = await import('@/services/wordService');
+    await mod.getQuizEligiblePairs();
+    expect(mockGetAllAsync).toHaveBeenCalledWith(
+      expect.stringContaining("status != 'mastered'"),
+      [],
+    );
+    const sql = mockGetAllAsync.mock.calls[0][0] as string;
+    expect(sql).toContain('GROUP BY');
+    expect(sql).toContain('HAVING');
+    expect(sql).toContain('source_lang');
+    expect(sql).toContain('target_lang');
+  });
+
+  it('getQuizEligiblePairs returns empty array when no pairs qualify', async () => {
+    mockGetAllAsync.mockResolvedValueOnce([]);
+    const mod = await import('@/services/wordService');
+    const result = await mod.getQuizEligiblePairs();
+    expect(result).toEqual([]);
+  });
+
   it('HIGH-3: saveWord COLLATE NOCASE applies to word column, not end of WHERE', async () => {
     mockGetFirstAsync.mockResolvedValueOnce(null); // no existing
     mockGetFirstAsync.mockResolvedValueOnce({ id: 'test-id-123' }); // re-read saved

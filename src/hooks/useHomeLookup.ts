@@ -36,9 +36,14 @@ export function useHomeLookup(
   const handleSave = useCallback(async () => {
     if (!wordResult) return;
     try {
+      // If user typed in the target language, swap word fields but keep language pair
+      const isReversed = wordResult.detected_language === targetLang;
+      const wordToSave = isReversed ? wordResult.word_target : submittedWord;
+      const targetWord = isReversed ? submittedWord : wordResult.word_target;
+
       await saveWord(
-        submittedWord, wordResult.definition, wordResult.translation,
-        wordResult.examples, undefined, wordResult.word_target,
+        wordToSave, wordResult.definition, wordResult.translation,
+        wordResult.examples, undefined, targetWord,
         sourceLang, targetLang,
       );
       showToast(wordResult.from_cache ? strings.alreadyInCollection : strings.wordSaved, 'success');

@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 // Mock services to avoid expo-sqlite
 vi.mock('@/services/wordService', () => ({
   getWords: vi.fn().mockResolvedValue([]),
+  getQuizEligiblePairs: vi.fn().mockResolvedValue([]),
 }));
 
 describe('QuizScreen styles', () => {
@@ -47,5 +48,20 @@ describe('QuizScreen styles', () => {
     const mod = await import('@/screens/QuizScreenStyles');
     expect(mod.quizScreenStyles.title.color).toBe(colors.textPrimary);
     expect(mod.quizScreenStyles.title.fontFamily).toBe(fonts.body);
+  });
+
+  it('has pairRow style for language pair rows in BottomSheet', async () => {
+    const mod = await import('@/screens/QuizScreenStyles');
+    expect(mod.quizScreenStyles.pairRow).toBeDefined();
+  });
+
+  it('has pairRowText style for language pair text', async () => {
+    const mod = await import('@/screens/QuizScreenStyles');
+    expect(mod.quizScreenStyles.pairRowText).toBeDefined();
+  });
+
+  it('has sheetTitle style for BottomSheet header', async () => {
+    const mod = await import('@/screens/QuizScreenStyles');
+    expect(mod.quizScreenStyles.sheetTitle).toBeDefined();
   });
 });

@@ -75,13 +75,19 @@ export function useQuiz(
   const [error, setError] = useState<string | null>(null);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [promotions, setPromotions] = useState<string[]>([]);
+  const [failedWords, setFailedWords] = useState<Word[]>([]);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
         const all = await getWords(sourceLang, targetLang);
-        const pool = shuffle(all.filter((w) => w.status !== 'mastered')).slice(0, QUIZ_POOL_SIZE);
+        const eligible = all.filter((w) => {
+          if (w.status === 'mastered') return false;
+          if (direction === 'source_to_target' && !w.word_target.trim()) return false;
+          return true;
+        });
+        const pool = shuffle(eligible).slice(0, QUIZ_POOL_SIZE);
         if (cancelled) return;
         setWords(pool);
         if (pool.length > 0) {
@@ -119,6 +125,8 @@ export function useQuiz(
         } catch (pe) {
           console.error('Promotion skipped:', pe instanceof Error ? pe.message : 'Unknown');
         }
+      } else {
+        setFailedWords((prev) => [...prev, currentWord]);
       }
       setScore(newScore);
       const nextIndex = index + 1;
@@ -143,6 +151,7 @@ export function useQuiz(
     error,
     options,
     promotions,
+    failedWords,
     direction,
     answerQuestion,
   };

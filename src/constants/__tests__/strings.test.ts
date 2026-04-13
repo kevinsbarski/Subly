@@ -126,4 +126,11 @@ describe('strings constants', () => {
     expect(strings.selectSourceLang).toBeDefined();
     expect(strings.selectTargetLang).toBeDefined();
   });
+
+  it('exports quiz language picker strings', async () => {
+    const { strings } = await import('@/constants/strings');
+    expect(strings.multipleChoice).toBe('Multiple Choice');
+    expect(strings.chooseLanguagePair).toBe('Choose a language pair');
+    expect(strings.multipleChoiceDesc).toBe('Pick the correct translation from 4 options');
+  });
 });
