@@ -41,3 +41,6 @@ yarn-error.*
 
 # docs/plans and research
 docs/
+
+# claude code memory
+.claude/
