@@ -1,7 +1,7 @@
 // src/services/ocrService.ts — OpenAI Vision API subtitle text extraction
 
 const API_URL = 'https://api.openai.com/v1/chat/completions';
-const OCR_MODEL = 'gpt-4.1-nano';
+const OCR_MODEL = 'gpt-5.4-nano';
 const TIMEOUT_MS = 20000;
 
 export interface ExtractTextResult {
