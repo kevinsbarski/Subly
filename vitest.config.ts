@@ -16,6 +16,7 @@ export default defineConfig({
       'react-native-safe-area-context': path.resolve(__dirname, './src/__mocks__/react-native-safe-area-context.ts'),
       '@expo/vector-icons': path.resolve(__dirname, './src/__mocks__/@expo/vector-icons.ts'),
       'react-native-gesture-handler': path.resolve(__dirname, './src/__mocks__/react-native-gesture-handler.ts'),
+      'expo-sqlite': path.resolve(__dirname, './src/__mocks__/expo-sqlite.ts'),
     },
   },
 });

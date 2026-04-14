@@ -1,20 +1,36 @@
 // app/(tabs)/quiz.tsx — Quiz mode selection screen
-import React from 'react';
+import React, { useState, useCallback } from 'react';
 import { Text, View, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ScreenContainer } from '@/components/ScreenContainer';
 import { GlassCard } from '@/components/GlassCard';
-import { useQuizSetup, MIN_WORDS_MC } from '@/hooks/useQuizSetup';
+import { BottomSheet } from '@/components/BottomSheet';
+import { useQuizSetup } from '@/hooks/useQuizSetup';
+import { getLanguageConfig } from '@/constants/languages';
 import { quizScreenStyles as s } from '@/screens/QuizScreenStyles';
 import { strings } from '@/constants/strings';
 
 export default function QuizScreen() {
   const router = useRouter();
-  const { wordCount, canFlashcard, canMultipleChoice, isLoading } = useQuizSetup();
+  const { wordCount, canFlashcard, canMultipleChoice, eligiblePairs, isLoading } = useQuizSetup();
+  const [sheetVisible, setSheetVisible] = useState(false);
+
+  const handleMCPress = useCallback(() => {
+    if (!canMultipleChoice) return;
+    setSheetVisible(true);
+  }, [canMultipleChoice]);
+
+  const handlePairSelect = useCallback((sourceLang: string, targetLang: string, direction: string) => {
+    setSheetVisible(false);
+    router.push({
+      pathname: '/quiz/multiple-choice',
+      params: { direction, sourceLang, targetLang },
+    });
+  }, [router]);
 
   if (isLoading) return <ScreenContainer><Text style={s.emptyText}>{strings.loading}</Text></ScreenContainer>;
 
-  if (!canFlashcard) {
+  if (!canFlashcard && !canMultipleChoice) {
     return (
       <ScreenContainer>
         <Text style={s.title}>{strings.quiz}</Text>
@@ -27,49 +43,57 @@ export default function QuizScreen() {
     <ScreenContainer scrollable>
       <Text style={s.title}>{strings.quiz}</Text>
 
-      <Pressable onPress={() => router.push('/quiz/flashcard')}>
-        <GlassCard variant="prominent" style={s.card}>
-          <Text style={s.cardTitle}>{strings.flashcards}</Text>
-          <Text style={s.cardDesc}>{strings.flashcardsDesc}</Text>
-          <View style={s.statsRow}>
-            <Text style={s.statsText}>{wordCount} words available</Text>
-          </View>
-        </GlassCard>
-      </Pressable>
+      {canFlashcard && (
+        <Pressable onPress={() => router.push('/quiz/flashcard')}>
+          <GlassCard variant="prominent" style={s.card}>
+            <Text style={s.cardTitle}>{strings.flashcards}</Text>
+            <Text style={s.cardDesc}>{strings.flashcardsDesc}</Text>
+            <View style={s.statsRow}>
+              <Text style={s.statsText}>{wordCount} words available</Text>
+            </View>
+          </GlassCard>
+        </Pressable>
+      )}
 
-      <Pressable
-        onPress={() => canMultipleChoice && router.push('/quiz/multiple-choice')}
-        disabled={!canMultipleChoice}
-      >
+      <Pressable onPress={handleMCPress} disabled={!canMultipleChoice}>
         <GlassCard variant="prominent" style={[s.card, !canMultipleChoice && s.disabledCard]}>
-          <Text style={s.cardTitle}>{strings.enToHe}</Text>
-          <Text style={s.cardDesc}>{strings.enToHeDesc}</Text>
+          <Text style={s.cardTitle}>{strings.multipleChoice}</Text>
+          <Text style={s.cardDesc}>{strings.multipleChoiceDesc}</Text>
           <View style={s.statsRow}>
             <Text style={s.statsText}>
               {canMultipleChoice
-                ? `${wordCount} words available`
-                : `Need ${MIN_WORDS_MC} words (have ${wordCount})`}
+                ? `${eligiblePairs.length} language pair${eligiblePairs.length > 1 ? 's' : ''}`
+                : 'Need 4+ words in a language pair'}
             </Text>
           </View>
         </GlassCard>
       </Pressable>
 
-      <Pressable
-        onPress={() => canMultipleChoice && router.push({ pathname: '/quiz/multiple-choice', params: { direction: 'he_to_en' } })}
-        disabled={!canMultipleChoice}
-      >
-        <GlassCard variant="prominent" style={[s.card, !canMultipleChoice && s.disabledCard]}>
-          <Text style={s.cardTitle}>{strings.heToEn}</Text>
-          <Text style={s.cardDesc}>{strings.heToEnDesc}</Text>
-          <View style={s.statsRow}>
-            <Text style={s.statsText}>
-              {canMultipleChoice
-                ? `${wordCount} words available`
-                : `Need ${MIN_WORDS_MC} words (have ${wordCount})`}
-            </Text>
-          </View>
-        </GlassCard>
-      </Pressable>
+      <BottomSheet visible={sheetVisible} onDismiss={() => setSheetVisible(false)}>
+        <View style={{ paddingBottom: 40 }}>
+        <Text style={s.sheetTitle}>{strings.chooseLanguagePair}</Text>
+        {eligiblePairs.map((pair) => {
+          const srcCfg = getLanguageConfig(pair.source_lang);
+          const tgtCfg = getLanguageConfig(pair.target_lang);
+          const srcName = srcCfg?.name ?? pair.source_lang;
+          const tgtName = tgtCfg?.name ?? pair.target_lang;
+          const srcFlag = srcCfg?.flag ?? '';
+          const tgtFlag = tgtCfg?.flag ?? '';
+          return (
+            <View key={`${pair.source_lang}-${pair.target_lang}`}>
+              <Pressable style={s.pairRow}
+                onPress={() => handlePairSelect(pair.source_lang, pair.target_lang, 'source_to_target')}>
+                <Text style={s.pairRowText}>{srcFlag} {srcName} → {tgtFlag} {tgtName}</Text>
+              </Pressable>
+              <Pressable style={s.pairRow}
+                onPress={() => handlePairSelect(pair.source_lang, pair.target_lang, 'target_to_source')}>
+                <Text style={s.pairRowText}>{tgtFlag} {tgtName} → {srcFlag} {srcName}</Text>
+              </Pressable>
+            </View>
+          );
+        })}
+        </View>
+      </BottomSheet>
     </ScreenContainer>
   );
 }

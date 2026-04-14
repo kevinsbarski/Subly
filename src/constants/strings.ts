@@ -20,17 +20,21 @@ export const strings = {
   savePhrase: 'Save phrase',
   closeButton: 'X',
   backToQuiz: 'Back to Quiz',
+  continueButton: 'Continue',
+  getStarted: 'Get Started',
 
   // Screen/section titles
   quiz: 'Quiz',
   myWords: 'My Words',
   recent: 'Recent',
   subtitle: 'Subtitle',
+  settings: 'Settings',
 
   // Tab titles
   tabHome: 'Home',
   tabMyWords: 'My Words',
   tabQuiz: 'Quiz',
+  tabSettings: 'Settings',
 
   // Toast messages
   wordSaved: 'Word saved!',
@@ -60,15 +64,26 @@ export const strings = {
   greatJob: 'Great job!',
   goodEffort: 'Good effort!',
   keepPracticing: 'Keep practicing!',
+  wordsMissed: (n: number): string => `Words you missed (${n})`,
   loadingQuiz: 'Loading quiz...',
   notEnoughWords: 'Not enough words for multiple choice',
   loading: 'Loading...',
-  flashcardsDesc: 'See English, flip to reveal Hebrew + definition',
-  enToHeDesc: 'See an English word, pick the correct Hebrew translation',
-  heToEnDesc: 'See a Hebrew word, pick the correct English translation',
+  flashcardsDesc: 'See the word, flip to reveal translation + definition',
   flashcards: 'Flashcards',
-  enToHe: 'English \u2192 Hebrew',
-  heToEn: 'Hebrew \u2192 English',
+  multipleChoice: 'Multiple Choice',
+  chooseLanguagePair: 'Choose a language pair',
+  multipleChoiceDesc: 'Pick the correct translation from 4 options',
+
+  // Dynamic quiz labels (replace static en/he)
+  sourceToTarget: (s: string, t: string): string => `${s} \u2192 ${t}`,
+  targetToSource: (t: string, s: string): string => `${t} \u2192 ${s}`,
+  sourceToTargetDesc: (s: string, t: string): string => `See a ${s} word, pick the correct ${t} translation`,
+  targetToSourceDesc: (t: string, s: string): string => `See a ${t} word, pick the correct ${s} translation`,
+
+  // Dynamic labels (replace static EN/HE)
+  labelSource: (code: string): string => code.toUpperCase(),
+  labelTarget: (code: string): string => code.toUpperCase(),
+  labelPhrase: 'Phrase',
 
   // Status labels (lowercase for stats display)
   statusSaved: 'saved',
@@ -79,11 +94,6 @@ export const strings = {
   statusNew: 'New',
   statusLearningLabel: 'Learning',
   statusMasteredLabel: 'Mastered',
-
-  // Section labels
-  labelEn: 'EN',
-  labelHe: 'HE',
-  labelPhrase: 'Phrase',
 
   // Placeholder
   searchPlaceholder: 'Look up a word...',
@@ -99,4 +109,26 @@ export const strings = {
   deleteCount: (n: number): string => `Delete (${n})`,
   deletedScreenshots: (n: number): string => `Deleted ${n} screenshot(s)`,
   wordsPromoted: (n: number, s: string): string => `${n} word${s} promoted`,
+
+  // Onboarding
+  welcomeTitle: 'Welcome to Subly',
+  welcomeSubtitle: 'Learn vocabulary from subtitles in any language',
+  selectSourceLang: "I'm learning from...",
+  selectTargetLang: 'I speak...',
+  onboardingSourceSub: 'What language are the subtitles in?',
+  onboardingTargetSub: 'Choose your native language',
+  startLearning: 'Start Learning',
+  autoBadge: 'Auto',
+
+  // Settings
+  changeLanguage: 'Change Language',
+  languagePair: 'Language Pair',
+  learningFrom: 'Learning from',
+  translatingTo: 'Translating to',
+  appVersion: 'App Version',
+  swapLanguages: 'Swap',
+
+  // Error handling (onboarding + settings)
+  failedToSaveLanguage: 'Failed to save language settings',
+  failedToCompleteSetup: 'Failed to complete setup. Please try again.',
 } as const;

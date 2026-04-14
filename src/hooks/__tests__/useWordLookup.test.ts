@@ -3,12 +3,21 @@ import { describe, it, expect, vi } from 'vitest';
 // Mock GPT services to avoid fetch dependency
 vi.mock('@/services/enrichWord', () => ({
   enrichWord: vi.fn().mockResolvedValue({
-    definition_en: 'test', translation_he: 'test', examples: [], from_cache: false,
+    word_target: 'test', definition: 'test', translation: 'test', examples: [], from_cache: false,
   }),
 }));
 vi.mock('@/services/enrichPhrase', () => ({
   enrichPhrase: vi.fn().mockResolvedValue({
-    translation_he: 'test', context_note: 'test',
+    translation: 'test', context_note: 'test',
+  }),
+}));
+// Mock useLanguage
+vi.mock('@/hooks/useLanguage', () => ({
+  useLanguage: () => ({
+    sourceLang: 'en',
+    targetLang: 'he',
+    sourceConfig: { name: 'English', fontFamily: 'Exo2', isRtl: false },
+    targetConfig: { name: 'Hebrew', fontFamily: 'NotoSansHebrew', isRtl: true },
   }),
 }));
 

@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, Pressable, Platform, KeyboardAvoidingView, ActivityIndicator, Keyboard } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { ScanCircle } from '@/components/ScanCircle';
 import { StatsRow } from '@/components/StatsRow';
@@ -50,6 +51,11 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
+      <View style={{ alignItems: 'flex-end', paddingVertical: 4 }}>
+        <Pressable onPress={() => router.push('/settings')} hitSlop={8}>
+          <Ionicons name="settings-outline" size={22} color={colors.primary} />
+        </Pressable>
+      </View>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         onStartShouldSetResponder={() => { Keyboard.dismiss(); return false; }}>
         <View style={styles.contentCenter}>
@@ -101,7 +107,7 @@ export default function HomeScreen() {
                         borderColor: selected ? colors.primary : colors.glassBorder,
                         backgroundColor: selected ? colors.primary : 'transparent',
                       }]}>
-                        {selected && <Text style={styles.selectCheck}>{'✓'}</Text>}
+                        {selected && <Text style={styles.selectCheck}>{'check'}</Text>}
                       </View>
                     )}
                     <Text style={[styles.screenshotText, edit.editMode && { paddingTop: 22 }]} numberOfLines={3}>
@@ -131,8 +137,8 @@ export default function HomeScreen() {
 
       <BottomSheet visible={lookup.sheetVisible} onDismiss={lookup.dismiss}>
         {lookup.isLoading && <View style={styles.lookupLoading}><ActivityIndicator color={colors.primary} /></View>}
-        {lookup.wordResult && <WordCard word={lookup.submittedWord} wordHe={lookup.wordResult.word_he}
-          definitionEn={lookup.wordResult.definition_en} translationHe={lookup.wordResult.translation_he}
+        {lookup.wordResult && <WordCard word={lookup.submittedWord} wordTarget={lookup.wordResult.word_target}
+          definition={lookup.wordResult.definition} translation={lookup.wordResult.translation}
           examples={lookup.wordResult.examples} showActions onSave={lookup.handleSave} onSkip={lookup.dismiss} />}
       </BottomSheet>
       <Toast message={toast.message} type={toast.type} visible={toast.visible}

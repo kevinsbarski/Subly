@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { colors, fonts, fontSize, spacing } from '@/constants/design';
+import { colors, fonts, fontSize } from '@/constants/design';
 
 describe('WordCard Component', () => {
   it('exports WordCard component', async () => {
@@ -13,7 +13,7 @@ describe('WordCard Component', () => {
     expect(wordCardStyles).toBeDefined();
     expect(wordCardStyles.title).toBeDefined();
     expect(wordCardStyles.definition).toBeDefined();
-    expect(wordCardStyles.hebrewText).toBeDefined();
+    expect(wordCardStyles.targetText).toBeDefined();
     expect(wordCardStyles.separator).toBeDefined();
   });
 
@@ -24,15 +24,39 @@ describe('WordCard Component', () => {
     expect(wordCardStyles.title.fontSize).toBe(fontSize.xxl);
   });
 
-  it('hebrew text uses hebrew font and hebrew text color', async () => {
+  it('target text uses target text color', async () => {
     const { wordCardStyles } = await import('@/components/WordCard');
-    expect(wordCardStyles.hebrewText.fontFamily).toBe(fonts.hebrew);
-    expect(wordCardStyles.hebrewText.color).toBe(colors.textHebrew);
+    expect(wordCardStyles.targetText.color).toBe(colors.textTarget);
   });
 
-  it('hebrew text has writingDirection rtl', async () => {
+  it('CRITICAL-2: targetWord static style has no hardcoded RTL writingDirection', async () => {
     const { wordCardStyles } = await import('@/components/WordCard');
-    expect(wordCardStyles.hebrewText.writingDirection).toBe('rtl');
+    expect(wordCardStyles.targetWord).not.toHaveProperty('writingDirection');
+  });
+
+  it('CRITICAL-2: targetWord static style has no hardcoded textAlign right', async () => {
+    const { wordCardStyles } = await import('@/components/WordCard');
+    expect(wordCardStyles.targetWord).not.toHaveProperty('textAlign');
+  });
+
+  it('CRITICAL-2: targetWord static style has no hardcoded fontFamily', async () => {
+    const { wordCardStyles } = await import('@/components/WordCard');
+    expect(wordCardStyles.targetWord).not.toHaveProperty('fontFamily');
+  });
+
+  it('CRITICAL-2: targetText static style has no hardcoded RTL writingDirection', async () => {
+    const { wordCardStyles } = await import('@/components/WordCard');
+    expect(wordCardStyles.targetText).not.toHaveProperty('writingDirection');
+  });
+
+  it('CRITICAL-2: targetText static style has no hardcoded textAlign right', async () => {
+    const { wordCardStyles } = await import('@/components/WordCard');
+    expect(wordCardStyles.targetText).not.toHaveProperty('textAlign');
+  });
+
+  it('CRITICAL-2: targetText static style has no hardcoded fontFamily', async () => {
+    const { wordCardStyles } = await import('@/components/WordCard');
+    expect(wordCardStyles.targetText).not.toHaveProperty('fontFamily');
   });
 
   it('separator uses border color from design tokens', async () => {

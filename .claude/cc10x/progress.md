@@ -13,6 +13,11 @@ BUILD (Phase 5 — COMPLETE)
 - [ ] Phase 6: Polish (7 tasks) — Empty states, loading, errors, icon, animations, manual input, onboarding
 
 ## Completed
+- [x] REM-FIX Onboarding+Settings error handling: 5 fixes (2 CRITICAL + 3 HIGH) — try/catch in handleStart, handleSwap, handleNext, saveLanguagePair, markOnboardingComplete, setLanguagePairFn; Toast added to 3 screens; 2 new strings — 387/387 tests, tsc clean
+- [x] Onboarding + Settings + Fonts BUILD: 12 new files, 3 modified — LanguageTile, LanguagePickerGrid, LanguagePairDisplay, onboarding screens (source/target), settings screen, settings/language, OnboardingScreenStyles, SettingsScreenStyles, font loading with try/catch, gear icon in Home, 3 new test files — 379/379 tests, tsc clean
+- [x] REM-FIX Multi-Language Code Review: 5 fixes (2 CRITICAL + 3 HIGH) — SQL injection, hardcoded RTL, hook scoping, COLLATE NOCASE — 346/346 tests, tsc clean
+- [x] Multi-Language Phases 1-8: DB migration, types, LanguageContext, GPT dynamic prompts, cache scoping, component renames, textParser Unicode, quiz direction rename, strings templates, 16 test updates — 333/333 tests, 52 files
+- [x] Tap hint banner on OCR result screen — strings.tapToTranslate, hintBanner/hintText styles, Reanimated fade-out on first word tap (wf:59)
 - [x] Plan saved: screenshot-relationship-fix -- docs/plans/2026-04-10-screenshot-relationship-fix.md (3 phases, 7 tasks, ON DELETE SET NULL)
 - [x] Home redesign BUILD — OrbitingSpark, StatsRow, ScanCircle, FloatingOrb update, HomeScreen rewrite, wordService statusCounts, useRecentScreenshots statusCounts, design tokens, HomeScreenStyles rewrite (all 9 plan tasks)
 - [x] Home redesign plan saved — docs/plans/2026-04-10-home-redesign-plan.md (S3 Mini Nebula, 5 phases, 9 tasks)
@@ -58,6 +63,19 @@ BUILD (Phase 5 — COMPLETE)
 - [x] Phase 2.9: Toast + useToast (src/components/Toast.tsx + src/hooks/useToast.ts) — 84+27 lines, auto-dismiss
 
 ## Verification
+- `CI=true npx vitest run` -> exit 0 (387/387 tests passed, 58 test files) [REM-FIX Onboarding+Settings error handling]
+- `npx tsc --noEmit --skipLibCheck` -> exit 0 (zero TS errors) [REM-FIX Onboarding+Settings error handling]
+- `CI=true npx vitest run` -> exit 0 (379/379 tests passed, 55 test files) [Onboarding + Settings BUILD]
+- `npx tsc --noEmit --skipLibCheck` -> exit 0 (zero TS errors) [Onboarding + Settings BUILD]
+- All files under 150 lines (max: app/(tabs)/index.tsx at 148 lines)
+- `CI=true npx vitest run` -> exit 0 (346/346 tests passed, 52 test files) [REM-FIX Multi-Language Code Review]
+- `npx tsc --noEmit --skipLibCheck` -> exit 0 (zero TS errors) [REM-FIX Multi-Language Code Review]
+- `CI=true npx vitest run` -> exit 0 (333/333 tests passed, 52 test files) [Multi-Language Phases 1-8]
+- `npx tsc --noEmit --skipLibCheck` -> exit 0 (zero new TS errors) [Multi-Language Phases 1-8]
+- All files under 150 lines (max: schema.ts & useQuiz.ts at 149)
+- `CI=true npx vitest run` -> exit 0 (323/323 tests passed, 51 test files) [Hint Banner wf:59]
+- `npx tsc --noEmit --skipLibCheck` -> exit 0 (zero TS errors) [Hint Banner wf:59]
+- ocr-result.tsx at 124 lines, OCRResultScreenStyles.ts at 67 lines (both under 150)
 - `CI=true npx vitest run` -> exit 0 (304/304 tests passed, 49 test files) [Home Redesign BUILD]
 - `npx tsc --noEmit --skipLibCheck` -> exit 0 (zero TS errors) [Home Redesign BUILD]
 - All home redesign files under 150 lines (max: ScanCircle.tsx at 109 lines)

@@ -13,7 +13,7 @@ describe('PhraseListItem Component', () => {
     expect(phraseListItemStyles).toBeDefined();
     expect(phraseListItemStyles.container).toBeDefined();
     expect(phraseListItemStyles.originalText).toBeDefined();
-    expect(phraseListItemStyles.hebrewText).toBeDefined();
+    expect(phraseListItemStyles.targetText).toBeDefined();
   });
 
   it('original text uses primary color and body font', async () => {
@@ -23,11 +23,10 @@ describe('PhraseListItem Component', () => {
     expect(phraseListItemStyles.originalText.fontSize).toBe(fontSize.md);
   });
 
-  it('hebrew text uses RTL writing direction and hebrew font', async () => {
+  it('target text uses target font and target color', async () => {
     const { phraseListItemStyles } = await import('@/components/PhraseListItem');
-    expect(phraseListItemStyles.hebrewText.writingDirection).toBe('rtl');
-    expect(phraseListItemStyles.hebrewText.fontFamily).toBe(fonts.hebrew);
-    expect(phraseListItemStyles.hebrewText.color).toBe(colors.textHebrew);
+    expect(phraseListItemStyles.targetText.fontFamily).toBe(fonts.target);
+    expect(phraseListItemStyles.targetText.color).toBe(colors.textTarget);
   });
 
   it('container uses correct vertical spacing', async () => {

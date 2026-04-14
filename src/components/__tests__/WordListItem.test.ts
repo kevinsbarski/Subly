@@ -12,27 +12,31 @@ describe('WordListItem Component', () => {
     const { wordListItemStyles } = await import('@/components/WordListItem');
     expect(wordListItemStyles).toBeDefined();
     expect(wordListItemStyles.container).toBeDefined();
-    expect(wordListItemStyles.wordText).toBeDefined();
-    expect(wordListItemStyles.hebrewText).toBeDefined();
+    expect(wordListItemStyles.primaryText).toBeDefined();
+    expect(wordListItemStyles.secondaryText).toBeDefined();
     expect(wordListItemStyles.row).toBeDefined();
   });
 
-  it('word text uses primary color and body font', async () => {
+  it('primary text uses primary color and body font', async () => {
     const { wordListItemStyles } = await import('@/components/WordListItem');
-    expect(wordListItemStyles.wordText.color).toBe(colors.textPrimary);
-    expect(wordListItemStyles.wordText.fontFamily).toBe(fonts.body);
-    expect(wordListItemStyles.wordText.fontSize).toBe(fontSize.lg);
+    expect(wordListItemStyles.primaryText.color).toBe(colors.textPrimary);
+    expect(wordListItemStyles.primaryText.fontFamily).toBe(fonts.body);
+    expect(wordListItemStyles.primaryText.fontSize).toBe(fontSize.lg);
   });
 
-  it('hebrew text uses RTL writing direction', async () => {
+  it('secondary text uses target color', async () => {
     const { wordListItemStyles } = await import('@/components/WordListItem');
-    expect(wordListItemStyles.hebrewText.writingDirection).toBe('rtl');
-    expect(wordListItemStyles.hebrewText.fontFamily).toBe(fonts.hebrew);
-    expect(wordListItemStyles.hebrewText.color).toBe(colors.textHebrew);
+    expect(wordListItemStyles.secondaryText.color).toBe(colors.textTarget);
   });
 
   it('container uses correct vertical spacing', async () => {
     const { wordListItemStyles } = await import('@/components/WordListItem');
     expect(wordListItemStyles.container.paddingVertical).toBe(spacing.md);
+  });
+
+  it('row uses horizontal layout', async () => {
+    const { wordListItemStyles } = await import('@/components/WordListItem');
+    expect(wordListItemStyles.row.flexDirection).toBe('row');
+    expect(wordListItemStyles.row.justifyContent).toBe('space-between');
   });
 });

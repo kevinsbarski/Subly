@@ -1,6 +1,6 @@
 // src/screens/MultipleChoiceScreenStyles.ts — Multiple choice quiz screen styles
 import { StyleSheet } from 'react-native';
-import { colors, fonts, fontSize, spacing, radii } from '@/constants/design';
+import { colors, fonts, fontSize, spacing } from '@/constants/design';
 
 export const mcScreenStyles = StyleSheet.create({
   header: {
@@ -43,13 +43,11 @@ export const mcScreenStyles = StyleSheet.create({
     color: colors.textPrimary,
     textAlign: 'center',
   },
-  questionTextHe: {
+  questionTextTarget: {
     fontSize: fontSize.hero,
     fontWeight: '700',
-    fontFamily: fonts.hebrew,
-    color: colors.textHebrew,
+    color: colors.textTarget,
     textAlign: 'center',
-    writingDirection: 'rtl',
   },
   optionsContainer: {
     gap: spacing.md,

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { colors, fonts, fontSize } from '@/constants/design';
+import { colors, fonts } from '@/constants/design';
 
 describe('PhraseCard Component', () => {
   it('exports PhraseCard component', async () => {
@@ -13,7 +13,7 @@ describe('PhraseCard Component', () => {
     expect(phraseCardStyles).toBeDefined();
     expect(phraseCardStyles.header).toBeDefined();
     expect(phraseCardStyles.originalText).toBeDefined();
-    expect(phraseCardStyles.hebrewText).toBeDefined();
+    expect(phraseCardStyles.targetText).toBeDefined();
     expect(phraseCardStyles.contextNote).toBeDefined();
   });
 
@@ -23,15 +23,10 @@ describe('PhraseCard Component', () => {
     expect(phraseCardStyles.header.fontFamily).toBe(fonts.body);
   });
 
-  it('hebrew text uses hebrew font', async () => {
+  it('target text uses target font and target color', async () => {
     const { phraseCardStyles } = await import('@/components/PhraseCard');
-    expect(phraseCardStyles.hebrewText.fontFamily).toBe(fonts.hebrew);
-    expect(phraseCardStyles.hebrewText.color).toBe(colors.textHebrew);
-  });
-
-  it('hebrew text has writingDirection rtl', async () => {
-    const { phraseCardStyles } = await import('@/components/PhraseCard');
-    expect(phraseCardStyles.hebrewText.writingDirection).toBe('rtl');
+    expect(phraseCardStyles.targetText.fontFamily).toBe(fonts.target);
+    expect(phraseCardStyles.targetText.color).toBe(colors.textTarget);
   });
 
   it('context note uses muted text color and italic', async () => {

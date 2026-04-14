@@ -4,6 +4,8 @@ import { View, Text, Pressable, StyleSheet } from 'react-native';
 import type { Word } from '@/types/database';
 import { colors, fonts, fontSize, spacing } from '@/constants/design';
 import { StatusBadge } from '@/components/StatusBadge';
+import { useLanguage } from '@/hooks/useLanguage';
+import { getLanguageConfig } from '@/constants/languages';
 
 interface WordListItemProps {
   word: Word;
@@ -12,6 +14,17 @@ interface WordListItemProps {
 }
 
 export function WordListItem({ word, onPress, onLongPress }: WordListItemProps) {
+  const { sourceLang } = useLanguage();
+
+  const isMatch = word.source_lang === sourceLang;
+  const primaryText = isMatch ? word.word : (word.word_target || word.translation);
+  const secondaryText = isMatch ? (word.word_target || word.translation) : word.word;
+
+  const primaryLangCode = isMatch ? word.source_lang : word.target_lang;
+  const secondaryLangCode = isMatch ? word.target_lang : word.source_lang;
+  const primaryCfg = getLanguageConfig(primaryLangCode);
+  const secondaryCfg = getLanguageConfig(secondaryLangCode);
+
   return (
     <Pressable
       style={wordListItemStyles.container}
@@ -19,11 +32,17 @@ export function WordListItem({ word, onPress, onLongPress }: WordListItemProps) 
       onLongPress={onLongPress}
     >
       <View style={wordListItemStyles.row}>
-        <View style={wordListItemStyles.textCol}>
-          <Text style={wordListItemStyles.wordText}>{word.word}</Text>
-          <Text style={wordListItemStyles.hebrewText}>{word.word_he || word.translation_he}</Text>
+        <View style={wordListItemStyles.leftCol}>
+          <Text style={[wordListItemStyles.primaryText, primaryCfg?.isRtl && {
+            writingDirection: 'rtl', fontFamily: primaryCfg.fontFamily,
+          }]}>{primaryText}</Text>
+          <StatusBadge status={word.status} />
         </View>
-        <StatusBadge status={word.status} />
+        <Text style={[wordListItemStyles.secondaryText, {
+          fontFamily: secondaryCfg?.fontFamily ?? fonts.body,
+          writingDirection: secondaryCfg?.isRtl ? 'rtl' : 'ltr',
+          textAlign: 'right',
+        }]}>{secondaryText}</Text>
       </View>
     </Pressable>
   );
@@ -39,21 +58,22 @@ export const wordListItemStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  textCol: {
+  leftCol: {
     flex: 1,
-    marginRight: spacing.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginRight: spacing.md,
   },
-  wordText: {
+  primaryText: {
     fontSize: fontSize.lg,
     fontFamily: fonts.body,
     fontWeight: '600',
     color: colors.textPrimary,
+    flexShrink: 1,
   },
-  hebrewText: {
-    fontSize: fontSize.sm,
-    fontFamily: fonts.hebrew,
-    color: colors.textHebrew,
-    writingDirection: 'rtl',
-    marginTop: spacing.xs,
+  secondaryText: {
+    fontSize: fontSize.md,
+    color: colors.textTarget,
   },
 });

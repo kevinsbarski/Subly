@@ -4,15 +4,17 @@ import { Pressable, Text, View, ScrollView, StyleSheet, Platform } from 'react-n
 import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { colors, fonts, fontSize, spacing, radii, shadows } from '@/constants/design';
 import { strings } from '@/constants/strings';
+import { useLanguage } from '@/hooks/useLanguage';
 
 interface FlashcardProps {
   word: string;
-  wordHe?: string;
-  translationHe: string;
-  definitionEn: string;
+  wordTarget?: string;
+  translation: string;
+  definition: string;
 }
 
-export function Flashcard({ word, wordHe, translationHe, definitionEn }: FlashcardProps) {
+export function Flashcard({ word, wordTarget, translation, definition }: FlashcardProps) {
+  const { targetConfig } = useLanguage();
   const rotation = useSharedValue(0);
   const isFlipped = useSharedValue(false);
 
@@ -31,6 +33,12 @@ export function Flashcard({ word, wordHe, translationHe, definitionEn }: Flashca
     backfaceVisibility: 'hidden',
   }));
 
+  const targetTextStyle = {
+    fontFamily: targetConfig.fontFamily,
+    writingDirection: targetConfig.isRtl ? 'rtl' as const : 'ltr' as const,
+    textAlign: 'center' as const,
+  };
+
   return (
     <Pressable onPress={handleFlip} style={flashcardStyles.cardContainer}>
       <Animated.View
@@ -46,11 +54,11 @@ export function Flashcard({ word, wordHe, translationHe, definitionEn }: Flashca
       >
         <ScrollView contentContainerStyle={flashcardStyles.backContent}
           bounces={false} showsVerticalScrollIndicator={false}>
-          <Text style={flashcardStyles.hebrewWord}>
-            {wordHe || translationHe.split(/[,;.]/)[0].trim()}
+          <Text style={[flashcardStyles.targetWord, targetTextStyle]}>
+            {wordTarget || translation.split(/[,;.]/)[0].trim()}
           </Text>
           <View style={flashcardStyles.divider} />
-          <Text style={flashcardStyles.definitionText}>{definitionEn}</Text>
+          <Text style={flashcardStyles.definitionText}>{definition}</Text>
         </ScrollView>
       </Animated.View>
     </Pressable>
@@ -77,7 +85,7 @@ export const flashcardStyles = StyleSheet.create({
   front: {},
   back: {},
   wordText: { fontSize: fontSize.hero, fontWeight: '700', fontFamily: fonts.body, color: colors.textPrimary, textAlign: 'center' },
-  hebrewWord: { fontSize: fontSize.hero, fontWeight: '800', fontFamily: fonts.hebrew, color: colors.textHebrew, textAlign: 'center', writingDirection: 'rtl', marginBottom: spacing.sm },
+  targetWord: { fontSize: fontSize.hero, fontWeight: '800', fontFamily: fonts.target, color: colors.textTarget, textAlign: 'center', marginBottom: spacing.sm },
   definitionText: { fontSize: fontSize.md, fontFamily: fonts.body, color: colors.textSecondary, textAlign: 'center', marginTop: spacing.sm },
   tapHint: { fontSize: fontSize.xs, fontFamily: fonts.body, color: colors.textMuted, marginTop: spacing.lg },
   backContent: { alignItems: 'center', paddingVertical: spacing.sm },

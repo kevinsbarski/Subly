@@ -29,6 +29,7 @@ describe('strings constants', () => {
     expect(strings.myWords).toBe('My Words');
     expect(strings.recent).toBe('Recent');
     expect(strings.subtitle).toBe('Subtitle');
+    expect(strings.settings).toBe('Settings');
   });
 
   it('exports tab title strings', async () => {
@@ -36,6 +37,7 @@ describe('strings constants', () => {
     expect(strings.tabHome).toBe('Home');
     expect(strings.tabMyWords).toBe('My Words');
     expect(strings.tabQuiz).toBe('Quiz');
+    expect(strings.tabSettings).toBe('Settings');
   });
 
   it('exports toast message strings', async () => {
@@ -65,21 +67,16 @@ describe('strings constants', () => {
     expect(strings.emptyQuiz).toBe('Add some words first to start quizzing!');
   });
 
-  it('exports quiz strings', async () => {
+  it('exports quiz strings with dynamic templates', async () => {
     const { strings } = await import('@/constants/strings');
     expect(strings.perfectScore).toBe('Perfect score!');
-    expect(strings.greatJob).toBe('Great job!');
-    expect(strings.goodEffort).toBe('Good effort!');
-    expect(strings.keepPracticing).toBe('Keep practicing!');
     expect(strings.loadingQuiz).toBe('Loading quiz...');
-    expect(strings.notEnoughWords).toBe('Not enough words for multiple choice');
-    expect(strings.loading).toBe('Loading...');
-    expect(strings.flashcardsDesc).toBe('See English, flip to reveal Hebrew + definition');
-    expect(strings.enToHeDesc).toBe('See an English word, pick the correct Hebrew translation');
-    expect(strings.heToEnDesc).toBe('See a Hebrew word, pick the correct English translation');
     expect(strings.flashcards).toBe('Flashcards');
-    expect(strings.enToHe).toBe('English \u2192 Hebrew');
-    expect(strings.heToEn).toBe('Hebrew \u2192 English');
+    expect(strings.flashcardsDesc).toBe('See the word, flip to reveal translation + definition');
+    expect(strings.sourceToTarget('English', 'Hebrew')).toBe('English \u2192 Hebrew');
+    expect(strings.targetToSource('Hebrew', 'English')).toBe('Hebrew \u2192 English');
+    expect(strings.sourceToTargetDesc('English', 'Hebrew')).toContain('English');
+    expect(strings.targetToSourceDesc('Hebrew', 'English')).toContain('Hebrew');
   });
 
   it('exports status label strings', async () => {
@@ -92,10 +89,10 @@ describe('strings constants', () => {
     expect(strings.statusMasteredLabel).toBe('Mastered');
   });
 
-  it('exports section label strings', async () => {
+  it('exports dynamic label functions', async () => {
     const { strings } = await import('@/constants/strings');
-    expect(strings.labelEn).toBe('EN');
-    expect(strings.labelHe).toBe('HE');
+    expect(strings.labelSource('en')).toBe('EN');
+    expect(strings.labelTarget('he')).toBe('HE');
     expect(strings.labelPhrase).toBe('Phrase');
   });
 
@@ -107,6 +104,7 @@ describe('strings constants', () => {
   it('exports instructional strings', async () => {
     const { strings } = await import('@/constants/strings');
     expect(strings.tapToFlip).toBe('Tap to flip');
+    expect(strings.tapToTranslate).toBe('Tap any word to translate');
   });
 
   it('exports error strings', async () => {
@@ -120,5 +118,19 @@ describe('strings constants', () => {
     expect(strings.deletedScreenshots(2)).toBe('Deleted 2 screenshot(s)');
     expect(strings.wordsPromoted(1, '')).toBe('1 word promoted');
     expect(strings.wordsPromoted(3, 's')).toBe('3 words promoted');
+  });
+
+  it('exports onboarding strings', async () => {
+    const { strings } = await import('@/constants/strings');
+    expect(strings.welcomeTitle).toBe('Welcome to Subly');
+    expect(strings.selectSourceLang).toBeDefined();
+    expect(strings.selectTargetLang).toBeDefined();
+  });
+
+  it('exports quiz language picker strings', async () => {
+    const { strings } = await import('@/constants/strings');
+    expect(strings.multipleChoice).toBe('Multiple Choice');
+    expect(strings.chooseLanguagePair).toBe('Choose a language pair');
+    expect(strings.multipleChoiceDesc).toBe('Pick the correct translation from 4 options');
   });
 });

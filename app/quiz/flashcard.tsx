@@ -6,12 +6,14 @@ import { ScreenContainer } from '@/components/ScreenContainer';
 import { Flashcard } from '@/components/Flashcard';
 import { QuizSummary } from '@/components/QuizSummary';
 import { useQuiz } from '@/hooks/useQuiz';
+import { useLanguage } from '@/hooks/useLanguage';
 import { flashcardScreenStyles as s } from '@/screens/FlashcardScreenStyles';
 import { strings } from '@/constants/strings';
 
 export default function FlashcardScreen() {
   const router = useRouter();
-  const quiz = useQuiz('flashcard');
+  const { sourceLang, targetLang } = useLanguage();
+  const quiz = useQuiz('flashcard', 'source_to_target', sourceLang, targetLang);
   const [isAnswering, setIsAnswering] = useState(false);
 
   const handleAnswer = useCallback(async (correct: boolean) => {
@@ -38,7 +40,7 @@ export default function FlashcardScreen() {
     return (
       <ScreenContainer scrollable>
         <QuizSummary score={quiz.score} total={quiz.totalQuestions}
-          promotions={quiz.promotions}
+          promotions={quiz.promotions} failedWords={quiz.failedWords} direction="source_to_target"
           onPlayAgain={() => router.replace('/quiz/flashcard')}
           onGoBack={() => router.back()} />
       </ScreenContainer>
@@ -57,9 +59,9 @@ export default function FlashcardScreen() {
       <View style={s.cardArea}>
         {quiz.currentWord && (
           <Flashcard word={quiz.currentWord.word}
-            wordHe={quiz.currentWord.word_he}
-            translationHe={quiz.currentWord.translation_he}
-            definitionEn={quiz.currentWord.definition_en} />
+            wordTarget={quiz.currentWord.word_target}
+            translation={quiz.currentWord.translation}
+            definition={quiz.currentWord.definition} />
         )}
       </View>
       <View style={s.answerButtons}>

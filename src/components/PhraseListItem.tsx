@@ -1,8 +1,9 @@
 // src/components/PhraseListItem.tsx — Phrase row for FlatList in My Words
 import React from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { Text, Pressable, StyleSheet } from 'react-native';
 import type { Phrase } from '@/types/database';
 import { colors, fonts, fontSize, spacing } from '@/constants/design';
+import { useLanguage } from '@/hooks/useLanguage';
 
 interface PhraseListItemProps {
   phrase: Phrase;
@@ -11,6 +12,7 @@ interface PhraseListItemProps {
 }
 
 export function PhraseListItem({ phrase, onPress, onLongPress }: PhraseListItemProps) {
+  const { targetConfig } = useLanguage();
   return (
     <Pressable
       style={phraseListItemStyles.container}
@@ -20,8 +22,11 @@ export function PhraseListItem({ phrase, onPress, onLongPress }: PhraseListItemP
       <Text style={phraseListItemStyles.originalText} numberOfLines={2}>
         {phrase.original_text}
       </Text>
-      <Text style={phraseListItemStyles.hebrewText} numberOfLines={1}>
-        {phrase.translation_he}
+      <Text style={[phraseListItemStyles.targetText, {
+        fontFamily: targetConfig.fontFamily,
+        writingDirection: targetConfig.isRtl ? 'rtl' : 'ltr',
+      }]} numberOfLines={1}>
+        {phrase.translation}
       </Text>
       {phrase.context_note ? (
         <Text style={phraseListItemStyles.contextNote} numberOfLines={1}>
@@ -43,11 +48,10 @@ export const phraseListItemStyles = StyleSheet.create({
     color: colors.textPrimary,
     lineHeight: 22,
   },
-  hebrewText: {
+  targetText: {
     fontSize: fontSize.sm,
-    fontFamily: fonts.hebrew,
-    color: colors.textHebrew,
-    writingDirection: 'rtl',
+    fontFamily: fonts.target,
+    color: colors.textTarget,
     marginTop: spacing.xs,
   },
   contextNote: {

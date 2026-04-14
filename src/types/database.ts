@@ -12,10 +12,12 @@ export interface Word {
   id: string;
   screenshot_id: string | null;
   word: string;
-  word_he: string;
-  definition_en: string;
-  translation_he: string;
+  word_target: string;
+  definition: string;
+  translation: string;
   examples: string; // JSON string of string[]
+  source_lang: string;
+  target_lang: string;
   status: 'new' | 'learning' | 'mastered';
   created_at: string;
 }
@@ -26,8 +28,10 @@ export interface Phrase {
   id: string;
   screenshot_id: string | null;
   original_text: string;
-  translation_he: string;
+  translation: string;
   context_note: string | null;
+  source_lang: string;
+  target_lang: string;
   created_at: string;
 }
 

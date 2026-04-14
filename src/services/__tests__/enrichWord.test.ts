@@ -1,9 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { enrichWord } from '@/services/enrichWord';
 
+const mockGetFirstAsync = vi.fn().mockResolvedValue(null);
 vi.mock('@/db/database', () => ({
   getDatabase: () => Promise.resolve({
-    getFirstAsync: () => Promise.resolve(null),
+    getFirstAsync: mockGetFirstAsync,
   }),
 }));
 
@@ -22,8 +23,9 @@ function mockOkResponse(payload: object) {
 }
 
 const VALID_GPT = {
-  definition_en: 'Present everywhere',
-  translation_he: 'נפוץ',
+  word_target: 'omnipr\u00e9sent',
+  definition: 'Present everywhere',
+  translation: 'Pr\u00e9sent partout',
   examples: ['example 1', 'example 2'],
 };
 
@@ -52,8 +54,8 @@ describe('enrichWord', () => {
     mockFetch.mockResolvedValueOnce(mockOkResponse(VALID_GPT));
     const result = await enrichWord('ubiquitous', 'context');
 
-    expect(result.definition_en).toBe('Present everywhere');
-    expect(result.translation_he).toBe('נפוץ');
+    expect(result.definition).toBe('Present everywhere');
+    expect(result.translation).toBe('Pr\u00e9sent partout');
     expect(result.examples).toEqual(['example 1', 'example 2']);
     expect(result.from_cache).toBe(false);
   });
@@ -73,8 +75,17 @@ describe('enrichWord', () => {
       .mockResolvedValueOnce(mockOkResponse(VALID_GPT));
 
     const result = await enrichWord('test', 'context');
-    expect(result.definition_en).toBe('Present everywhere');
+    expect(result.definition).toBe('Present everywhere');
     expect(mockFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('includes language names in prompt when provided', async () => {
+    mockFetch.mockResolvedValueOnce(mockOkResponse(VALID_GPT));
+    await enrichWord('test', 'context', 'en', 'fr', 'English', 'French');
+
+    const body = JSON.parse(mockFetch.mock.calls[0][1].body);
+    expect(body.messages[0].content).toContain('English');
+    expect(body.messages[0].content).toContain('French');
   });
 
   it('includes Authorization header with API key', async () => {
@@ -93,5 +104,14 @@ describe('enrichWord', () => {
     const [, options] = mockFetch.mock.calls[0];
     expect(options.signal).toBeDefined();
     expect(options.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it('HIGH-3: cache lookup SQL has COLLATE NOCASE on word column, not at end', async () => {
+    mockGetFirstAsync.mockResolvedValueOnce(null);
+    mockFetch.mockResolvedValueOnce(mockOkResponse(VALID_GPT));
+    await enrichWord('test', 'context', 'en', 'he', 'English', 'Hebrew');
+    // The DB cache lookup should have COLLATE NOCASE right after word = ?
+    const sql = mockGetFirstAsync.mock.calls[0][0] as string;
+    expect(sql).toMatch(/word\s*=\s*\?\s*COLLATE\s+NOCASE\s+AND\s+source_lang/i);
   });
 });

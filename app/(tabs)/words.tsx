@@ -13,6 +13,7 @@ import { Toast } from '@/components/Toast';
 import { useWords } from '@/hooks/useWords';
 import { usePhrases } from '@/hooks/usePhrases';
 import { useToast } from '@/hooks/useToast';
+import { useLanguage } from '@/hooks/useLanguage';
 import type { Word, Phrase } from '@/types/database';
 import { wordsScreenStyles as styles } from '@/screens/WordsScreenStyles';
 import { strings } from '@/constants/strings';
@@ -21,8 +22,9 @@ const TABS = ['Words', 'Phrases'];
 
 export default function WordsScreen() {
   const [activeTab, setActiveTab] = useState(0);
-  const { words, isLoading: wordsLoading, error: wordsError, refresh: refreshWords, deleteWord, updateStatus } = useWords();
-  const { phrases, isLoading: phrasesLoading, error: phrasesError, refresh: refreshPhrases, deletePhrase } = usePhrases();
+  const { sourceLang, targetLang } = useLanguage();
+  const { words, isLoading: wordsLoading, error: wordsError, refresh: refreshWords, deleteWord, updateStatus } = useWords(sourceLang, targetLang);
+  const { phrases, isLoading: phrasesLoading, error: phrasesError, refresh: refreshPhrases, deletePhrase } = usePhrases(sourceLang, targetLang);
   const { toast, showToast, hideToast } = useToast();
   const [selectedWord, setSelectedWord] = useState<Word | null>(null);
   const [selectedPhrase, setSelectedPhrase] = useState<Phrase | null>(null);
@@ -104,12 +106,12 @@ export default function WordsScreen() {
       )}
       <BottomSheet visible={!!selectedWord} onDismiss={() => setSelectedWord(null)}>
         {selectedWord && (
-          <WordCard word={selectedWord.word} wordHe={selectedWord.word_he} definitionEn={selectedWord.definition_en} translationHe={selectedWord.translation_he} examples={parseExamples(selectedWord.examples)} status={selectedWord.status} onClose={() => setSelectedWord(null)} />
+          <WordCard word={selectedWord.word} wordTarget={selectedWord.word_target} definition={selectedWord.definition} translation={selectedWord.translation} examples={parseExamples(selectedWord.examples)} status={selectedWord.status} onClose={() => setSelectedWord(null)} />
         )}
       </BottomSheet>
       <BottomSheet visible={!!selectedPhrase} onDismiss={() => setSelectedPhrase(null)}>
         {selectedPhrase && (
-          <PhraseCard originalText={selectedPhrase.original_text} translationHe={selectedPhrase.translation_he} contextNote={selectedPhrase.context_note ?? ''} onClose={() => setSelectedPhrase(null)} />
+          <PhraseCard originalText={selectedPhrase.original_text} translation={selectedPhrase.translation} contextNote={selectedPhrase.context_note ?? ''} onClose={() => setSelectedPhrase(null)} />
         )}
       </BottomSheet>
       <ActionMenu

@@ -51,4 +51,25 @@ export const quizScreenStyles = StyleSheet.create({
   badge: {
     marginLeft: spacing.sm,
   },
+  sheetTitle: {
+    fontSize: fontSize.lg,
+    fontFamily: fonts.body,
+    fontWeight: '700' as const,
+    color: colors.textPrimary,
+    marginBottom: spacing.lg,
+  },
+  pairRow: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.glassBorder,
+  },
+  pairRowText: {
+    fontSize: fontSize.md,
+    fontFamily: fonts.body,
+    color: colors.textPrimary,
+    flex: 1,
+  },
 });

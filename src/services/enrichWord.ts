@@ -17,13 +17,26 @@ function getApiKey(): string {
   return key;
 }
 
-function buildPrompt(word: string, subtitleText: string): string {
-  return `For the English word "${word}" from this subtitle: "${subtitleText}"
+function buildPrompt(
+  word: string,
+  subtitleText: string,
+  sourceLangName: string,
+  targetLangName: string,
+  sourceLangCode: string,
+  targetLangCode: string,
+): string {
+  const context = subtitleText ? `\nContext subtitle: "${subtitleText}"` : '';
+  return `The user's language pair is ${sourceLangName} <-> ${targetLangName}.
+The word is: "${word}"${context}
+
+Detect which language the word is in. If it's ${sourceLangName}, translate to ${targetLangName}. If it's ${targetLangName}, translate to ${sourceLangName}.
+
 Return JSON only:
 {
-  "word_he": "The single Hebrew word translation (e.g. for 'beautiful' return 'יפה')",
-  "definition_en": "1-2 sentence definition in context. If slang, define the slang meaning.",
-  "translation_he": "1-2 sentence Hebrew explanation of the meaning",
+  "detected_language": "${sourceLangCode}" or "${targetLangCode}",
+  "word_target": "The single-word translation in the OTHER language",
+  "definition": "1-2 sentence definition in ${sourceLangName}",
+  "translation": "1-2 sentence explanation in ${targetLangName}",
   "examples": ["example 1", "example 2", "example 3"]
 }`;
 }
@@ -39,6 +52,10 @@ function isRetryable(error: unknown): boolean {
 async function callGPT(
   word: string,
   subtitleText: string,
+  sourceLangName: string,
+  targetLangName: string,
+  sourceLangCode: string,
+  targetLangCode: string,
 ): Promise<EnrichedWord> {
   const apiKey = getApiKey();
   const controller = new AbortController();
@@ -55,7 +72,9 @@ async function callGPT(
       body: JSON.stringify({
         model: 'gpt-5.4-nano',
         temperature: 0,
-        messages: [{ role: 'user', content: buildPrompt(word, subtitleText) }],
+        messages: [
+          { role: 'user', content: buildPrompt(word, subtitleText, sourceLangName, targetLangName, sourceLangCode, targetLangCode) },
+        ],
         response_format: { type: 'json_object' },
       }),
       signal: controller.signal,
@@ -81,14 +100,15 @@ async function callGPT(
     throw new Error('Failed to parse GPT response as JSON');
   }
 
-  if (!parsed.definition_en || !parsed.translation_he) {
+  if (!parsed.definition || !parsed.translation) {
     throw new Error('GPT response missing required fields');
   }
 
   return {
-    word_he: (parsed.word_he as string) ?? '',
-    definition_en: parsed.definition_en as string,
-    translation_he: parsed.translation_he as string,
+    detected_language: (parsed.detected_language as string) ?? undefined,
+    word_target: (parsed.word_target as string) ?? '',
+    definition: parsed.definition as string,
+    translation: parsed.translation as string,
     examples: (parsed.examples as string[]) ?? [],
     from_cache: false,
   };
@@ -97,20 +117,39 @@ async function callGPT(
 export async function enrichWord(
   word: string,
   subtitleText: string,
+  sourceLang = 'en',
+  targetLang = 'he',
+  sourceLangName = 'English',
+  targetLangName = 'Hebrew',
 ): Promise<EnrichedWord> {
-  // Check DB cache first — skip GPT if word already saved
+  // Check DB cache — try both directions (word could be source or target language)
   try {
     const db = await getDatabase();
-    const cached = await db.getFirstAsync<Word>(
-      'SELECT * FROM words WHERE word = ? COLLATE NOCASE',
-      [word],
+    const forward = await db.getFirstAsync<Word>(
+      'SELECT * FROM words WHERE word = ? COLLATE NOCASE AND source_lang = ? AND target_lang = ?',
+      [word, sourceLang, targetLang],
     );
-    if (cached) {
+    if (forward) {
       return {
-        word_he: cached.word_he,
-        definition_en: cached.definition_en,
-        translation_he: cached.translation_he,
-        examples: JSON.parse(cached.examples),
+        detected_language: sourceLang,
+        word_target: forward.word_target,
+        definition: forward.definition,
+        translation: forward.translation,
+        examples: JSON.parse(forward.examples),
+        from_cache: true,
+      };
+    }
+    const reverse = await db.getFirstAsync<Word>(
+      'SELECT * FROM words WHERE word_target = ? COLLATE NOCASE AND source_lang = ? AND target_lang = ?',
+      [word, sourceLang, targetLang],
+    );
+    if (reverse) {
+      return {
+        detected_language: targetLang,
+        word_target: reverse.word,
+        definition: reverse.definition,
+        translation: reverse.translation,
+        examples: JSON.parse(reverse.examples),
         from_cache: true,
       };
     }
@@ -119,9 +158,9 @@ export async function enrichWord(
   }
 
   try {
-    return await callGPT(word, subtitleText);
+    return await callGPT(word, subtitleText, sourceLangName, targetLangName, sourceLang, targetLang);
   } catch (error) {
     if (!isRetryable(error)) throw error;
-    return await callGPT(word, subtitleText);
+    return await callGPT(word, subtitleText, sourceLangName, targetLangName, sourceLang, targetLang);
   }
 }
