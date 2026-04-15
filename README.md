@@ -1,49 +1,84 @@
-# Subly
+<p align="center">
+  <h1 align="center">Subly</h1>
+  <p align="center">Learn vocabulary from the content you watch</p>
+</p>
 
-A vocabulary learning app for picking up new words from subtitle screenshots. Snap a subtitle, tap any word to get its definition and Hebrew translation, save it, and quiz yourself later.
+<p align="center">
+  <img src="https://img.shields.io/badge/Expo-SDK_54-blue?logo=expo" alt="Expo SDK 54" />
+  <img src="https://img.shields.io/badge/React_Native-0.81-61DAFB?logo=react" alt="React Native" />
+  <img src="https://img.shields.io/badge/TypeScript-Strict-3178C6?logo=typescript" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Tests-368_passing-4ade80" alt="Tests" />
+</p>
 
-Built with Expo / React Native. Works in Expo Go — no native build required.
+---
+
+Subly is a personal vocabulary app for learning English↔Hebrew from subtitle screenshots. Snap a subtitle, tap any word to get its definition and translation, save it, and quiz yourself later.
+
+Works in **Expo Go** — no Xcode, no Android Studio, no native build required.
+
+## How It Works
+
+1. **Screenshot** a subtitle from any show or video
+2. **Scan** it with the camera or pick from gallery — Gemini 2.5 Flash extracts the text
+3. **Tap** any word — GPT-5.4 Nano returns the definition, Hebrew translation, and examples
+4. **Save** words to your personal collection
+5. **Quiz** yourself with flashcards or multiple choice (both directions)
 
 ## Features
 
-- **Screenshot OCR** — Pick a photo from gallery or take one with the camera. Gemini 2.5 Flash extracts the subtitle text.
-- **Tap-to-translate** — Tap any word in the extracted subtitle to get its definition, Hebrew translation, and example sentences via GPT-5.4 Nano.
-- **Bidirectional search** — Type in English or Hebrew in the search bar. The app auto-detects the language and translates to the other.
-- **Save words and phrases** — Build your personal vocabulary. Words are deduplicated per language pair.
-- **Flashcard quiz** — 3D flip cards. See the English word, tap to reveal the Hebrew translation and definition.
-- **Multiple choice quiz** — Pick the correct translation from 4 options. Both English→Hebrew and Hebrew→English directions.
-- **Quiz summary** — See which words you missed with correct translations. Pulsing nebula glow for perfect scores.
-- **Nebula theme** — Dark space aesthetic with floating physics-driven orbs, frosted glass cards, and smooth animations.
+| Feature | Description |
+|---------|-------------|
+| **OCR** | Gemini 2.5 Flash vision extracts subtitle text from screenshots |
+| **Word enrichment** | GPT-5.4 Nano provides definition, Hebrew translation, and 3 example sentences |
+| **Bidirectional search** | Type English or Hebrew — auto-detects and translates to the other |
+| **Flashcard quiz** | 3D flip cards with smooth Reanimated animations |
+| **Multiple choice quiz** | 4 options, both English→Hebrew and Hebrew→English |
+| **Quiz review** | Shows missed words with correct translations after each quiz |
+| **Phrase translation** | Translate entire subtitle sentences with context notes |
+| **Tab refresh** | Data syncs instantly when switching between tabs |
 
-## Setup
+## Screenshots
+
+> Add screenshots of the app here
+
+## Quick Start
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) (v18+)
+- [Node.js](https://nodejs.org/) v18+
 - [Expo Go](https://expo.dev/go) on your phone (iOS or Android)
 
-### API Keys
+### API Keys (both free)
 
-You need two API keys (both free):
+| Key | Purpose | Get it at |
+|-----|---------|-----------|
+| **OpenAI** | Word enrichment (GPT-5.4 Nano) | [platform.openai.com/api-keys](https://platform.openai.com/api-keys) |
+| **Google AI** | OCR (Gemini 2.5 Flash, free tier) | [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey) |
 
-1. **OpenAI** — for word enrichment (GPT-5.4 Nano)
-   - Get your key at https://platform.openai.com/api-keys
-
-2. **Google AI** — for OCR (Gemini 2.5 Flash, free tier)
-   - Get your key at https://aistudio.google.com/app/apikey
-
-### Install and Run
+### Install
 
 ```bash
 git clone https://github.com/kevinsbarski/subly.git
 cd subly
-
 npm install
+```
 
-# Create your .env file
+### Configure
+
+```bash
 cp .env.example .env
-# Edit .env and add your API keys
+```
 
+Edit `.env` and add your API keys:
+
+```
+EXPO_PUBLIC_OPENAI_API_KEY=sk-your-key-here
+EXPO_PUBLIC_GOOGLE_AI_API_KEY=your-google-key-here
+```
+
+### Run
+
+```bash
 npx expo start
 ```
 
@@ -51,30 +86,38 @@ Scan the QR code with Expo Go on your phone.
 
 ## Tech Stack
 
-- **Expo SDK 54** / React Native 0.81
-- **expo-router** — file-based routing with tabs
-- **expo-sqlite** — local SQLite database
-- **react-native-reanimated** — animations (3D flip, physics orbs, transitions)
-- **react-native-gesture-handler** — drag/tap gestures
-- **OpenAI API** (GPT-5.4 Nano) — word definitions, translations, bidirectional auto-detect
-- **Google Gemini API** (2.5 Flash) — vision OCR for subtitle extraction
-- **Vitest** — test suite
+| Technology | Purpose |
+|-----------|---------|
+| [Expo SDK 54](https://expo.dev/) | React Native framework |
+| [expo-router](https://docs.expo.dev/router/introduction/) | File-based routing with tabs |
+| [expo-sqlite](https://docs.expo.dev/versions/latest/sdk/sqlite/) | Local SQLite database |
+| [react-native-reanimated](https://docs.swmansion.com/react-native-reanimated/) | Animations (3D flip, physics orbs, transitions) |
+| [react-native-gesture-handler](https://docs.swmansion.com/react-native-gesture-handler/) | Drag and tap gestures |
+| [OpenAI API](https://platform.openai.com/) | Word definitions and translations (GPT-5.4 Nano) |
+| [Google Gemini API](https://ai.google.dev/) | Vision OCR for subtitle extraction (2.5 Flash) |
+| [Vitest](https://vitest.dev/) | Test suite (368 tests) |
 
 ## Project Structure
 
 ```
-app/                    # Screens (expo-router file-based routing)
-  (tabs)/               # Tab screens: Home, My Words, Quiz
-  quiz/                 # Quiz screens: flashcard, multiple-choice
-  ocr-result.tsx        # OCR result with tappable words
+app/
+  (tabs)/                 # Tab screens: Home, My Words, Quiz
+  quiz/                   # Flashcard and multiple-choice quiz
+  ocr-result.tsx          # Tappable subtitle text with word lookup
 src/
-  components/           # UI components
-  hooks/                # Custom React hooks
-  services/             # API calls, business logic
-  db/                   # SQLite schema, migrations, singleton
-  constants/            # Design tokens, strings, language config
-  types/                # TypeScript interfaces
-  utils/                # Pure utility functions
+  components/             # UI components (WordCard, Flashcard, ScanCircle, etc.)
+  hooks/                  # Custom hooks (useQuiz, useWords, useHomeLookup, etc.)
+  services/               # API calls and business logic
+  db/                     # SQLite schema, migrations, singleton
+  constants/              # Design tokens, strings, language config
+  types/                  # TypeScript interfaces
+  utils/                  # Text parser, quiz helpers
+```
+
+## Running Tests
+
+```bash
+npm test
 ```
 
 ## License
