@@ -4,7 +4,7 @@ import { Pressable, Text, View, ScrollView, StyleSheet, Platform } from 'react-n
 import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { colors, fonts, fontSize, spacing, radii, shadows } from '@/constants/design';
 import { strings } from '@/constants/strings';
-import { useLanguage } from '@/hooks/useLanguage';
+import { TARGET_FONT, TARGET_IS_RTL } from '@/constants/languagePair';
 
 interface FlashcardProps {
   word: string;
@@ -14,7 +14,6 @@ interface FlashcardProps {
 }
 
 export function Flashcard({ word, wordTarget, translation, definition }: FlashcardProps) {
-  const { targetConfig } = useLanguage();
   const rotation = useSharedValue(0);
   const isFlipped = useSharedValue(false);
 
@@ -25,31 +24,42 @@ export function Flashcard({ word, wordTarget, translation, definition }: Flashca
 
   const frontStyle = useAnimatedStyle(() => ({
     transform: [{ perspective: 1000 }, { rotateY: `${rotation.value}deg` }],
-    backfaceVisibility: 'hidden',
   }));
 
   const backStyle = useAnimatedStyle(() => ({
     transform: [{ perspective: 1000 }, { rotateY: `${rotation.value + 180}deg` }],
-    backfaceVisibility: 'hidden',
   }));
 
+  // Opacity-based face switching (Fabric compat -- no backfaceVisibility)
+  const frontOpacity = useAnimatedStyle(() => {
+    const normalized = ((rotation.value % 360) + 360) % 360;
+    const showBack = normalized >= 90 && normalized < 270;
+    return { opacity: showBack ? 0 : 1 };
+  });
+
+  const backOpacity = useAnimatedStyle(() => {
+    const normalized = ((rotation.value % 360) + 360) % 360;
+    const showBack = normalized >= 90 && normalized < 270;
+    return { opacity: showBack ? 1 : 0 };
+  });
+
   const targetTextStyle = {
-    fontFamily: targetConfig.fontFamily,
-    writingDirection: targetConfig.isRtl ? 'rtl' as const : 'ltr' as const,
+    fontFamily: TARGET_FONT,
+    writingDirection: TARGET_IS_RTL ? 'rtl' as const : 'ltr' as const,
     textAlign: 'center' as const,
   };
 
   return (
     <Pressable onPress={handleFlip} style={flashcardStyles.cardContainer}>
       <Animated.View
-        style={[flashcardStyles.face, flashcardStyles.front, frontStyle]}
+        style={[flashcardStyles.face, flashcardStyles.front, frontStyle, frontOpacity]}
         renderToHardwareTextureAndroid={Platform.OS === 'android'}
       >
         <Text style={flashcardStyles.wordText}>{word}</Text>
         <Text style={flashcardStyles.tapHint}>{strings.tapToFlip}</Text>
       </Animated.View>
       <Animated.View
-        style={[flashcardStyles.face, flashcardStyles.back, backStyle]}
+        style={[flashcardStyles.face, flashcardStyles.back, backStyle, backOpacity]}
         renderToHardwareTextureAndroid={Platform.OS === 'android'}
       >
         <ScrollView contentContainerStyle={flashcardStyles.backContent}

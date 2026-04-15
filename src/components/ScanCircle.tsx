@@ -2,8 +2,8 @@
 import React, { useCallback, useMemo } from 'react';
 import { View, Text, StyleSheet, Platform } from 'react-native';
 import Animated, {
-  useSharedValue, useAnimatedStyle, withRepeat, withTiming,
-  withSequence, withSpring, runOnJS, Easing, interpolateColor,
+  useSharedValue, withRepeat, withTiming,
+  withSequence, withSpring, runOnJS, Easing,
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { Ionicons } from '@expo/vector-icons';
@@ -11,6 +11,7 @@ import { colors, fonts, fontSize } from '@/constants/design';
 import { strings } from '@/constants/strings';
 import { FloatingOrb } from '@/components/FloatingOrb';
 import { OrbitingSpark } from '@/components/OrbitingSpark';
+import { useScanCircleAnimation } from '@/hooks/useScanCircleAnimation';
 
 export const SCAN_CIRCLE = { RING_SIZE: 170, INNER_INSET: 14 } as const;
 const INNER_SIZE = SCAN_CIRCLE.RING_SIZE - SCAN_CIRCLE.INNER_INSET * 2;
@@ -32,6 +33,9 @@ export function ScanCircle({ onGallery, onCamera, processing = false }: ScanCirc
   const savedRotY = useSharedValue(0);
   const currentFace = useSharedValue(0);
   const glowOpacity = useSharedValue(0);
+
+  const { breathStyle, coinStyle, frontOpacity, backOpacity, flashStyle } =
+    useScanCircleAnimation({ breathScale, wobbleX, wobbleY, flashOpacity, rotX, rotY, glowOpacity });
 
   React.useEffect(() => {
     breathScale.value = withRepeat(
@@ -57,17 +61,14 @@ export function ScanCircle({ onGallery, onCamera, processing = false }: ScanCirc
         rotX.value = savedRotX.value - e.translationY * DRAG_RATIO;
       })
       .onEnd(() => { 'worklet';
-        // Determine which face is showing using both axes (XOR)
         const ny = ((rotY.value % 360) + 360) % 360;
         const nx = ((rotX.value % 360) + 360) % 360;
         const yFlipped = ny >= 90 && ny < 270;
         const xFlipped = nx >= 90 && nx < 270;
         const showBack = yFlipped !== xFlipped;
-        // Snap Y to nearest 0 or 180
         const tY = showBack ? 180 : 0;
         const dY = ((tY - rotY.value + 180) % 360) - 180;
         rotY.value = withSpring(rotY.value + dY, SNAP_SPRING);
-        // Snap X always back to 0
         const dX = ((0 - rotX.value + 180) % 360) - 180;
         rotX.value = withSpring(rotX.value + dX, SNAP_SPRING);
         glowOpacity.value = withTiming(0, { duration: 300 });
@@ -81,32 +82,6 @@ export function ScanCircle({ onGallery, onCamera, processing = false }: ScanCirc
     return Gesture.Exclusive(pan, tap);
   }, [triggerWobble, onCamera, onGallery, processing,
       rotX, rotY, savedRotX, savedRotY, currentFace, glowOpacity]);
-
-  const breathStyle = useAnimatedStyle(() => ({
-    transform: [{ scaleX: breathScale.value * wobbleX.value }, { scaleY: breathScale.value * wobbleY.value }],
-    borderColor: interpolateColor(glowOpacity.value, [0, 1], [colors.sparkRingBorder, 'rgba(192,132,252,0.55)']),
-  }));
-  const coinStyle = useAnimatedStyle(() => ({
-    transform: [{ perspective: 800 }, { rotateX: `${rotX.value}deg` }, { rotateY: `${rotY.value}deg` }],
-  }));
-  // Face switching based on both X and Y rotation (Fabric compat — no backfaceVisibility)
-  const frontOpacity = useAnimatedStyle(() => {
-    const ny = ((rotY.value % 360) + 360) % 360;
-    const nx = ((rotX.value % 360) + 360) % 360;
-    const yFlipped = ny >= 90 && ny < 270;
-    const xFlipped = nx >= 90 && nx < 270;
-    const showBack = yFlipped !== xFlipped; // XOR — either axis flipped = back face
-    return { opacity: showBack ? 0 : 1 };
-  });
-  const backOpacity = useAnimatedStyle(() => {
-    const ny = ((rotY.value % 360) + 360) % 360;
-    const nx = ((rotX.value % 360) + 360) % 360;
-    const yFlipped = ny >= 90 && ny < 270;
-    const xFlipped = nx >= 90 && nx < 270;
-    const showBack = yFlipped !== xFlipped;
-    return { opacity: showBack ? 1 : 0 };
-  });
-  const flashStyle = useAnimatedStyle(() => ({ opacity: flashOpacity.value }));
 
   return (
     <GestureDetector gesture={gesture}>

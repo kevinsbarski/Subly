@@ -3,7 +3,7 @@ import React from 'react';
 import { Text, Pressable, StyleSheet } from 'react-native';
 import type { Phrase } from '@/types/database';
 import { colors, fonts, fontSize, spacing } from '@/constants/design';
-import { useLanguage } from '@/hooks/useLanguage';
+import { TARGET_FONT, TARGET_IS_RTL } from '@/constants/languagePair';
 
 interface PhraseListItemProps {
   phrase: Phrase;
@@ -12,7 +12,6 @@ interface PhraseListItemProps {
 }
 
 export function PhraseListItem({ phrase, onPress, onLongPress }: PhraseListItemProps) {
-  const { targetConfig } = useLanguage();
   return (
     <Pressable
       style={phraseListItemStyles.container}
@@ -23,8 +22,8 @@ export function PhraseListItem({ phrase, onPress, onLongPress }: PhraseListItemP
         {phrase.original_text}
       </Text>
       <Text style={[phraseListItemStyles.targetText, {
-        fontFamily: targetConfig.fontFamily,
-        writingDirection: targetConfig.isRtl ? 'rtl' : 'ltr',
+        fontFamily: TARGET_FONT,
+        writingDirection: TARGET_IS_RTL ? 'rtl' : 'ltr',
       }]} numberOfLines={1}>
         {phrase.translation}
       </Text>

@@ -1,66 +1,16 @@
 // src/hooks/useQuiz.ts — Quiz engine hook managing full quiz lifecycle
 import { useState, useCallback, useEffect, useMemo } from 'react';
-import type { Word, WordStatus } from '@/types/database';
-import { getWords, updateWordStatus } from '@/services/wordService';
-import {
-  createQuizSession,
-  saveQuizResult,
-  completeQuizSession,
-  getWordCorrectCount,
-} from '@/services/quizService';
+import type { Word } from '@/types/database';
+import { getWords } from '@/services/wordService';
+import { createQuizSession, saveQuizResult, completeQuizSession } from '@/services/quizService';
+import { shuffle, buildOptions, maybePromote } from '@/utils/quizHelpers';
+import type { QuizDirection, QuizOption } from '@/utils/quizHelpers';
 
-export const QUIZ_POOL_SIZE = 10;
-export const PROMOTION_THRESHOLD = 3;
+// Re-export constants and types so existing consumers don't break
+export { QUIZ_POOL_SIZE, PROMOTION_THRESHOLD } from '@/utils/quizHelpers';
+export type { QuizDirection, QuizOption } from '@/utils/quizHelpers';
 
 type QuizMode = 'flashcard' | 'multiple_choice';
-export type QuizDirection = 'source_to_target' | 'target_to_source';
-
-export interface QuizOption {
-  wordId: string;
-  displayLabel: string;
-  correct: boolean;
-}
-
-function shuffle<T>(arr: T[]): T[] {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-function getLabel(w: Word, direction: QuizDirection): string {
-  if (direction === 'target_to_source') return w.word;
-  return w.word_target || w.translation;
-}
-
-function buildOptions(current: Word, pool: Word[], direction: QuizDirection): QuizOption[] {
-  const currentLabel = getLabel(current, direction);
-  const distractors = shuffle(
-    pool.filter((w) => w.id !== current.id && getLabel(w, direction) !== currentLabel),
-  ).slice(0, 3);
-  const options: QuizOption[] = [
-    { wordId: current.id, displayLabel: currentLabel, correct: true },
-    ...distractors.map((w) => ({
-      wordId: w.id,
-      displayLabel: getLabel(w, direction),
-      correct: false,
-    })),
-  ];
-  return shuffle(options);
-}
-
-async function maybePromote(wordId: string, currentStatus: WordStatus): Promise<WordStatus | null> {
-  if (currentStatus === 'mastered') return null;
-  const count = await getWordCorrectCount(wordId);
-  const next: WordStatus = currentStatus === 'new' ? 'learning' : 'mastered';
-  if (count >= PROMOTION_THRESHOLD) {
-    await updateWordStatus(wordId, next);
-    return next;
-  }
-  return null;
-}
 
 export function useQuiz(
   mode: QuizMode,
@@ -87,7 +37,7 @@ export function useQuiz(
           if (direction === 'source_to_target' && !w.word_target.trim()) return false;
           return true;
         });
-        const pool = shuffle(eligible).slice(0, QUIZ_POOL_SIZE);
+        const pool = shuffle(eligible).slice(0, 10);
         if (cancelled) return;
         setWords(pool);
         if (pool.length > 0) {
@@ -103,7 +53,7 @@ export function useQuiz(
       }
     })();
     return () => { cancelled = true; };
-  }, [mode, sourceLang, targetLang]);
+  }, [mode, direction, sourceLang, targetLang]);
 
   const currentWord = words[index] ?? null;
   const isComplete = !isLoading && (words.length === 0 || index >= words.length);

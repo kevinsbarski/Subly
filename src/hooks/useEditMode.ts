@@ -23,10 +23,13 @@ export function useEditMode(onComplete: () => void, showToast: (msg: string, typ
     try {
       for (const id of selectedIds) await deleteScreenshot(id);
       showToast(strings.deletedScreenshots(selectedIds.size), 'success');
-    } catch { showToast(strings.failedToDelete, 'error'); }
-    setSelectedIds(new Set());
-    setEditMode(false);
-    onComplete();
+    } catch {
+      showToast(strings.failedToDelete, 'error');
+    } finally {
+      setSelectedIds(new Set());
+      setEditMode(false);
+      onComplete();
+    }
   }, [selectedIds, showToast, onComplete]);
 
   const exitEdit = useCallback(() => {

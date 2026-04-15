@@ -11,15 +11,6 @@ vi.mock('@/services/enrichPhrase', () => ({
     translation: 'test', context_note: 'test',
   }),
 }));
-// Mock useLanguage
-vi.mock('@/hooks/useLanguage', () => ({
-  useLanguage: () => ({
-    sourceLang: 'en',
-    targetLang: 'he',
-    sourceConfig: { name: 'English', fontFamily: 'Exo2', isRtl: false },
-    targetConfig: { name: 'Hebrew', fontFamily: 'NotoSansHebrew', isRtl: true },
-  }),
-}));
 
 describe('useWordLookup hook', () => {
   it('exports useWordLookup hook', async () => {

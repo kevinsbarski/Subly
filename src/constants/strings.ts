@@ -20,21 +20,17 @@ export const strings = {
   savePhrase: 'Save phrase',
   closeButton: 'X',
   backToQuiz: 'Back to Quiz',
-  continueButton: 'Continue',
-  getStarted: 'Get Started',
 
   // Screen/section titles
   quiz: 'Quiz',
   myWords: 'My Words',
   recent: 'Recent',
   subtitle: 'Subtitle',
-  settings: 'Settings',
 
   // Tab titles
   tabHome: 'Home',
   tabMyWords: 'My Words',
   tabQuiz: 'Quiz',
-  tabSettings: 'Settings',
 
   // Toast messages
   wordSaved: 'Word saved!',
@@ -71,16 +67,15 @@ export const strings = {
   flashcardsDesc: 'See the word, flip to reveal translation + definition',
   flashcards: 'Flashcards',
   multipleChoice: 'Multiple Choice',
-  chooseLanguagePair: 'Choose a language pair',
   multipleChoiceDesc: 'Pick the correct translation from 4 options',
 
-  // Dynamic quiz labels (replace static en/he)
+  // Dynamic quiz labels
   sourceToTarget: (s: string, t: string): string => `${s} \u2192 ${t}`,
   targetToSource: (t: string, s: string): string => `${t} \u2192 ${s}`,
   sourceToTargetDesc: (s: string, t: string): string => `See a ${s} word, pick the correct ${t} translation`,
   targetToSourceDesc: (t: string, s: string): string => `See a ${t} word, pick the correct ${s} translation`,
 
-  // Dynamic labels (replace static EN/HE)
+  // Dynamic labels
   labelSource: (code: string): string => code.toUpperCase(),
   labelTarget: (code: string): string => code.toUpperCase(),
   labelPhrase: 'Phrase',
@@ -110,25 +105,16 @@ export const strings = {
   deletedScreenshots: (n: number): string => `Deleted ${n} screenshot(s)`,
   wordsPromoted: (n: number, s: string): string => `${n} word${s} promoted`,
 
-  // Onboarding
-  welcomeTitle: 'Welcome to Subly',
-  welcomeSubtitle: 'Learn vocabulary from subtitles in any language',
-  selectSourceLang: "I'm learning from...",
-  selectTargetLang: 'I speak...',
-  onboardingSourceSub: 'What language are the subtitles in?',
-  onboardingTargetSub: 'Choose your native language',
-  startLearning: 'Start Learning',
   autoBadge: 'Auto',
 
-  // Settings
-  changeLanguage: 'Change Language',
-  languagePair: 'Language Pair',
-  learningFrom: 'Learning from',
-  translatingTo: 'Translating to',
-  appVersion: 'App Version',
-  swapLanguages: 'Swap',
+  // Word status actions
+  markAsLearning: 'Mark as Learning',
+  markAsMastered: 'Mark as Mastered',
 
-  // Error handling (onboarding + settings)
-  failedToSaveLanguage: 'Failed to save language settings',
-  failedToCompleteSetup: 'Failed to complete setup. Please try again.',
+  // Quiz stats
+  wordsAvailable: (n: number): string => `${n} words available`,
+  needMoreWords: 'Need 4+ words in a language pair',
+
+  // OCR loading
+  lookingUp: 'Looking up...',
 } as const;

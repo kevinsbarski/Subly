@@ -42,8 +42,8 @@ async function runMigrations(
     if (wordsDdl?.sql && wordsDdl.sql.includes('word_he')) {
       await database.execAsync(MIGRATE_MULTI_LANG);
     }
-  } catch {
-    // Fresh install or already migrated — safe to ignore
+  } catch (e) {
+    console.warn('Multi-lang migration skipped:', e instanceof Error ? e.message : e);
   }
 
   // Migration: Change FK to ON DELETE SET NULL for words and phrases
@@ -76,7 +76,7 @@ async function runMigrations(
       }
       await database.execAsync('PRAGMA foreign_keys = ON;');
     }
-  } catch {
-    // Fresh install or already migrated — safe to ignore
+  } catch (e) {
+    console.warn('FK migration skipped:', e instanceof Error ? e.message : e);
   }
 }

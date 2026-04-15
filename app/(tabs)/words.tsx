@@ -1,6 +1,7 @@
 // app/(tabs)/words.tsx — My Words screen with Words/Phrases tabs
 import React, { useState, useCallback } from 'react';
 import { View, FlatList, Text } from 'react-native';
+import { useFocusEffect } from 'expo-router';
 import { ScreenContainer } from '@/components/ScreenContainer';
 import { TabSwitcher } from '@/components/TabSwitcher';
 import { WordListItem } from '@/components/WordListItem';
@@ -13,7 +14,7 @@ import { Toast } from '@/components/Toast';
 import { useWords } from '@/hooks/useWords';
 import { usePhrases } from '@/hooks/usePhrases';
 import { useToast } from '@/hooks/useToast';
-import { useLanguage } from '@/hooks/useLanguage';
+import { SOURCE_LANG, TARGET_LANG } from '@/constants/languagePair';
 import type { Word, Phrase } from '@/types/database';
 import { wordsScreenStyles as styles } from '@/screens/WordsScreenStyles';
 import { strings } from '@/constants/strings';
@@ -22,21 +23,22 @@ const TABS = ['Words', 'Phrases'];
 
 export default function WordsScreen() {
   const [activeTab, setActiveTab] = useState(0);
-  const { sourceLang, targetLang } = useLanguage();
-  const { words, isLoading: wordsLoading, error: wordsError, refresh: refreshWords, deleteWord, updateStatus } = useWords(sourceLang, targetLang);
-  const { phrases, isLoading: phrasesLoading, error: phrasesError, refresh: refreshPhrases, deletePhrase } = usePhrases(sourceLang, targetLang);
+  const { words, isLoading: wordsLoading, error: wordsError, refresh: refreshWords, deleteWord, updateStatus } = useWords(SOURCE_LANG, TARGET_LANG);
+  const { phrases, isLoading: phrasesLoading, error: phrasesError, refresh: refreshPhrases, deletePhrase } = usePhrases(SOURCE_LANG, TARGET_LANG);
   const { toast, showToast, hideToast } = useToast();
   const [selectedWord, setSelectedWord] = useState<Word | null>(null);
   const [selectedPhrase, setSelectedPhrase] = useState<Phrase | null>(null);
   const [actionTarget, setActionTarget] = useState<{ type: 'word'; item: Word } | { type: 'phrase'; item: Phrase } | null>(null);
 
+  useFocusEffect(useCallback(() => { refreshWords(); refreshPhrases(); }, [refreshWords, refreshPhrases]));
+
   const handleWordActions = useCallback((word: Word) => {
     return [
-      { label: 'Mark as Learning', onPress: async () => {
+      { label: strings.markAsLearning, onPress: async () => {
         try { await updateStatus(word.id, 'learning'); showToast(strings.markedAsLearning); }
         catch { showToast(strings.failedToUpdateStatus, 'error'); }
       } },
-      { label: 'Mark as Mastered', onPress: async () => {
+      { label: strings.markAsMastered, onPress: async () => {
         try { await updateStatus(word.id, 'mastered'); showToast(strings.markedAsMastered); }
         catch { showToast(strings.failedToUpdateStatus, 'error'); }
       } },
@@ -57,7 +59,7 @@ export default function WordsScreen() {
   }, [deletePhrase, showToast]);
 
   const parseExamples = (json: string): string[] => {
-    try { return JSON.parse(json); } catch { return []; }
+    try { const parsed = JSON.parse(json); return Array.isArray(parsed) ? parsed : []; } catch { return []; }
   };
 
   const renderSeparator = () => <View style={styles.separator} />;

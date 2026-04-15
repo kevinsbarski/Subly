@@ -6,8 +6,7 @@ import { ScreenContainer } from '@/components/ScreenContainer';
 import { ChoiceButton } from '@/components/ChoiceButton';
 import { QuizSummary } from '@/components/QuizSummary';
 import { useQuiz } from '@/hooks/useQuiz';
-import { useLanguage } from '@/hooks/useLanguage';
-import { getLanguageConfig } from '@/constants/languages';
+import { SOURCE_LANG, TARGET_LANG, TARGET_FONT, TARGET_IS_RTL } from '@/constants/languagePair';
 import type { QuizDirection } from '@/hooks/useQuiz';
 import { mcScreenStyles as s } from '@/screens/MultipleChoiceScreenStyles';
 import { strings } from '@/constants/strings';
@@ -16,29 +15,16 @@ const FEEDBACK_DELAY_MS = 2000;
 
 export default function MultipleChoiceScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ direction?: string; sourceLang?: string; targetLang?: string }>();
+  const params = useLocalSearchParams<{ direction?: string }>();
   const direction: QuizDirection = params.direction === 'target_to_source' ? 'target_to_source' : 'source_to_target';
 
-  // Use route params if provided, fallback to context
-  const { sourceLang: ctxSource, targetLang: ctxTarget } = useLanguage();
-  const sourceLang = params.sourceLang || ctxSource;
-  const targetLang = params.targetLang || ctxTarget;
-
-  // Derive config from params, not context
-  const srcConfig = getLanguageConfig(sourceLang);
-  const tgtConfig = getLanguageConfig(targetLang);
-  const sourceIsRtl = srcConfig?.isRtl ?? false;
-  const targetIsRtl = tgtConfig?.isRtl ?? false;
-  const sourceFont = srcConfig?.fontFamily ?? 'Exo2';
-  const targetFont = tgtConfig?.fontFamily ?? 'Exo2';
-
-  const quiz = useQuiz('multiple_choice', direction, sourceLang, targetLang);
+  const quiz = useQuiz('multiple_choice', direction, SOURCE_LANG, TARGET_LANG);
   const isReverse = direction === 'target_to_source';
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [answered, setAnswered] = useState(false);
 
-  const choiceIsRtl = isReverse ? false : targetIsRtl;
-  const choiceFont = isReverse ? sourceFont : targetFont;
+  const choiceIsRtl = isReverse ? false : TARGET_IS_RTL;
+  const choiceFont = isReverse ? 'Exo2' : TARGET_FONT;
 
   useEffect(() => { setSelectedIdx(null); setAnswered(false); }, [quiz.questionIndex]);
 
@@ -51,10 +37,9 @@ export default function MultipleChoiceScreen() {
   useEffect(() => {
     if (!answered || selectedIdx === null) return;
     const isCorrect = quiz.options[selectedIdx]?.correct ?? false;
-    const timer = setTimeout(() => {
-      quiz.answerQuestion(isCorrect);
-      setSelectedIdx(null);
-      setAnswered(false);
+    const timer = setTimeout(async () => {
+      try { await quiz.answerQuestion(isCorrect); } catch { /* handled in hook */ }
+      finally { setSelectedIdx(null); setAnswered(false); }
     }, FEEDBACK_DELAY_MS);
     return () => clearTimeout(timer);
   }, [answered, selectedIdx, quiz]);
@@ -87,7 +72,7 @@ export default function MultipleChoiceScreen() {
       <ScreenContainer scrollable>
         <QuizSummary score={quiz.score} total={quiz.totalQuestions}
           promotions={quiz.promotions} failedWords={quiz.failedWords} direction={direction}
-          onPlayAgain={() => router.replace({ pathname: '/quiz/multiple-choice', params: { direction, sourceLang, targetLang } })}
+          onPlayAgain={() => router.replace({ pathname: '/quiz/multiple-choice', params: { direction } })}
           onGoBack={() => router.back()} />
       </ScreenContainer>
     );
@@ -98,8 +83,8 @@ export default function MultipleChoiceScreen() {
     : (quiz.currentWord?.word || '');
   const questionStyle = isReverse
     ? [s.questionTextTarget, {
-        fontFamily: targetFont,
-        writingDirection: targetIsRtl ? 'rtl' as const : 'ltr' as const,
+        fontFamily: TARGET_FONT,
+        writingDirection: TARGET_IS_RTL ? 'rtl' as const : 'ltr' as const,
       }]
     : [s.questionText];
 

@@ -13,7 +13,7 @@ import { BottomSheet } from '@/components/BottomSheet';
 import { Toast } from '@/components/Toast';
 import { useToast } from '@/hooks/useToast';
 import { useWordLookup } from '@/hooks/useWordLookup';
-import { useLanguage } from '@/hooks/useLanguage';
+import { SOURCE_LANG, TARGET_LANG } from '@/constants/languagePair';
 import { saveWord } from '@/services/wordService';
 import { savePhrase } from '@/services/phraseService';
 import { ocrResultStyles as styles } from '@/screens/OCRResultScreenStyles';
@@ -24,7 +24,6 @@ export default function OCRResultScreen() {
   const { text, screenshotId } = useLocalSearchParams<{ text: string; screenshotId: string }>();
   const router = useRouter();
   const { toast, showToast, hideToast } = useToast();
-  const { sourceLang, targetLang } = useLanguage();
   const { isLoading, wordResult, phraseResult, lookupWord, lookupPhrase, clearResult, error } =
     useWordLookup();
   const [savedWords, setSavedWords] = useState<Set<string>>(new Set());
@@ -48,7 +47,7 @@ export default function OCRResultScreen() {
     if (!wordResult) return;
     try {
       await saveWord(currentWord, wordResult.definition, wordResult.translation,
-        wordResult.examples, screenshotId, wordResult.word_target, sourceLang, targetLang);
+        wordResult.examples, screenshotId, wordResult.word_target, SOURCE_LANG, TARGET_LANG);
       setSavedWords((prev) => new Set(prev).add(currentWord.toLowerCase()));
       showToast(strings.wordSaved, 'success');
       clearResult();
@@ -61,7 +60,7 @@ export default function OCRResultScreen() {
     if (!phraseResult) return;
     try {
       await savePhrase(phraseResult.originalText, phraseResult.translation,
-        phraseResult.context_note, screenshotId, sourceLang, targetLang);
+        phraseResult.context_note, screenshotId, SOURCE_LANG, TARGET_LANG);
       showToast(strings.phraseSaved, 'success');
       clearResult();
     } catch {
@@ -102,7 +101,7 @@ export default function OCRResultScreen() {
         {isLoading && (
           <View style={styles.loadingRow}>
             <ActivityIndicator color={colors.primary} />
-            <Text style={styles.loadingText}>Looking up...</Text>
+            <Text style={styles.loadingText}>{strings.lookingUp}</Text>
           </View>
         )}
         {wordResult && (

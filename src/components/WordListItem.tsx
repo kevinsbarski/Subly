@@ -4,8 +4,7 @@ import { View, Text, Pressable, StyleSheet } from 'react-native';
 import type { Word } from '@/types/database';
 import { colors, fonts, fontSize, spacing } from '@/constants/design';
 import { StatusBadge } from '@/components/StatusBadge';
-import { useLanguage } from '@/hooks/useLanguage';
-import { getLanguageConfig } from '@/constants/languages';
+import { SOURCE_LANG, TARGET_FONT, TARGET_IS_RTL } from '@/constants/languagePair';
 
 interface WordListItemProps {
   word: Word;
@@ -14,16 +13,13 @@ interface WordListItemProps {
 }
 
 export function WordListItem({ word, onPress, onLongPress }: WordListItemProps) {
-  const { sourceLang } = useLanguage();
-
-  const isMatch = word.source_lang === sourceLang;
+  const isMatch = word.source_lang === SOURCE_LANG;
   const primaryText = isMatch ? word.word : (word.word_target || word.translation);
   const secondaryText = isMatch ? (word.word_target || word.translation) : word.word;
 
-  const primaryLangCode = isMatch ? word.source_lang : word.target_lang;
-  const secondaryLangCode = isMatch ? word.target_lang : word.source_lang;
-  const primaryCfg = getLanguageConfig(primaryLangCode);
-  const secondaryCfg = getLanguageConfig(secondaryLangCode);
+  // Primary is source (LTR), secondary is target (RTL Hebrew)
+  const primaryIsTarget = !isMatch;
+  const secondaryIsTarget = isMatch;
 
   return (
     <Pressable
@@ -33,14 +29,15 @@ export function WordListItem({ word, onPress, onLongPress }: WordListItemProps) 
     >
       <View style={wordListItemStyles.row}>
         <View style={wordListItemStyles.leftCol}>
-          <Text style={[wordListItemStyles.primaryText, primaryCfg?.isRtl && {
-            writingDirection: 'rtl', fontFamily: primaryCfg.fontFamily,
+          <Text style={[wordListItemStyles.primaryText, primaryIsTarget && {
+            writingDirection: TARGET_IS_RTL ? 'rtl' as const : 'ltr' as const,
+            fontFamily: TARGET_FONT,
           }]}>{primaryText}</Text>
           <StatusBadge status={word.status} />
         </View>
         <Text style={[wordListItemStyles.secondaryText, {
-          fontFamily: secondaryCfg?.fontFamily ?? fonts.body,
-          writingDirection: secondaryCfg?.isRtl ? 'rtl' : 'ltr',
+          fontFamily: secondaryIsTarget ? TARGET_FONT : fonts.body,
+          writingDirection: secondaryIsTarget && TARGET_IS_RTL ? 'rtl' : 'ltr',
           textAlign: 'right',
         }]}>{secondaryText}</Text>
       </View>

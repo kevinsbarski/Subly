@@ -2,8 +2,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { Screenshot } from '@/types/database';
 import { getRecentScreenshots } from '@/services/screenshotService';
-import { getWordCount, getWordStatusCounts } from '@/services/wordService';
-import { useLanguage } from '@/hooks/useLanguage';
+import { getWordStatusCounts } from '@/services/wordService';
+import { SOURCE_LANG, TARGET_LANG } from '@/constants/languagePair';
 
 interface StatusCounts {
   saved: number;
@@ -12,9 +12,7 @@ interface StatusCounts {
 }
 
 export function useRecentScreenshots() {
-  const { sourceLang, targetLang } = useLanguage();
   const [screenshots, setScreenshots] = useState<Screenshot[]>([]);
-  const [wordCount, setWordCount] = useState(0);
   const [statusCounts, setStatusCounts] = useState<StatusCounts>({ saved: 0, mastered: 0, learning: 0 });
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -23,13 +21,11 @@ export function useRecentScreenshots() {
     setIsLoading(true);
     setError(null);
     try {
-      const [shots, count, counts] = await Promise.all([
+      const [shots, counts] = await Promise.all([
         getRecentScreenshots(10),
-        getWordCount(),
-        getWordStatusCounts(sourceLang, targetLang),
+        getWordStatusCounts(SOURCE_LANG, TARGET_LANG),
       ]);
       setScreenshots(shots);
-      setWordCount(count);
       setStatusCounts(counts);
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'Failed to load data';
@@ -38,9 +34,9 @@ export function useRecentScreenshots() {
     } finally {
       setIsLoading(false);
     }
-  }, [sourceLang, targetLang]);
+  }, []);
 
   useEffect(() => { refresh(); }, [refresh]);
 
-  return { screenshots, wordCount, statusCounts, isLoading, error, refresh };
+  return { screenshots, statusCounts, isLoading, error, refresh };
 }

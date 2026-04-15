@@ -7,7 +7,7 @@ import { strings } from '@/constants/strings';
 import { GlassCard } from '@/components/GlassCard';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Button } from '@/components/Button';
-import { useLanguage } from '@/hooks/useLanguage';
+import { SOURCE_LANG, TARGET_LANG, TARGET_FONT, TARGET_IS_RTL } from '@/constants/languagePair';
 
 interface WordCardProps {
   word: string;
@@ -26,11 +26,10 @@ export function WordCard({
   word, wordTarget, definition, translation, examples,
   status, onClose, showActions, onSave, onSkip,
 }: WordCardProps) {
-  const { sourceLang, targetLang, targetConfig } = useLanguage();
   const targetStyle = {
-    fontFamily: targetConfig.fontFamily,
-    writingDirection: targetConfig.isRtl ? 'rtl' as const : 'ltr' as const,
-    textAlign: targetConfig.isRtl ? 'right' as const : 'left' as const,
+    fontFamily: TARGET_FONT,
+    writingDirection: TARGET_IS_RTL ? 'rtl' as const : 'ltr' as const,
+    textAlign: TARGET_IS_RTL ? 'right' as const : 'left' as const,
   };
 
   return (
@@ -49,9 +48,9 @@ export function WordCard({
       {wordTarget ? (
         <Text style={[wordCardStyles.targetWord, targetStyle]}>{wordTarget}</Text>
       ) : null}
-      <Text style={wordCardStyles.label}>{strings.labelSource(sourceLang)}</Text>
+      <Text style={wordCardStyles.label}>{strings.labelSource(SOURCE_LANG)}</Text>
       <Text style={wordCardStyles.definition}>{definition}</Text>
-      <Text style={wordCardStyles.label}>{strings.labelTarget(targetLang)}</Text>
+      <Text style={wordCardStyles.label}>{strings.labelTarget(TARGET_LANG)}</Text>
       <Text style={[wordCardStyles.targetText, targetStyle]}>{translation}</Text>
       <View style={wordCardStyles.separator} />
       {examples.map((ex, i) => (

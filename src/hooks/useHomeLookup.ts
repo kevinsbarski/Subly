@@ -2,7 +2,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { Keyboard } from 'react-native';
 import { useWordLookup } from '@/hooks/useWordLookup';
-import { useLanguage } from '@/hooks/useLanguage';
+import { SOURCE_LANG, TARGET_LANG } from '@/constants/languagePair';
 import { saveWord } from '@/services/wordService';
 import { strings } from '@/constants/strings';
 
@@ -10,7 +10,6 @@ export function useHomeLookup(
   showToast: (msg: string, type: 'success' | 'error') => void,
   onSaveComplete?: () => void,
 ) {
-  const { sourceLang, targetLang } = useLanguage();
   const { isLoading, wordResult, error, lookupWord, clearResult } = useWordLookup();
   const [query, setQuery] = useState('');
   const [submittedWord, setSubmittedWord] = useState('');
@@ -37,14 +36,14 @@ export function useHomeLookup(
     if (!wordResult) return;
     try {
       // If user typed in the target language, swap word fields but keep language pair
-      const isReversed = wordResult.detected_language === targetLang;
+      const isReversed = wordResult.detected_language === TARGET_LANG;
       const wordToSave = isReversed ? wordResult.word_target : submittedWord;
       const targetWord = isReversed ? submittedWord : wordResult.word_target;
 
       await saveWord(
         wordToSave, wordResult.definition, wordResult.translation,
         wordResult.examples, undefined, targetWord,
-        sourceLang, targetLang,
+        SOURCE_LANG, TARGET_LANG,
       );
       showToast(wordResult.from_cache ? strings.alreadyInCollection : strings.wordSaved, 'success');
       dismiss();
@@ -52,7 +51,7 @@ export function useHomeLookup(
     } catch {
       showToast(strings.failedToSaveWord, 'error');
     }
-  }, [wordResult, submittedWord, showToast, dismiss, onSaveComplete, sourceLang, targetLang]);
+  }, [wordResult, submittedWord, showToast, dismiss, onSaveComplete]);
 
   const sheetVisible = isLoading || !!wordResult;
 

@@ -5,7 +5,7 @@ import { colors, fonts, fontSize, spacing } from '@/constants/design';
 import { strings } from '@/constants/strings';
 import { GlassCard } from '@/components/GlassCard';
 import { Button } from '@/components/Button';
-import { useLanguage } from '@/hooks/useLanguage';
+import { TARGET_FONT, TARGET_IS_RTL } from '@/constants/languagePair';
 
 interface PhraseCardProps {
   originalText: string;
@@ -20,11 +20,10 @@ export function PhraseCard({
   originalText, translation, contextNote,
   onClose, showSave, onSave,
 }: PhraseCardProps) {
-  const { targetConfig } = useLanguage();
   const targetStyle = {
-    fontFamily: targetConfig.fontFamily,
-    writingDirection: targetConfig.isRtl ? 'rtl' as const : 'ltr' as const,
-    textAlign: targetConfig.isRtl ? 'right' as const : 'left' as const,
+    fontFamily: TARGET_FONT,
+    writingDirection: TARGET_IS_RTL ? 'rtl' as const : 'ltr' as const,
+    textAlign: TARGET_IS_RTL ? 'right' as const : 'left' as const,
   };
 
   return (

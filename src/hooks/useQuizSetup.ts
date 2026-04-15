@@ -2,12 +2,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { getWords, getQuizEligiblePairs } from '@/services/wordService';
 import type { EligiblePair } from '@/services/wordService';
-import { useLanguage } from '@/hooks/useLanguage';
+import { SOURCE_LANG, TARGET_LANG } from '@/constants/languagePair';
 
 export const MIN_WORDS_MC = 4;
 
 export function useQuizSetup() {
-  const { sourceLang, targetLang } = useLanguage();
   const [wordCount, setWordCount] = useState(0);
   const [eligiblePairs, setEligiblePairs] = useState<EligiblePair[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -18,7 +17,7 @@ export function useQuizSetup() {
     setError(null);
     try {
       const [all, pairs] = await Promise.all([
-        getWords(sourceLang, targetLang),
+        getWords(SOURCE_LANG, TARGET_LANG),
         getQuizEligiblePairs(),
       ]);
       const quizPool = all.filter((w) => w.status !== 'mastered');
@@ -31,7 +30,7 @@ export function useQuizSetup() {
     } finally {
       setIsLoading(false);
     }
-  }, [sourceLang, targetLang]);
+  }, []);
 
   useEffect(() => { refresh(); }, [refresh]);
 

@@ -1,10 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { LANGUAGES, getLanguageConfig } from '@/constants/languages';
-import type { LanguageConfig } from '@/constants/languages';
 
 describe('Language Registry', () => {
-  it('exports at least 20 supported languages', () => {
-    expect(LANGUAGES.length).toBeGreaterThanOrEqual(20);
+  it('exports exactly 2 languages (en, he)', () => {
+    expect(LANGUAGES.length).toBe(2);
   });
 
   it('each language has required fields', () => {
@@ -28,14 +27,6 @@ describe('Language Registry', () => {
     expect(he!.isRtl).toBe(true);
   });
 
-  it('Latin-script languages reuse Exo2 font', () => {
-    const latinCodes = ['es', 'fr', 'de', 'it', 'pt', 'tr', 'pl', 'nl', 'sv'];
-    for (const code of latinCodes) {
-      const lang = LANGUAGES.find((l) => l.code === code);
-      expect(lang?.fontFamily).toBe('Exo2');
-    }
-  });
-
   it('getLanguageConfig returns config for valid code', () => {
     const config = getLanguageConfig('en');
     expect(config).toBeDefined();
@@ -47,22 +38,18 @@ describe('Language Registry', () => {
     expect(config).toBeUndefined();
   });
 
-  it('CJK languages have correct scripts', () => {
-    const ja = LANGUAGES.find((l) => l.code === 'ja');
-    const ko = LANGUAGES.find((l) => l.code === 'ko');
-    const zh = LANGUAGES.find((l) => l.code === 'zh');
-    expect(ja?.script).toBe('cjk');
-    expect(ko?.script).toBe('cjk');
-    expect(zh?.script).toBe('cjk');
-  });
-
-  it('Arabic is RTL', () => {
-    const ar = LANGUAGES.find((l) => l.code === 'ar');
-    expect(ar?.isRtl).toBe(true);
-  });
-
   it('all language codes are unique', () => {
     const codes = LANGUAGES.map((l) => l.code);
     expect(new Set(codes).size).toBe(codes.length);
+  });
+
+  it('English uses Exo2 font', () => {
+    const en = getLanguageConfig('en');
+    expect(en?.fontFamily).toBe('Exo2');
+  });
+
+  it('Hebrew uses NotoSansHebrew font', () => {
+    const he = getLanguageConfig('he');
+    expect(he?.fontFamily).toBe('NotoSansHebrew');
   });
 });

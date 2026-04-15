@@ -1,9 +1,8 @@
 // app/(tabs)/index.tsx — Home screen: S3 Mini Nebula centered design
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { View, Text, ScrollView, Pressable, Platform, KeyboardAvoidingView, ActivityIndicator, Keyboard } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { ScanCircle } from '@/components/ScanCircle';
 import { StatsRow } from '@/components/StatsRow';
 import { WordSearchBar } from '@/components/WordSearchBar';
@@ -29,6 +28,8 @@ export default function HomeScreen() {
   const edit = useEditMode(refresh, showToast);
   const lookup = useHomeLookup(showToast, refresh);
 
+  useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
+
   const processImage = async (getImage: () => Promise<PickResult | null>) => {
     setProcessing(true);
     try {
@@ -51,11 +52,6 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <View style={{ alignItems: 'flex-end', paddingVertical: 4 }}>
-        <Pressable onPress={() => router.push('/settings')} hitSlop={8}>
-          <Ionicons name="settings-outline" size={22} color={colors.primary} />
-        </Pressable>
-      </View>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         onStartShouldSetResponder={() => { Keyboard.dismiss(); return false; }}>
         <View style={styles.contentCenter}>

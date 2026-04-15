@@ -6,14 +6,13 @@ import { ScreenContainer } from '@/components/ScreenContainer';
 import { Flashcard } from '@/components/Flashcard';
 import { QuizSummary } from '@/components/QuizSummary';
 import { useQuiz } from '@/hooks/useQuiz';
-import { useLanguage } from '@/hooks/useLanguage';
+import { SOURCE_LANG, TARGET_LANG } from '@/constants/languagePair';
 import { flashcardScreenStyles as s } from '@/screens/FlashcardScreenStyles';
 import { strings } from '@/constants/strings';
 
 export default function FlashcardScreen() {
   const router = useRouter();
-  const { sourceLang, targetLang } = useLanguage();
-  const quiz = useQuiz('flashcard', 'source_to_target', sourceLang, targetLang);
+  const quiz = useQuiz('flashcard', 'source_to_target', SOURCE_LANG, TARGET_LANG);
   const [isAnswering, setIsAnswering] = useState(false);
 
   const handleAnswer = useCallback(async (correct: boolean) => {

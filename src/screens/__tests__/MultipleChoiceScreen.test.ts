@@ -47,28 +47,19 @@ describe('MultipleChoiceScreen styles', () => {
     expect(mod.mcScreenStyles.progressText).toBeDefined();
   });
 
-  it('multiple-choice screen reads sourceLang/targetLang from route params', async () => {
+  it('multiple-choice screen uses hardcoded languagePair constants', async () => {
     const fs = await import('fs');
     const path = await import('path');
     const screenSrc = fs.readFileSync(
       path.resolve(process.cwd(), 'app/quiz/multiple-choice.tsx'),
       'utf8',
     );
-    // useLocalSearchParams must include sourceLang and targetLang types
-    expect(screenSrc).toMatch(/useLocalSearchParams.*sourceLang/s);
-    expect(screenSrc).toMatch(/useLocalSearchParams.*targetLang/s);
-    // params.sourceLang or params.targetLang must be referenced
-    expect(screenSrc).toContain('params.sourceLang');
-    expect(screenSrc).toContain('params.targetLang');
-  });
-
-  it('multiple-choice screen derives config from getLanguageConfig using params', async () => {
-    const fs = await import('fs');
-    const path = await import('path');
-    const screenSrc = fs.readFileSync(
-      path.resolve(process.cwd(), 'app/quiz/multiple-choice.tsx'),
-      'utf8',
-    );
-    expect(screenSrc).toContain('getLanguageConfig');
+    // Must import from languagePair, not useLanguage
+    expect(screenSrc).toContain('languagePair');
+    expect(screenSrc).toContain('SOURCE_LANG');
+    expect(screenSrc).toContain('TARGET_LANG');
+    expect(screenSrc).toContain('TARGET_FONT');
+    expect(screenSrc).not.toContain('useLanguage');
+    expect(screenSrc).not.toContain('getLanguageConfig');
   });
 });

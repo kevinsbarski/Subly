@@ -29,7 +29,6 @@ describe('strings constants', () => {
     expect(strings.myWords).toBe('My Words');
     expect(strings.recent).toBe('Recent');
     expect(strings.subtitle).toBe('Subtitle');
-    expect(strings.settings).toBe('Settings');
   });
 
   it('exports tab title strings', async () => {
@@ -37,7 +36,6 @@ describe('strings constants', () => {
     expect(strings.tabHome).toBe('Home');
     expect(strings.tabMyWords).toBe('My Words');
     expect(strings.tabQuiz).toBe('Quiz');
-    expect(strings.tabSettings).toBe('Settings');
   });
 
   it('exports toast message strings', async () => {
@@ -120,17 +118,26 @@ describe('strings constants', () => {
     expect(strings.wordsPromoted(3, 's')).toBe('3 words promoted');
   });
 
-  it('exports onboarding strings', async () => {
-    const { strings } = await import('@/constants/strings');
-    expect(strings.welcomeTitle).toBe('Welcome to Subly');
-    expect(strings.selectSourceLang).toBeDefined();
-    expect(strings.selectTargetLang).toBeDefined();
-  });
-
-  it('exports quiz language picker strings', async () => {
+  it('exports multiple choice quiz strings', async () => {
     const { strings } = await import('@/constants/strings');
     expect(strings.multipleChoice).toBe('Multiple Choice');
-    expect(strings.chooseLanguagePair).toBe('Choose a language pair');
     expect(strings.multipleChoiceDesc).toBe('Pick the correct translation from 4 options');
+  });
+
+  it('exports word status action strings', async () => {
+    const { strings } = await import('@/constants/strings');
+    expect(strings.markAsLearning).toBe('Mark as Learning');
+    expect(strings.markAsMastered).toBe('Mark as Mastered');
+  });
+
+  it('exports quiz stats strings', async () => {
+    const { strings } = await import('@/constants/strings');
+    expect(strings.wordsAvailable(10)).toBe('10 words available');
+    expect(strings.needMoreWords).toBe('Need 4+ words in a language pair');
+  });
+
+  it('exports OCR loading strings', async () => {
+    const { strings } = await import('@/constants/strings');
+    expect(strings.lookingUp).toBe('Looking up...');
   });
 });
