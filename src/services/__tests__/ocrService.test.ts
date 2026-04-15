@@ -7,7 +7,7 @@ vi.stubGlobal('fetch', mockFetch);
 describe('ocrService', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    process.env.EXPO_PUBLIC_OPENAI_API_KEY = 'test-api-key';
+    process.env.EXPO_PUBLIC_GOOGLE_AI_API_KEY = 'test-google-key';
   });
 
   it('exports extractText function', async () => {
@@ -20,9 +20,9 @@ describe('ocrService', () => {
     mockFetch.mockResolvedValue({
       ok: true,
       json: () => Promise.resolve({
-        choices: [{
-          message: {
-            content: JSON.stringify({ subtitleText: 'Hello world' }),
+        candidates: [{
+          content: {
+            parts: [{ text: 'Hello world' }],
           },
         }],
       }),
@@ -37,9 +37,9 @@ describe('ocrService', () => {
     mockFetch.mockResolvedValue({
       ok: true,
       json: () => Promise.resolve({
-        choices: [{
-          message: {
-            content: JSON.stringify({ subtitleText: null }),
+        candidates: [{
+          content: {
+            parts: [{ text: 'NO_SUBTITLE' }],
           },
         }],
       }),
@@ -54,22 +54,22 @@ describe('ocrService', () => {
     mockFetch.mockResolvedValue({
       ok: false,
       status: 500,
-      json: () => Promise.resolve({}),
+      json: () => Promise.resolve({ error: { message: 'Internal server error' } }),
     });
 
     const { extractText } = await import('@/services/ocrService');
     const result = await extractText('fakeBase64Data');
-    expect(result).toEqual({ text: null, error: 'Vision API error: 500' });
+    expect(result).toEqual({ text: null, error: 'Gemini API error: Internal server error' });
   });
 
   it('returns error when API key is missing', async () => {
-    delete process.env.EXPO_PUBLIC_OPENAI_API_KEY;
+    delete process.env.EXPO_PUBLIC_GOOGLE_AI_API_KEY;
 
     const { extractText } = await import('@/services/ocrService');
     const result = await extractText('fakeBase64Data');
     expect(result).toEqual({
       text: null,
-      error: 'Missing EXPO_PUBLIC_OPENAI_API_KEY in .env',
+      error: 'Missing EXPO_PUBLIC_GOOGLE_AI_API_KEY in .env',
     });
   });
 });

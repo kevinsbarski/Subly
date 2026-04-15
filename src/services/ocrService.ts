@@ -1,7 +1,6 @@
-// src/services/ocrService.ts — OpenAI Vision API subtitle text extraction
+// src/services/ocrService.ts — Gemini 2.5 Flash subtitle text extraction
 
-const API_URL = 'https://api.openai.com/v1/chat/completions';
-const OCR_MODEL = 'gpt-4.1-nano';
+const API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
 const TIMEOUT_MS = 20000;
 
 export interface ExtractTextResult {
@@ -10,9 +9,9 @@ export interface ExtractTextResult {
 }
 
 function getApiKey(): string {
-  const key = process.env.EXPO_PUBLIC_OPENAI_API_KEY ?? '';
+  const key = process.env.EXPO_PUBLIC_GOOGLE_AI_API_KEY ?? '';
   if (!key) {
-    throw new Error('Missing EXPO_PUBLIC_OPENAI_API_KEY in .env');
+    throw new Error('Missing EXPO_PUBLIC_GOOGLE_AI_API_KEY in .env');
   }
   return key;
 }
@@ -29,30 +28,24 @@ export async function extractText(base64: string): Promise<ExtractTextResult> {
       response = await fetch(API_URL, {
         method: 'POST',
         headers: {
-          Authorization: `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
         },
         body: JSON.stringify({
-          model: OCR_MODEL,
-          temperature: 0,
-          max_tokens: 300,
-          messages: [{
-            role: 'user',
-            content: [
+          generationConfig: { temperature: 0, maxOutputTokens: 256 },
+          contents: [{
+            parts: [
               {
-                type: 'text',
-                text: 'Extract the subtitle text visible in this screenshot. Return JSON only: { "subtitleText": "the extracted text" }. If no subtitle text is visible, return { "subtitleText": null }.',
+                inline_data: {
+                  mime_type: 'image/jpeg',
+                  data: base64,
+                },
               },
               {
-                type: 'image_url',
-                image_url: {
-                  url: `data:image/jpeg;base64,${base64}`,
-                  detail: 'low',
-                },
+                text: 'Extract the subtitle text visible in this screenshot. Return ONLY the subtitle text, nothing else. If no subtitle text is visible, return exactly: NO_SUBTITLE',
               },
             ],
           }],
-          response_format: { type: 'json_object' },
         }),
         signal: controller.signal,
       });
@@ -61,23 +54,23 @@ export async function extractText(base64: string): Promise<ExtractTextResult> {
     }
 
     if (!response.ok) {
-      throw new Error(`Vision API error: ${response.status}`);
+      const errorData = await response.json().catch(() => null);
+      const msg = errorData?.error?.message ?? `status ${response.status}`;
+      throw new Error(`Gemini API error: ${msg}`);
     }
 
     const data = await response.json();
-    const content = data?.choices?.[0]?.message?.content;
-    if (!content) {
-      throw new Error('Vision API response missing content');
+    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!text) {
+      throw new Error('Gemini response missing content');
     }
 
-    const parsed = JSON.parse(content);
-    const subtitleText = parsed.subtitleText;
-
-    if (!subtitleText || typeof subtitleText !== 'string') {
+    const trimmed = text.trim();
+    if (trimmed === 'NO_SUBTITLE' || !trimmed) {
       return { text: null };
     }
 
-    return { text: subtitleText.trim() };
+    return { text: trimmed };
   } catch (e) {
     const msg = e instanceof Error ? e.message : 'OCR failed';
     console.error('OCR error:', msg);
