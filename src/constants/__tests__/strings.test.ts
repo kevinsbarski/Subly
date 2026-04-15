@@ -47,11 +47,8 @@ describe('strings constants', () => {
     expect(strings.noSubtitleDetected).toBe('No subtitle text detected');
     expect(strings.failedToProcessImage).toBe('Failed to process image');
     expect(strings.alreadyInCollection).toBe('Already in your collection');
-    expect(strings.markedAsLearning).toBe('Marked as learning');
-    expect(strings.markedAsMastered).toBe('Marked as mastered');
     expect(strings.wordDeleted).toBe('Word deleted');
     expect(strings.phraseDeleted).toBe('Phrase deleted');
-    expect(strings.failedToUpdateStatus).toBe('Failed to update status');
     expect(strings.failedToDeleteWord).toBe('Failed to delete word');
     expect(strings.failedToDeletePhrase).toBe('Failed to delete phrase');
     expect(strings.failedToSavePhrase).toBe('Failed to save phrase');
@@ -75,16 +72,6 @@ describe('strings constants', () => {
     expect(strings.targetToSource('Hebrew', 'English')).toBe('Hebrew \u2192 English');
     expect(strings.sourceToTargetDesc('English', 'Hebrew')).toContain('English');
     expect(strings.targetToSourceDesc('Hebrew', 'English')).toContain('Hebrew');
-  });
-
-  it('exports status label strings', async () => {
-    const { strings } = await import('@/constants/strings');
-    expect(strings.statusSaved).toBe('saved');
-    expect(strings.statusMastered).toBe('mastered');
-    expect(strings.statusLearning).toBe('learning');
-    expect(strings.statusNew).toBe('New');
-    expect(strings.statusLearningLabel).toBe('Learning');
-    expect(strings.statusMasteredLabel).toBe('Mastered');
   });
 
   it('exports dynamic label functions', async () => {
@@ -114,20 +101,14 @@ describe('strings constants', () => {
     const { strings } = await import('@/constants/strings');
     expect(strings.deleteCount(3)).toBe('Delete (3)');
     expect(strings.deletedScreenshots(2)).toBe('Deleted 2 screenshot(s)');
-    expect(strings.wordsPromoted(1, '')).toBe('1 word promoted');
-    expect(strings.wordsPromoted(3, 's')).toBe('3 words promoted');
+    expect(strings.wordsSaved(1)).toBe('1 word saved');
+    expect(strings.wordsSaved(5)).toBe('5 words saved');
   });
 
   it('exports multiple choice quiz strings', async () => {
     const { strings } = await import('@/constants/strings');
     expect(strings.multipleChoice).toBe('Multiple Choice');
     expect(strings.multipleChoiceDesc).toBe('Pick the correct translation from 4 options');
-  });
-
-  it('exports word status action strings', async () => {
-    const { strings } = await import('@/constants/strings');
-    expect(strings.markAsLearning).toBe('Mark as Learning');
-    expect(strings.markAsMastered).toBe('Mark as Mastered');
   });
 
   it('exports quiz stats strings', async () => {

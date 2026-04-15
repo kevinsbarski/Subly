@@ -3,7 +3,6 @@ import { describe, it, expect, vi } from 'vitest';
 // Mock services to avoid expo-sqlite transitive dependency
 vi.mock('@/services/wordService', () => ({
   getWords: vi.fn().mockResolvedValue([]),
-  updateWordStatus: vi.fn().mockResolvedValue(undefined),
   deleteWord: vi.fn().mockResolvedValue(undefined),
 }));
 
@@ -38,9 +37,4 @@ describe('useWords hook', () => {
     expect(src).toContain('deleteWord');
   });
 
-  it('hook source includes updateStatus capability', async () => {
-    const mod = await import('@/hooks/useWords');
-    const src = mod.useWords.toString();
-    expect(src).toContain('updateStatus');
-  });
 });

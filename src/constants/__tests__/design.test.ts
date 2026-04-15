@@ -23,12 +23,6 @@ describe('Design Tokens (Nebula Theme)', () => {
     expect(colors.glassBorder).toBe('rgba(255,255,255,0.12)');
   });
 
-  it('exports status colors', () => {
-    expect(colors.statusNew).toBe('#f472b6');
-    expect(colors.statusLearning).toBe('#38bdf8');
-    expect(colors.statusMastered).toBe('#4ade80');
-  });
-
   it('exports text colors', () => {
     expect(colors.textPrimary).toBe('rgba(255,255,255,0.85)');
     expect(colors.textSecondary).toBe('rgba(255,255,255,0.6)');

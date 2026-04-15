@@ -40,11 +40,8 @@ export const strings = {
   noSubtitleDetected: 'No subtitle text detected',
   failedToProcessImage: 'Failed to process image',
   alreadyInCollection: 'Already in your collection',
-  markedAsLearning: 'Marked as learning',
-  markedAsMastered: 'Marked as mastered',
   wordDeleted: 'Word deleted',
   phraseDeleted: 'Phrase deleted',
-  failedToUpdateStatus: 'Failed to update status',
   failedToDeleteWord: 'Failed to delete word',
   failedToDeletePhrase: 'Failed to delete phrase',
   failedToSavePhrase: 'Failed to save phrase',
@@ -80,16 +77,6 @@ export const strings = {
   labelTarget: (code: string): string => code.toUpperCase(),
   labelPhrase: 'Phrase',
 
-  // Status labels (lowercase for stats display)
-  statusSaved: 'saved',
-  statusMastered: 'mastered',
-  statusLearning: 'learning',
-
-  // Status labels (capitalized for badges)
-  statusNew: 'New',
-  statusLearningLabel: 'Learning',
-  statusMasteredLabel: 'Mastered',
-
   // Placeholder
   searchPlaceholder: 'Look up a word...',
 
@@ -103,13 +90,9 @@ export const strings = {
   // Dynamic templates
   deleteCount: (n: number): string => `Delete (${n})`,
   deletedScreenshots: (n: number): string => `Deleted ${n} screenshot(s)`,
-  wordsPromoted: (n: number, s: string): string => `${n} word${s} promoted`,
+  wordsSaved: (n: number): string => `${n} word${n === 1 ? '' : 's'} saved`,
 
   autoBadge: 'Auto',
-
-  // Word status actions
-  markAsLearning: 'Mark as Learning',
-  markAsMastered: 'Mark as Mastered',
 
   // Quiz stats
   wordsAvailable: (n: number): string => `${n} words available`,

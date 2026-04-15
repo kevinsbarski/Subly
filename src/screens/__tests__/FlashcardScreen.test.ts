@@ -3,13 +3,11 @@ import { describe, it, expect, vi } from 'vitest';
 // Mock services
 vi.mock('@/services/wordService', () => ({
   getWords: vi.fn().mockResolvedValue([]),
-  updateWordStatus: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock('@/services/quizService', () => ({
   createQuizSession: vi.fn().mockResolvedValue('s-1'),
   saveQuizResult: vi.fn().mockResolvedValue(undefined),
   completeQuizSession: vi.fn().mockResolvedValue(undefined),
-  getWordCorrectCount: vi.fn().mockResolvedValue(0),
 }));
 
 describe('FlashcardScreen styles', () => {

@@ -22,69 +22,6 @@ describe('wordService', () => {
     mockGetAllAsync.mockClear();
   });
 
-  it('exports getWordStatusCounts function', async () => {
-    const mod = await import('@/services/wordService');
-    expect(mod.getWordStatusCounts).toBeDefined();
-    expect(typeof mod.getWordStatusCounts).toBe('function');
-  });
-
-  it('getWordStatusCounts returns saved, mastered, learning counts', async () => {
-    mockGetFirstAsync
-      .mockResolvedValueOnce({ count: 47 })  // total
-      .mockResolvedValueOnce({ count: 17 })  // mastered
-      .mockResolvedValueOnce({ count: 18 }); // learning
-    const mod = await import('@/services/wordService');
-    const result = await mod.getWordStatusCounts();
-    expect(result).toEqual({ saved: 47, mastered: 17, learning: 18 });
-  });
-
-  it('getWordStatusCounts returns zeros when DB returns null', async () => {
-    mockGetFirstAsync
-      .mockResolvedValueOnce(null)
-      .mockResolvedValueOnce(null)
-      .mockResolvedValueOnce(null);
-    const mod = await import('@/services/wordService');
-    const result = await mod.getWordStatusCounts();
-    expect(result).toEqual({ saved: 0, mastered: 0, learning: 0 });
-  });
-
-  it('getWordStatusCounts queries correct SQL for each status', async () => {
-    mockGetFirstAsync
-      .mockResolvedValueOnce({ count: 10 })
-      .mockResolvedValueOnce({ count: 5 })
-      .mockResolvedValueOnce({ count: 3 });
-    const mod = await import('@/services/wordService');
-    await mod.getWordStatusCounts();
-    expect(mockGetFirstAsync).toHaveBeenCalledTimes(3);
-    expect(mockGetFirstAsync).toHaveBeenNthCalledWith(1, expect.stringContaining('COUNT(*)'), []);
-    expect(mockGetFirstAsync).toHaveBeenNthCalledWith(2, expect.stringContaining("status = 'mastered'"), []);
-    expect(mockGetFirstAsync).toHaveBeenNthCalledWith(3, expect.stringContaining("status = 'learning'"), []);
-  });
-
-  it('CRITICAL-1: getWordStatusCounts uses parameterized queries, not string interpolation', async () => {
-    mockGetFirstAsync
-      .mockResolvedValueOnce({ count: 10 })
-      .mockResolvedValueOnce({ count: 5 })
-      .mockResolvedValueOnce({ count: 3 });
-    const mod = await import('@/services/wordService');
-    await mod.getWordStatusCounts('en', 'he');
-    // All 3 calls must use ? placeholders + parameter arrays, not interpolated strings
-    for (let i = 1; i <= 3; i++) {
-      const callArgs = mockGetFirstAsync.mock.calls[i - 1];
-      const sql = callArgs[0] as string;
-      // SQL must NOT contain literal language values (sign of string interpolation)
-      expect(sql).not.toContain("'en'");
-      expect(sql).not.toContain("'he'");
-      // Must use ? placeholders
-      expect(sql).toContain('?');
-      // Must pass parameters as second argument array
-      const params = callArgs[1] as unknown[];
-      expect(Array.isArray(params)).toBe(true);
-      expect(params).toContain('en');
-      expect(params).toContain('he');
-    }
-  });
-
   it('exports getQuizEligiblePairs function', async () => {
     const mod = await import('@/services/wordService');
     expect(mod.getQuizEligiblePairs).toBeDefined();
@@ -104,15 +41,12 @@ describe('wordService', () => {
     ]);
   });
 
-  it('getQuizEligiblePairs queries non-mastered words grouped by lang pair with HAVING >= 4', async () => {
+  it('getQuizEligiblePairs counts ALL words grouped by lang pair with HAVING >= 4', async () => {
     mockGetAllAsync.mockResolvedValueOnce([]);
     const mod = await import('@/services/wordService');
     await mod.getQuizEligiblePairs();
-    expect(mockGetAllAsync).toHaveBeenCalledWith(
-      expect.stringContaining("status != 'mastered'"),
-      [],
-    );
     const sql = mockGetAllAsync.mock.calls[0][0] as string;
+    expect(sql).not.toContain('status');
     expect(sql).toContain('GROUP BY');
     expect(sql).toContain('HAVING');
     expect(sql).toContain('source_lang');
@@ -134,5 +68,11 @@ describe('wordService', () => {
     const firstCallSql = mockGetFirstAsync.mock.calls[0][0] as string;
     // COLLATE NOCASE must come right after "word = ?" and before "AND source_lang"
     expect(firstCallSql).toMatch(/word\s*=\s*\?\s*COLLATE\s+NOCASE\s+AND\s+source_lang/i);
+  });
+
+  it('exports getWordCount function', async () => {
+    const mod = await import('@/services/wordService');
+    expect(mod.getWordCount).toBeDefined();
+    expect(typeof mod.getWordCount).toBe('function');
   });
 });

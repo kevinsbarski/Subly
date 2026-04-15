@@ -1,19 +1,12 @@
-// src/hooks/useRecentScreenshots.ts — Load recent screenshots + word/status counts
+// src/hooks/useRecentScreenshots.ts — Load recent screenshots + word count
 import { useState, useEffect, useCallback } from 'react';
 import type { Screenshot } from '@/types/database';
 import { getRecentScreenshots } from '@/services/screenshotService';
-import { getWordStatusCounts } from '@/services/wordService';
-import { SOURCE_LANG, TARGET_LANG } from '@/constants/languagePair';
-
-interface StatusCounts {
-  saved: number;
-  mastered: number;
-  learning: number;
-}
+import { getWordCount } from '@/services/wordService';
 
 export function useRecentScreenshots() {
   const [screenshots, setScreenshots] = useState<Screenshot[]>([]);
-  const [statusCounts, setStatusCounts] = useState<StatusCounts>({ saved: 0, mastered: 0, learning: 0 });
+  const [wordCount, setWordCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -21,12 +14,12 @@ export function useRecentScreenshots() {
     setIsLoading(true);
     setError(null);
     try {
-      const [shots, counts] = await Promise.all([
+      const [shots, count] = await Promise.all([
         getRecentScreenshots(10),
-        getWordStatusCounts(SOURCE_LANG, TARGET_LANG),
+        getWordCount(),
       ]);
       setScreenshots(shots);
-      setStatusCounts(counts);
+      setWordCount(count);
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'Failed to load data';
       console.error('useRecentScreenshots error:', msg);
@@ -38,5 +31,5 @@ export function useRecentScreenshots() {
 
   useEffect(() => { refresh(); }, [refresh]);
 
-  return { screenshots, statusCounts, isLoading, error, refresh };
+  return { screenshots, wordCount, isLoading, error, refresh };
 }

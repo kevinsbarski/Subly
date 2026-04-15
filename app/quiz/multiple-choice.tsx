@@ -71,7 +71,7 @@ export default function MultipleChoiceScreen() {
     return (
       <ScreenContainer scrollable>
         <QuizSummary score={quiz.score} total={quiz.totalQuestions}
-          promotions={quiz.promotions} failedWords={quiz.failedWords} direction={direction}
+          failedWords={quiz.failedWords} direction={direction}
           onPlayAgain={() => router.replace({ pathname: '/quiz/multiple-choice', params: { direction } })}
           onGoBack={() => router.back()} />
       </ScreenContainer>

@@ -1,7 +1,7 @@
 // src/services/wordService.ts — Word CRUD operations
 import { getDatabase } from '@/db/database';
 import { generateId } from '@/db/generateId';
-import type { Word, WordStatus } from '@/types/database';
+import type { Word } from '@/types/database';
 
 export async function saveWord(
   word: string,
@@ -54,11 +54,6 @@ export async function getWordById(id: string): Promise<Word | null> {
   return db.getFirstAsync<Word>('SELECT * FROM words WHERE id = ?', [id]);
 }
 
-export async function updateWordStatus(id: string, status: WordStatus): Promise<void> {
-  const db = await getDatabase();
-  await db.runAsync('UPDATE words SET status = ? WHERE id = ?', [status, id]);
-}
-
 export async function deleteWord(id: string): Promise<void> {
   const db = await getDatabase();
   await db.runAsync('DELETE FROM quiz_results WHERE word_id = ?', [id]);
@@ -81,41 +76,9 @@ export async function getQuizEligiblePairs(): Promise<EligiblePair[]> {
   const db = await getDatabase();
   return db.getAllAsync<EligiblePair>(
     `SELECT source_lang, target_lang, COUNT(*) as count
-     FROM words WHERE status != 'mastered'
+     FROM words
      GROUP BY source_lang, target_lang HAVING count >= 4`,
     [],
   );
 }
 
-export async function getWordStatusCounts(
-  sourceLang?: string,
-  targetLang?: string,
-): Promise<{ saved: number; mastered: number; learning: number }> {
-  const db = await getDatabase();
-  const hasLang = sourceLang && targetLang;
-  const langWhere = hasLang
-    ? ' WHERE ((source_lang = ? AND target_lang = ?) OR (source_lang = ? AND target_lang = ?))'
-    : '';
-  const langClause = hasLang
-    ? ' AND ((source_lang = ? AND target_lang = ?) OR (source_lang = ? AND target_lang = ?))'
-    : '';
-  const langParams = hasLang ? [sourceLang, targetLang, targetLang, sourceLang] : [];
-
-  const total = await db.getFirstAsync<{ count: number }>(
-    `SELECT COUNT(*) as count FROM words${langWhere}`,
-    langParams,
-  );
-  const mastered = await db.getFirstAsync<{ count: number }>(
-    `SELECT COUNT(*) as count FROM words WHERE status = 'mastered'${langClause}`,
-    langParams,
-  );
-  const learning = await db.getFirstAsync<{ count: number }>(
-    `SELECT COUNT(*) as count FROM words WHERE status = 'learning'${langClause}`,
-    langParams,
-  );
-  return {
-    saved: total?.count ?? 0,
-    mastered: mastered?.count ?? 0,
-    learning: learning?.count ?? 0,
-  };
-}

@@ -18,11 +18,8 @@ export interface Word {
   examples: string; // JSON string of string[]
   source_lang: string;
   target_lang: string;
-  status: 'new' | 'learning' | 'mastered';
   created_at: string;
 }
-
-export type WordStatus = Word['status'];
 
 export interface Phrase {
   id: string;

@@ -3,7 +3,6 @@ import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import type { Word } from '@/types/database';
 import { colors, fonts, fontSize, spacing } from '@/constants/design';
-import { StatusBadge } from '@/components/StatusBadge';
 import { SOURCE_LANG, TARGET_FONT, TARGET_IS_RTL } from '@/constants/languagePair';
 
 interface WordListItemProps {
@@ -33,7 +32,6 @@ export function WordListItem({ word, onPress, onLongPress }: WordListItemProps) 
             writingDirection: TARGET_IS_RTL ? 'rtl' as const : 'ltr' as const,
             fontFamily: TARGET_FONT,
           }]}>{primaryText}</Text>
-          <StatusBadge status={word.status} />
         </View>
         <Text style={[wordListItemStyles.secondaryText, {
           fontFamily: secondaryIsTarget ? TARGET_FONT : fonts.body,

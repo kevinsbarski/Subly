@@ -26,11 +26,6 @@ export const colors = {
   textTarget: '#c084fc',                     // purple accent for target-language translations
   textLabel: 'rgba(192,132,252,0.5)',       // muted purple for section headers/flags
 
-  // Status colors
-  statusNew: '#f472b6',       // pink
-  statusLearning: '#38bdf8',  // blue
-  statusMastered: '#4ade80',  // green
-
   // Primary subtle
   primaryBgSubtle: 'rgba(192,132,252,0.1)',
 

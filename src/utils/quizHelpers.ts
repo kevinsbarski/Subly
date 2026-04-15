@@ -1,10 +1,7 @@
 // src/utils/quizHelpers.ts — Pure helper functions for quiz logic
-import type { Word, WordStatus } from '@/types/database';
-import { getWordCorrectCount } from '@/services/quizService';
-import { updateWordStatus } from '@/services/wordService';
+import type { Word } from '@/types/database';
 
 export const QUIZ_POOL_SIZE = 10;
-export const PROMOTION_THRESHOLD = 3;
 
 export type QuizDirection = 'source_to_target' | 'target_to_source';
 
@@ -44,13 +41,3 @@ export function buildOptions(current: Word, pool: Word[], direction: QuizDirecti
   return shuffle(options);
 }
 
-export async function maybePromote(wordId: string, currentStatus: WordStatus): Promise<WordStatus | null> {
-  if (currentStatus === 'mastered') return null;
-  const count = await getWordCorrectCount(wordId);
-  const next: WordStatus = currentStatus === 'new' ? 'learning' : 'mastered';
-  if (count >= PROMOTION_THRESHOLD) {
-    await updateWordStatus(wordId, next);
-    return next;
-  }
-  return null;
-}

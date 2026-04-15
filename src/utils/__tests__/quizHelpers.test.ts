@@ -1,16 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 
-// Mock services to avoid expo-sqlite transitive dependency
-vi.mock('@/services/wordService', () => ({
-  getWords: vi.fn().mockResolvedValue([]),
-  updateWordStatus: vi.fn().mockResolvedValue(undefined),
-}));
-vi.mock('@/services/quizService', () => ({
-  createQuizSession: vi.fn().mockResolvedValue('session-1'),
-  saveQuizResult: vi.fn().mockResolvedValue(undefined),
-  completeQuizSession: vi.fn().mockResolvedValue(undefined),
-  getWordCorrectCount: vi.fn().mockResolvedValue(0),
-}));
+// No mocks needed — quizHelpers is now pure functions with no service imports
 
 describe('quizHelpers', () => {
   it('exports shuffle function', async () => {
@@ -58,19 +48,8 @@ describe('quizHelpers', () => {
     expect(typeof mod.buildOptions).toBe('function');
   });
 
-  it('exports maybePromote function', async () => {
-    const mod = await import('@/utils/quizHelpers');
-    expect(mod.maybePromote).toBeDefined();
-    expect(typeof mod.maybePromote).toBe('function');
-  });
-
   it('exports QUIZ_POOL_SIZE constant', async () => {
     const mod = await import('@/utils/quizHelpers');
     expect(mod.QUIZ_POOL_SIZE).toBe(10);
-  });
-
-  it('exports PROMOTION_THRESHOLD constant', async () => {
-    const mod = await import('@/utils/quizHelpers');
-    expect(mod.PROMOTION_THRESHOLD).toBe(3);
   });
 });

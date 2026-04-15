@@ -23,7 +23,7 @@ const TABS = ['Words', 'Phrases'];
 
 export default function WordsScreen() {
   const [activeTab, setActiveTab] = useState(0);
-  const { words, isLoading: wordsLoading, error: wordsError, refresh: refreshWords, deleteWord, updateStatus } = useWords(SOURCE_LANG, TARGET_LANG);
+  const { words, isLoading: wordsLoading, error: wordsError, refresh: refreshWords, deleteWord } = useWords(SOURCE_LANG, TARGET_LANG);
   const { phrases, isLoading: phrasesLoading, error: phrasesError, refresh: refreshPhrases, deletePhrase } = usePhrases(SOURCE_LANG, TARGET_LANG);
   const { toast, showToast, hideToast } = useToast();
   const [selectedWord, setSelectedWord] = useState<Word | null>(null);
@@ -34,20 +34,12 @@ export default function WordsScreen() {
 
   const handleWordActions = useCallback((word: Word) => {
     return [
-      { label: strings.markAsLearning, onPress: async () => {
-        try { await updateStatus(word.id, 'learning'); showToast(strings.markedAsLearning); }
-        catch { showToast(strings.failedToUpdateStatus, 'error'); }
-      } },
-      { label: strings.markAsMastered, onPress: async () => {
-        try { await updateStatus(word.id, 'mastered'); showToast(strings.markedAsMastered); }
-        catch { showToast(strings.failedToUpdateStatus, 'error'); }
-      } },
       { label: strings.delete, onPress: async () => {
         try { await deleteWord(word.id); showToast(strings.wordDeleted); }
         catch { showToast(strings.failedToDeleteWord, 'error'); }
       }, destructive: true },
     ];
-  }, [updateStatus, deleteWord, showToast]);
+  }, [deleteWord, showToast]);
 
   const handlePhraseActions = useCallback((phrase: Phrase) => {
     return [
@@ -108,7 +100,7 @@ export default function WordsScreen() {
       )}
       <BottomSheet visible={!!selectedWord} onDismiss={() => setSelectedWord(null)}>
         {selectedWord && (
-          <WordCard word={selectedWord.word} wordTarget={selectedWord.word_target} definition={selectedWord.definition} translation={selectedWord.translation} examples={parseExamples(selectedWord.examples)} status={selectedWord.status} onClose={() => setSelectedWord(null)} />
+          <WordCard word={selectedWord.word} wordTarget={selectedWord.word_target} definition={selectedWord.definition} translation={selectedWord.translation} examples={parseExamples(selectedWord.examples)} onClose={() => setSelectedWord(null)} />
         )}
       </BottomSheet>
       <BottomSheet visible={!!selectedPhrase} onDismiss={() => setSelectedPhrase(null)}>

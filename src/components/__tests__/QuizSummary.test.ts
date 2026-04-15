@@ -23,11 +23,6 @@ describe('QuizSummary component', () => {
     expect(mod.quizSummaryStyles.message).toBeDefined();
   });
 
-  it('has promotionLabel style', async () => {
-    const mod = await import('@/components/QuizSummary');
-    expect(mod.quizSummaryStyles.promotionLabel).toBeDefined();
-  });
-
   it('has buttons container style', async () => {
     const mod = await import('@/components/QuizSummary');
     expect(mod.quizSummaryStyles.buttons).toBeDefined();

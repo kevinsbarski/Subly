@@ -31,10 +31,6 @@ describe('Database Schema', () => {
     expect(CREATE_WORDS).toContain('target_lang');
   });
 
-  it('words table has status CHECK constraint', () => {
-    expect(CREATE_WORDS).toContain("CHECK (status IN ('new', 'learning', 'mastered'))");
-  });
-
   it('words table references screenshots', () => {
     expect(CREATE_WORDS).toContain('REFERENCES screenshots(id)');
   });

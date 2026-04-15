@@ -20,8 +20,7 @@ export function useQuizSetup() {
         getWords(SOURCE_LANG, TARGET_LANG),
         getQuizEligiblePairs(),
       ]);
-      const quizPool = all.filter((w) => w.status !== 'mastered');
-      setWordCount(quizPool.length);
+      setWordCount(all.length);
       setEligiblePairs(pairs);
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'Unknown error';

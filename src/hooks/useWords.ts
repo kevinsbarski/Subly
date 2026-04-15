@@ -1,7 +1,7 @@
 // src/hooks/useWords.ts — Fetch and manage saved words
 import { useState, useEffect, useCallback } from 'react';
-import type { Word, WordStatus } from '@/types/database';
-import { getWords, updateWordStatus, deleteWord as removeWord } from '@/services/wordService';
+import type { Word } from '@/types/database';
+import { getWords, deleteWord as removeWord } from '@/services/wordService';
 
 export function useWords(sourceLang?: string, targetLang?: string) {
   const [words, setWords] = useState<Word[]>([]);
@@ -25,15 +25,10 @@ export function useWords(sourceLang?: string, targetLang?: string) {
 
   useEffect(() => { refresh(); }, [refresh]);
 
-  const updateStatus = useCallback(async (id: string, status: WordStatus) => {
-    await updateWordStatus(id, status);
-    await refresh();
-  }, [refresh]);
-
   const deleteWord = useCallback(async (id: string) => {
     await removeWord(id);
     await refresh();
   }, [refresh]);
 
-  return { words, isLoading, error, refresh, updateStatus, deleteWord };
+  return { words, isLoading, error, refresh, deleteWord };
 }

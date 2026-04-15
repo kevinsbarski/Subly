@@ -102,4 +102,10 @@ export const homeScreenStyles = StyleSheet.create({
     borderColor: colors.primary,
     backgroundColor: 'rgba(192,132,252,0.08)',
   },
+  wordCountText: {
+    fontSize: fontSize.sm,
+    fontFamily: fonts.body,
+    color: colors.textSecondary,
+    textAlign: 'center',
+  },
 });

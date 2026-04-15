@@ -21,7 +21,6 @@ export function getScoreMessage(score: number, total: number): string {
 interface QuizSummaryProps {
   score: number;
   total: number;
-  promotions: string[];
   failedWords?: Word[];
   direction?: QuizDirection;
   onPlayAgain: () => void;
@@ -29,7 +28,7 @@ interface QuizSummaryProps {
 }
 
 export function QuizSummary({
-  score, total, promotions, failedWords = [], direction = 'source_to_target',
+  score, total, failedWords = [], direction = 'source_to_target',
   onPlayAgain, onGoBack,
 }: QuizSummaryProps) {
   const pct = total > 0 ? Math.round((score / total) * 100) : 0;
@@ -50,13 +49,6 @@ export function QuizSummary({
       <Text style={[quizSummaryStyles.message, isPerfect && { color: colors.success }]}>
         {getScoreMessage(score, total)} {isPerfect ? '✨' : ''}
       </Text>
-      {promotions.length > 0 && (
-        <View style={quizSummaryStyles.promotions}>
-          <Text style={quizSummaryStyles.promotionLabel}>
-            {strings.wordsPromoted(promotions.length, promotions.length > 1 ? 's' : '')}
-          </Text>
-        </View>
-      )}
       {failedWords.length > 0 && (
         <View style={quizSummaryStyles.failedSection}>
           <Text style={quizSummaryStyles.failedTitle}>
@@ -92,8 +84,6 @@ export const quizSummaryStyles = StyleSheet.create({
   scoreText: { fontSize: fontSize.xxl, fontWeight: '700', fontFamily: fonts.body, color: colors.textPrimary },
   pctText: { fontSize: fontSize.sm, fontFamily: fonts.body, color: colors.textSecondary },
   message: { fontSize: fontSize.xl, fontWeight: '600', fontFamily: fonts.body, color: colors.textPrimary, textAlign: 'center', marginBottom: spacing.lg },
-  promotions: { marginBottom: spacing.md, alignItems: 'center' },
-  promotionLabel: { fontSize: fontSize.sm, fontFamily: fonts.body, color: colors.success },
   failedSection: { marginBottom: spacing.lg },
   failedTitle: { fontSize: fontSize.xs, fontFamily: fonts.body, color: colors.error, textTransform: 'uppercase', letterSpacing: 1, marginBottom: spacing.sm },
   buttons: { gap: spacing.md },

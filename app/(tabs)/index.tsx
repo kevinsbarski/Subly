@@ -4,7 +4,6 @@ import { View, Text, ScrollView, Pressable, Platform, KeyboardAvoidingView, Acti
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { ScanCircle } from '@/components/ScanCircle';
-import { StatsRow } from '@/components/StatsRow';
 import { WordSearchBar } from '@/components/WordSearchBar';
 import { WordCard } from '@/components/WordCard';
 import { BottomSheet } from '@/components/BottomSheet';
@@ -23,7 +22,7 @@ import { strings } from '@/constants/strings';
 export default function HomeScreen() {
   const router = useRouter();
   const { toast, showToast, hideToast } = useToast();
-  const { screenshots, statusCounts, error: loadError, refresh } = useRecentScreenshots();
+  const { screenshots, wordCount, error: loadError, refresh } = useRecentScreenshots();
   const [processing, setProcessing] = useState(false);
   const edit = useEditMode(refresh, showToast);
   const lookup = useHomeLookup(showToast, refresh);
@@ -56,11 +55,9 @@ export default function HomeScreen() {
         onStartShouldSetResponder={() => { Keyboard.dismiss(); return false; }}>
         <View style={styles.contentCenter}>
           <ScanCircle onGallery={handlePick} onCamera={handleCamera} processing={processing} />
-          <StatsRow
-            saved={statusCounts.saved}
-            mastered={statusCounts.mastered}
-            learning={statusCounts.learning}
-          />
+          {wordCount > 0 && (
+            <Text style={styles.wordCountText}>{strings.wordsSaved(wordCount)}</Text>
+          )}
           <WordSearchBar
             value={lookup.query}
             onChangeText={lookup.setQuery}

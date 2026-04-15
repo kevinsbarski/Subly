@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import type {
   Screenshot,
   Word,
-  WordStatus,
   Phrase,
   QuizSession,
   QuizResult,
@@ -31,7 +30,7 @@ describe('Database Types', () => {
     expect(screenshot.source).toBeNull();
   });
 
-  it('Word type has all fields including lang pair', () => {
+  it('Word type has all fields including lang pair (no status)', () => {
     const word: Word = {
       id: 'w1',
       screenshot_id: 's1',
@@ -42,18 +41,11 @@ describe('Database Types', () => {
       examples: '["example 1"]',
       source_lang: 'en',
       target_lang: 'fr',
-      status: 'new',
       created_at: '2026-01-01',
     };
-    expect(word.status).toBe('new');
     expect(word.source_lang).toBe('en');
     expect(word.target_lang).toBe('fr');
     expect(typeof word.examples).toBe('string');
-  });
-
-  it('WordStatus is union of new | learning | mastered', () => {
-    const statuses: WordStatus[] = ['new', 'learning', 'mastered'];
-    expect(statuses).toHaveLength(3);
   });
 
   it('Word screenshot_id can be null', () => {
@@ -67,7 +59,6 @@ describe('Database Types', () => {
       examples: '[]',
       source_lang: 'en',
       target_lang: 'he',
-      status: 'learning',
       created_at: '2026-01-01',
     };
     expect(word.screenshot_id).toBeNull();

@@ -3,11 +3,11 @@ import { useState, useCallback, useEffect, useMemo } from 'react';
 import type { Word } from '@/types/database';
 import { getWords } from '@/services/wordService';
 import { createQuizSession, saveQuizResult, completeQuizSession } from '@/services/quizService';
-import { shuffle, buildOptions, maybePromote } from '@/utils/quizHelpers';
+import { shuffle, buildOptions } from '@/utils/quizHelpers';
 import type { QuizDirection, QuizOption } from '@/utils/quizHelpers';
 
 // Re-export constants and types so existing consumers don't break
-export { QUIZ_POOL_SIZE, PROMOTION_THRESHOLD } from '@/utils/quizHelpers';
+export { QUIZ_POOL_SIZE } from '@/utils/quizHelpers';
 export type { QuizDirection, QuizOption } from '@/utils/quizHelpers';
 
 type QuizMode = 'flashcard' | 'multiple_choice';
@@ -24,7 +24,6 @@ export function useQuiz(
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [sessionId, setSessionId] = useState<string | null>(null);
-  const [promotions, setPromotions] = useState<string[]>([]);
   const [failedWords, setFailedWords] = useState<Word[]>([]);
 
   useEffect(() => {
@@ -33,7 +32,6 @@ export function useQuiz(
       try {
         const all = await getWords(sourceLang, targetLang);
         const eligible = all.filter((w) => {
-          if (w.status === 'mastered') return false;
           if (direction === 'source_to_target' && !w.word_target.trim()) return false;
           return true;
         });
@@ -68,14 +66,7 @@ export function useQuiz(
     try {
       const newScore = correct ? score + 1 : score;
       await saveQuizResult(sessionId, currentWord.id, correct);
-      if (correct) {
-        try {
-          const promoted = await maybePromote(currentWord.id, currentWord.status);
-          if (promoted) setPromotions((prev) => [...prev, currentWord.word]);
-        } catch (pe) {
-          console.error('Promotion skipped:', pe instanceof Error ? pe.message : 'Unknown');
-        }
-      } else {
+      if (!correct) {
         setFailedWords((prev) => [...prev, currentWord]);
       }
       setScore(newScore);
@@ -100,7 +91,6 @@ export function useQuiz(
     isLoading,
     error,
     options,
-    promotions,
     failedWords,
     direction,
     answerQuestion,
