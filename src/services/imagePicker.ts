@@ -1,37 +1,30 @@
-// src/services/imagePicker.ts — Gallery/camera image picker wrapper
+// src/services/imagePicker.ts — Gallery image picker wrapper
 import * as ImagePicker from 'expo-image-picker';
 
-export interface PickResult {
-  uri: string;
-  base64: string;
-}
-
-export async function pickImage(): Promise<PickResult | null> {
+export async function pickImage(): Promise<string | null> {
   const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (status !== 'granted') return null;
 
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['images'],
-    quality: 0.7,
+    quality: 1,
     allowsEditing: true,
-    base64: true,
   });
 
-  if (result.canceled || !result.assets?.[0]?.uri || !result.assets[0].base64) return null;
-  return { uri: result.assets[0].uri, base64: result.assets[0].base64 };
+  if (result.canceled || !result.assets?.[0]?.uri) return null;
+  return result.assets[0].uri;
 }
 
-export async function takePhoto(): Promise<PickResult | null> {
+export async function takePhoto(): Promise<string | null> {
   const { status } = await ImagePicker.requestCameraPermissionsAsync();
   if (status !== 'granted') return null;
 
   const result = await ImagePicker.launchCameraAsync({
     mediaTypes: ['images'],
-    quality: 0.7,
+    quality: 1,
     allowsEditing: true,
-    base64: true,
   });
 
-  if (result.canceled || !result.assets?.[0]?.uri || !result.assets[0].base64) return null;
-  return { uri: result.assets[0].uri, base64: result.assets[0].base64 };
+  if (result.canceled || !result.assets?.[0]?.uri) return null;
+  return result.assets[0].uri;
 }

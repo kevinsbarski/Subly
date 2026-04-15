@@ -1,13 +1,15 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-// Mock fetch
-const mockFetch = vi.fn();
-vi.stubGlobal('fetch', mockFetch);
+// Mock @react-native-ml-kit/text-recognition
+const mockRecognize = vi.fn();
+
+vi.mock('@react-native-ml-kit/text-recognition', () => ({
+  default: { recognize: (...args: unknown[]) => mockRecognize(...args) },
+}));
 
 describe('ocrService', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    process.env.EXPO_PUBLIC_OPENAI_API_KEY = 'test-api-key';
   });
 
   it('exports extractText function', async () => {
@@ -16,60 +18,43 @@ describe('ocrService', () => {
     expect(typeof mod.extractText).toBe('function');
   });
 
-  it('returns extracted subtitle text on success', async () => {
-    mockFetch.mockResolvedValue({
-      ok: true,
-      json: () => Promise.resolve({
-        choices: [{
-          message: {
-            content: JSON.stringify({ subtitleText: 'Hello world' }),
-          },
-        }],
-      }),
+  it('returns multi-block text joined by newlines (FIX 3)', async () => {
+    mockRecognize.mockResolvedValue({
+      blocks: [
+        { text: 'Hello world' },
+        { text: 'foo bar' },
+      ],
     });
 
     const { extractText } = await import('@/services/ocrService');
-    const result = await extractText('fakeBase64Data');
-    expect(result).toEqual({ text: 'Hello world' });
+    const result = await extractText('file:///screenshot.png');
+    expect(result).toEqual({ text: 'Hello world\nfoo bar' });
+    expect(mockRecognize).toHaveBeenCalledWith('file:///screenshot.png');
   });
 
-  it('returns null text when no subtitles detected', async () => {
-    mockFetch.mockResolvedValue({
-      ok: true,
-      json: () => Promise.resolve({
-        choices: [{
-          message: {
-            content: JSON.stringify({ subtitleText: null }),
-          },
-        }],
-      }),
+  it('returns object with error string on failure (FIX 3)', async () => {
+    mockRecognize.mockRejectedValue(new Error('ML Kit failed'));
+
+    const { extractText } = await import('@/services/ocrService');
+    const result = await extractText('file:///bad.png');
+    expect(result).toEqual({ text: null, error: 'ML Kit failed' });
+  });
+
+  it('returns object with text on success (FIX 3)', async () => {
+    mockRecognize.mockResolvedValue({
+      blocks: [{ text: 'Hello' }],
     });
 
     const { extractText } = await import('@/services/ocrService');
-    const result = await extractText('fakeBase64Data');
+    const result = await extractText('file:///ok.png');
+    expect(result).toEqual({ text: 'Hello' });
+  });
+
+  it('returns object with null text when no blocks (FIX 3)', async () => {
+    mockRecognize.mockResolvedValue({ blocks: [] });
+
+    const { extractText } = await import('@/services/ocrService');
+    const result = await extractText('file:///empty.png');
     expect(result).toEqual({ text: null });
-  });
-
-  it('returns error on API failure', async () => {
-    mockFetch.mockResolvedValue({
-      ok: false,
-      status: 500,
-      json: () => Promise.resolve({}),
-    });
-
-    const { extractText } = await import('@/services/ocrService');
-    const result = await extractText('fakeBase64Data');
-    expect(result).toEqual({ text: null, error: 'Vision API error: 500' });
-  });
-
-  it('returns error when API key is missing', async () => {
-    delete process.env.EXPO_PUBLIC_OPENAI_API_KEY;
-
-    const { extractText } = await import('@/services/ocrService');
-    const result = await extractText('fakeBase64Data');
-    expect(result).toEqual({
-      text: null,
-      error: 'Missing EXPO_PUBLIC_OPENAI_API_KEY in .env',
-    });
   });
 });

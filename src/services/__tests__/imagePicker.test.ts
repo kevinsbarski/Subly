@@ -21,16 +21,16 @@ describe('imagePicker service', () => {
     expect(typeof mod.pickImage).toBe('function');
   });
 
-  it('returns PickResult when user selects an image', async () => {
+  it('returns URI when user selects an image', async () => {
     mockRequestPermissions.mockResolvedValue({ status: 'granted' });
     mockLaunchImageLibrary.mockResolvedValue({
       canceled: false,
-      assets: [{ uri: 'file:///photo.jpg', base64: 'fakeBase64' }],
+      assets: [{ uri: 'file:///photo.jpg' }],
     });
 
     const { pickImage } = await import('@/services/imagePicker');
     const result = await pickImage();
-    expect(result).toEqual({ uri: 'file:///photo.jpg', base64: 'fakeBase64' });
+    expect(result).toBe('file:///photo.jpg');
   });
 
   it('returns null when user cancels', async () => {
